@@ -12,18 +12,34 @@ import {
   AlertCircle,
   X,
   ExternalLink,
+  Terminal,
+  Pencil,
 } from 'lucide-react';
 import api from '../api/axios';
+
+const RULE_TYPES = [
+  { value: 'html_tag', label: 'HTML Tag exists (e.g. h1, button)' },
+  { value: 'html_text', label: 'HTML Visible Text contains' },
+  { value: 'html_attr', label: 'HTML Attribute contains (e.g. href=)' },
+  { value: 'html_contains', label: 'HTML Code contains' },
+  { value: 'css_property', label: 'CSS Property used (e.g. color, display)' },
+  { value: 'css_contains', label: 'CSS Code contains (e.g. display: flex)' },
+  { value: 'js_contains', label: 'JS Code contains (e.g. addEventListener)' },
+  { value: 'console_output', label: 'Console Output contains' },
+];
+
+const EMPTY_RULE = { type: 'html_tag', value: '', message: '' };
 
 export default function InstructorCourseManage() {
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [exercises, setExercises] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('curriculum');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
-  // ዳታውን እንደገና ለማደስ (Refresh ለማድረግ) የምንጠቀምበት ቁጥር
+  // ዳታውን እንደገና ለማደስ የምንጠቀምበት ቁጥር
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Module መጨመሪያ
@@ -42,25 +58,40 @@ export default function InstructorCourseManage() {
   const [newMaterial, setNewMaterial] = useState({ title: '', file_url: '', file_type: 'pdf' });
   const [savingLesson, setSavingLesson] = useState(false);
 
+  // Exercise መጨመሪያ / ማስተካከያ Modal
+  const [exerciseModal, setExerciseModal] = useState({ open: false, exerciseId: null });
+  const [exerciseForm, setExerciseForm] = useState({
+    title: '',
+    lesson_id: '',
+    exercise_type: 'html',
+    instructions: '',
+    starter_html: '',
+    starter_css: '',
+    starter_js: '',
+    validation_rules: [{ ...EMPTY_RULE }],
+  });
+  const [savingExercise, setSavingExercise] = useState(false);
+
   // Course Settings ቅጽ
   const [settingsForm, setSettingsForm] = useState(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
-  // courseId ወይም refreshKey ሲቀየር የኮርሱን መረጃ ከ Backend ያመጣል
   useEffect(() => {
     let isMounted = true;
 
     const loadCourse = async () => {
       try {
-        const [courseRes, catRes] = await Promise.all([
+        const [courseRes, catRes, exRes] = await Promise.all([
           api.get(`/courses/${courseId}`),
           api.get('/categories'),
+          api.get(`/exercises/course/${courseId}`),
         ]);
         if (!isMounted) return;
 
         const c = courseRes.data.course;
         setCourse(c);
         setCategories(catRes.data.categories || []);
+        setExercises(exRes.data.exercises || []);
         setSettingsForm({
           category_id: String(c.category_id),
           title: c.title || '',
@@ -87,7 +118,11 @@ export default function InstructorCourseManage() {
     };
   }, [courseId, refreshKey]);
 
-  // 1. አዲስ Module መጨመር
+  const allCourseLessons = course?.modules?.flatMap((m) => m.lessons || []) || [];
+
+  // ==========================================
+  // MODULES & LESSONS HANDLERS
+  // ==========================================
   const handleAddModule = async (e) => {
     e.preventDefault();
     if (!newModuleTitle.trim()) return;
@@ -107,7 +142,6 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 2. Module ማጥፋት
   const handleDeleteModule = async (moduleId, title) => {
     if (!window.confirm(`Delete module "${title}" and all its lessons?`)) return;
     try {
@@ -119,7 +153,6 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 3. Lesson Modal መክፈት (አዲስ ወይም ማስተካከያ)
   const openAddLesson = (moduleId) => {
     setLessonForm({
       title: '',
@@ -150,7 +183,6 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 4. Lesson Save ማድረግ (Create ወይም Update)
   const handleSaveLesson = async (e) => {
     e.preventDefault();
     setSavingLesson(true);
@@ -177,7 +209,6 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 5. Lesson ማጥፋት
   const handleDeleteLesson = async (lessonId, title) => {
     if (!window.confirm(`Delete lesson "${title}"?`)) return;
     try {
@@ -189,7 +220,6 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 6. ለ Lesson ተጨማሪ ፋይል (Material) መጨመርና ማጥፋት
   const handleAddMaterial = async (e) => {
     e.preventDefault();
     if (!newMaterial.title.trim() || !newMaterial.file_url.trim()) return;
@@ -211,7 +241,129 @@ export default function InstructorCourseManage() {
     }
   };
 
-  // 7. Course Settings ማስተካከል
+  // ==========================================
+  // EXERCISES HANDLERS
+  // ==========================================
+  const openAddExercise = () => {
+    setExerciseForm({
+      title: '',
+      lesson_id: '',
+      exercise_type: 'combined',
+      instructions: '',
+      starter_html: '',
+      starter_css: '',
+      starter_js: '',
+      validation_rules: [{ ...EMPTY_RULE }],
+    });
+    setExerciseModal({ open: true, exerciseId: null });
+  };
+
+  const openEditExercise = (ex) => {
+    setExerciseForm({
+      title: ex.title || '',
+      lesson_id: ex.lesson_id ? String(ex.lesson_id) : '',
+      exercise_type: ex.exercise_type || 'html',
+      instructions: ex.instructions || '',
+      starter_html: ex.starter_html || '',
+      starter_css: ex.starter_css || '',
+      starter_js: ex.starter_js || '',
+      validation_rules:
+        ex.validation_rules && ex.validation_rules.length > 0
+          ? ex.validation_rules.map((r) => ({
+              type: r.type || 'html_tag',
+              value: r.value || '',
+              message: r.message || '',
+            }))
+          : [{ ...EMPTY_RULE }],
+    });
+    setExerciseModal({ open: true, exerciseId: ex.id });
+  };
+
+  const handleRuleChange = (index, field, value) => {
+    setExerciseForm((prev) => ({
+      ...prev,
+      validation_rules: prev.validation_rules.map((rule, idx) =>
+        idx === index ? { ...rule, [field]: value } : rule
+      ),
+    }));
+  };
+
+  const addRuleRow = () => {
+    setExerciseForm((prev) => ({
+      ...prev,
+      validation_rules: [...prev.validation_rules, { ...EMPTY_RULE }],
+    }));
+  };
+
+  const removeRuleRow = (index) => {
+    setExerciseForm((prev) => ({
+      ...prev,
+      validation_rules: prev.validation_rules.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleSaveExercise = async (e) => {
+    e.preventDefault();
+    const cleanedRules = exerciseForm.validation_rules
+      .filter((r) => r.value.trim())
+      .map((r) => ({
+        type: r.type,
+        value: r.value.trim(),
+        message: r.message.trim() || `Check ${r.type}: ${r.value.trim()}`,
+      }));
+
+    if (cleanedRules.length === 0) {
+      setFeedback({ type: 'error', text: 'Please add at least one validation rule with a value.' });
+      return;
+    }
+
+    setSavingExercise(true);
+    try {
+      const payload = {
+        course_id: Number(courseId),
+        lesson_id: exerciseForm.lesson_id ? Number(exerciseForm.lesson_id) : null,
+        title: exerciseForm.title.trim(),
+        instructions: exerciseForm.instructions.trim(),
+        exercise_type: exerciseForm.exercise_type,
+        starter_html: exerciseForm.starter_html,
+        starter_css: exerciseForm.starter_css,
+        starter_js: exerciseForm.starter_js,
+        validation_rules: cleanedRules,
+      };
+
+      if (exerciseModal.exerciseId) {
+        await api.put(`/exercises/${exerciseModal.exerciseId}`, payload);
+        setFeedback({ type: 'success', text: 'Exercise updated successfully!' });
+      } else {
+        await api.post('/exercises', payload);
+        setFeedback({ type: 'success', text: 'Exercise created successfully!' });
+      }
+      setExerciseModal({ open: false, exerciseId: null });
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save exercise.',
+      });
+    } finally {
+      setSavingExercise(false);
+    }
+  };
+
+  const handleDeleteExercise = async (exerciseId, title) => {
+    if (!window.confirm(`Delete exercise "${title}"?`)) return;
+    try {
+      await api.delete(`/exercises/${exerciseId}`);
+      setFeedback({ type: 'success', text: 'Exercise deleted.' });
+      setRefreshKey((prev) => prev + 1);
+    } catch {
+      setFeedback({ type: 'error', text: 'Failed to delete exercise.' });
+    }
+  };
+
+  // ==========================================
+  // COURSE SETTINGS HANDLER
+  // ==========================================
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     setSavingSettings(true);
@@ -277,7 +429,7 @@ export default function InstructorCourseManage() {
           </div>
         </div>
 
-        {/* Tabs */}
+        {/* 3 Navigation Tabs */}
         <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 self-start">
           <button
             type="button"
@@ -292,6 +444,17 @@ export default function InstructorCourseManage() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('exercises')}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
+              activeTab === 'exercises'
+                ? 'bg-blue-600 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Exercises ({exercises.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('settings')}
             className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
               activeTab === 'settings'
@@ -299,7 +462,7 @@ export default function InstructorCourseManage() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Course Settings
+            Settings
           </button>
         </div>
       </div>
@@ -334,7 +497,6 @@ export default function InstructorCourseManage() {
       {/* TAB 1: CURRICULUM BUILDER */}
       {activeTab === 'curriculum' && (
         <div className="space-y-6">
-          {/* Add Module Bar */}
           <form
             onSubmit={handleAddModule}
             className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row gap-3"
@@ -356,7 +518,6 @@ export default function InstructorCourseManage() {
             </button>
           </form>
 
-          {/* Modules List */}
           {course.modules?.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-600">
               No modules yet. Add your first module above to start adding lessons.
@@ -368,7 +529,6 @@ export default function InstructorCourseManage() {
                   key={mod.id}
                   className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
                 >
-                  {/* Module Header */}
                   <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
@@ -400,7 +560,6 @@ export default function InstructorCourseManage() {
                     </div>
                   </div>
 
-                  {/* Lessons inside Module */}
                   {mod.lessons?.length === 0 ? (
                     <div className="px-6 py-5 text-sm text-slate-500 italic">
                       No lessons in this module yet. Click &quot;Add Lesson&quot; to create one.
@@ -445,7 +604,94 @@ export default function InstructorCourseManage() {
         </div>
       )}
 
-      {/* TAB 2: COURSE SETTINGS */}
+      {/* TAB 2: INTERACTIVE EXERCISES BUILDER */}
+      {activeTab === 'exercises' && (
+        <div className="space-y-5">
+          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Coding Practice Exercises</h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Create hands-on HTML, CSS, and JavaScript challenges with automated grading rules.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openAddExercise}
+              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              New Exercise
+            </button>
+          </div>
+
+          {exercises.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
+              <Terminal className="w-10 h-10 text-slate-400 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900">No exercises created yet</h3>
+              <p className="text-sm text-slate-600">
+                Add interactive coding exercises so students can practice and get automated feedback.
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-200">
+              {exercises.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                        {ex.exercise_type}
+                      </span>
+                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        {ex.validation_rules?.length || 0} auto-check rules
+                      </span>
+                      {ex.lesson_title && (
+                        <span className="text-xs text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full font-medium">
+                          Lesson: {ex.lesson_title}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-slate-900">{ex.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-2 max-w-2xl">
+                      {ex.instructions}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Link
+                      to={`/exercises/${ex.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition"
+                    >
+                      <Terminal className="w-3.5 h-3.5" />
+                      Preview
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openEditExercise(ex)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteExercise(ex.id, ex.title)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: COURSE SETTINGS */}
       {activeTab === 'settings' && settingsForm && (
         <form
           onSubmit={handleSaveSettings}
@@ -614,11 +860,10 @@ export default function InstructorCourseManage() {
                 />
               </div>
 
-              {/* Starter Code Snippets (Optional) */}
               <div className="border-t border-slate-200 pt-4 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                   <Code2 className="w-4 h-4 text-blue-600" />
-                  <span>Starter Code Examples (Optional — used in Lesson &amp; Sandbox)</span>
+                  <span>Starter Code Examples (Optional — loads in Try-it-Yourself Sandbox)</span>
                 </div>
 
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -686,7 +931,6 @@ export default function InstructorCourseManage() {
               </div>
             </form>
 
-            {/* Materials Section (Edit ሲደረግ ብቻ ይታያል) */}
             {lessonModal.lessonId && (
               <div className="border-t border-slate-200 pt-5 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -751,6 +995,227 @@ export default function InstructorCourseManage() {
                 </form>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* EXERCISE CREATE / EDIT MODAL */}
+      {exerciseModal.open && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">
+                {exerciseModal.exerciseId ? 'Edit Coding Exercise' : 'Create Coding Exercise'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setExerciseModal({ open: false, exerciseId: null })}
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveExercise} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Exercise Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={exerciseForm.title}
+                  onChange={(e) => setExerciseForm({ ...exerciseForm, title: e.target.value })}
+                  placeholder="e.g. Create a Flexbox Navigation Bar"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Exercise Type *
+                  </label>
+                  <select
+                    value={exerciseForm.exercise_type}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, exercise_type: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  >
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="combined">Combined (HTML/CSS/JS)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Link to Lesson (Optional)
+                  </label>
+                  <select
+                    value={exerciseForm.lesson_id}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, lesson_id: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  >
+                    <option value="">General Course Exercise</option>
+                    {allCourseLessons.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Instructions *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={exerciseForm.instructions}
+                  onChange={(e) =>
+                    setExerciseForm({ ...exerciseForm, instructions: e.target.value })
+                  }
+                  placeholder="Clearly describe what the student needs to build..."
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              {/* Starter Code */}
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Starter HTML
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={exerciseForm.starter_html}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, starter_html: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Starter CSS
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={exerciseForm.starter_css}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, starter_css: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Starter JS
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={exerciseForm.starter_js}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, starter_js: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              </div>
+
+              {/* Automated Validation Rules Builder */}
+              <div className="border-t border-slate-200 pt-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">
+                    Automated Validation Rules *
+                  </span>
+                  <button
+                    type="button"
+                    onClick={addRuleRow}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-2.5 py-1 rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Rule
+                  </button>
+                </div>
+
+                <div className="space-y-2.5">
+                  {exerciseForm.validation_rules.map((rule, idx) => (
+                    <div
+                      key={idx}
+                      className="grid sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl items-center"
+                    >
+                      <select
+                        value={rule.type}
+                        onChange={(e) => handleRuleChange(idx, 'type', e.target.value)}
+                        className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      >
+                        {RULE_TYPES.map((rt) => (
+                          <option key={rt.value} value={rt.value}>
+                            {rt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <input
+                        type="text"
+                        required
+                        value={rule.value}
+                        onChange={(e) => handleRuleChange(idx, 'value', e.target.value)}
+                        placeholder="Expected value (e.g. h1 or color)"
+                        className="sm:col-span-3 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+
+                      <input
+                        type="text"
+                        value={rule.message}
+                        onChange={(e) => handleRuleChange(idx, 'message', e.target.value)}
+                        placeholder="Feedback message shown to student"
+                        className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+
+                      <div className="sm:col-span-1 flex justify-end">
+                        {exerciseForm.validation_rules.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRuleRow(idx)}
+                            className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg cursor-pointer"
+                            title="Remove rule"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setExerciseModal({ open: false, exerciseId: null })}
+                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingExercise}
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  {savingExercise ? 'Saving...' : 'Save Exercise'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

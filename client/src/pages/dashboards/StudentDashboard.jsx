@@ -1,27 +1,50 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CheckCircle2, TrendingUp, UserCog, Compass, PlayCircle } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  TrendingUp,
+  UserCog,
+  Compass,
+  PlayCircle,
+  Terminal,
+  XCircle,
+} from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [enrollments, setEnrollments] = useState([]);
+  const [exerciseStats, setExerciseStats] = useState({
+    completed_exercises: 0,
+    submissions: [],
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    const loadEnrollments = async () => {
+    const loadDashboardData = async () => {
       try {
-        const res = await api.get('/progress/my-enrollments');
-        if (isMounted) setEnrollments(res.data.enrollments || []);
+        const [enrollRes, subRes] = await Promise.all([
+          api.get('/progress/my-enrollments'),
+          api.get('/exercises/my-submissions').catch(() => ({
+            data: { completed_exercises: 0, submissions: [] },
+          })),
+        ]);
+        if (!isMounted) return;
+        setEnrollments(enrollRes.data.enrollments || []);
+        setExerciseStats({
+          completed_exercises: subRes.data.completed_exercises || 0,
+          submissions: subRes.data.submissions || [],
+        });
       } catch {
         if (isMounted) setEnrollments([]);
       } finally {
         if (isMounted) setLoading(false);
       }
     };
-    loadEnrollments();
+    loadDashboardData();
     return () => {
       isMounted = false;
     };
@@ -53,6 +76,12 @@ export default function StudentDashboard() {
       color: 'text-emerald-600 bg-emerald-50',
     },
     {
+      label: 'Exercises Passed',
+      value: exerciseStats.completed_exercises,
+      icon: Terminal,
+      color: 'text-indigo-600 bg-indigo-50',
+    },
+    {
       label: 'Average Progress',
       value: `${averageProgress}%`,
       icon: TrendingUp,
@@ -72,7 +101,7 @@ export default function StudentDashboard() {
             Welcome back, {user?.full_name}!
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Continue your enrolled courses and track your learning progress.
+            Continue your enrolled courses, practice coding exercises, and track your progress.
           </p>
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto">
@@ -94,19 +123,19 @@ export default function StudentDashboard() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid sm:grid-cols-3 gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex items-center gap-4"
+              className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex items-center gap-4"
             >
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${item.color}`}>
                 <Icon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-600">{item.label}</p>
+                <p className="text-xs font-medium text-slate-600">{item.label}</p>
                 <p className="text-2xl font-bold text-slate-900">{item.value}</p>
               </div>
             </div>
@@ -132,7 +161,7 @@ export default function StudentDashboard() {
             <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-900">No courses enrolled yet</h3>
             <p className="text-sm text-slate-600 mt-1 mb-5 max-w-md mx-auto">
-              Browse the AB Education catalog and enroll in your first course to start tracking your progress.
+              Browse the AB Education catalog and enroll in your first course to start practicing.
             </p>
             <Link
               to="/courses"
@@ -193,6 +222,60 @@ export default function StudentDashboard() {
           </div>
         )}
       </div>
+
+      {/* Recent Coding Exercise Submissions */}
+      {exerciseStats.submissions.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900">Recent Exercise Submissions</h2>
+            <span className="text-xs text-slate-500">
+              Showing latest {Math.min(exerciseStats.submissions.length, 6)}
+            </span>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {exerciseStats.submissions.slice(0, 6).map((sub) => (
+              <div
+                key={sub.id}
+                className="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {sub.status === 'passed' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate">
+                      {sub.exercise_title}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {sub.course_title} • {new Date(sub.submitted_at).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <span
+                    className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                      sub.status === 'passed'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {sub.status}
+                  </span>
+                  <Link
+                    to={`/exercises/${sub.exercise_id}`}
+                    className="text-xs font-semibold text-blue-600 hover:underline"
+                  >
+                    Open →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

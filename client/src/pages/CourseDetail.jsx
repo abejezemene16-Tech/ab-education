@@ -10,6 +10,7 @@ import {
   PlayCircle,
   Target,
   AlertCircle,
+  Terminal,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +21,7 @@ export default function CourseDetail() {
   const navigate = useNavigate();
 
   const [course, setCourse] = useState(null);
+  const [exercises, setExercises] = useState([]);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
@@ -35,14 +37,18 @@ export default function CourseDetail() {
         const c = courseRes.data.course;
         setCourse(c);
 
-        if (user) {
-          try {
-            const progRes = await api.get(`/progress/course/${c.id}`);
-            if (isMounted) setProgress(progRes.data);
-          } catch {
-            // ignore progress error
-          }
-        }
+        const exPromise = api
+          .get(`/exercises/course/${c.id}`)
+          .catch(() => ({ data: { exercises: [] } }));
+        const progPromise = user
+          ? api.get(`/progress/course/${c.id}`).catch(() => ({ data: null }))
+          : Promise.resolve({ data: null });
+
+        const [exRes, progRes] = await Promise.all([exPromise, progPromise]);
+        if (!isMounted) return;
+
+        setExercises(exRes.data.exercises || []);
+        setProgress(progRes.data);
       } catch {
         if (isMounted) setCourse(null);
       } finally {
@@ -151,12 +157,16 @@ export default function CourseDetail() {
               {allLessons.length} Lessons
             </span>
             <span className="inline-flex items-center gap-1.5">
+              <Terminal className="w-4 h-4 text-emerald-600" />
+              {exercises.length} Exercises
+            </span>
+            <span className="inline-flex items-center gap-1.5">
               <Users className="w-4 h-4 text-amber-600" />
               {course.student_count || 0} Enrolled
             </span>
             {course.estimated_duration && (
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-emerald-600" />
+                <Clock className="w-4 h-4 text-slate-500" />
                 {course.estimated_duration}
               </span>
             )}
@@ -318,6 +328,65 @@ export default function CourseDetail() {
           </div>
         )}
       </div>
+
+      {/* Practice Exercises Section */}
+      {exercises.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Terminal className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-lg font-bold text-slate-900">Coding Practice Exercises</h2>
+            </div>
+            <span className="text-xs font-medium text-slate-500">
+              {exercises.filter((e) => e.is_passed).length} / {exercises.length} Passed
+            </span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {exercises.map((ex) => (
+              <div
+                key={ex.id}
+                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition"
+              >
+                <div className="flex items-start gap-3">
+                  {ex.is_passed ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
+                  ) : canAccessLessons ? (
+                    <Terminal className="w-4 h-4 text-blue-600 shrink-0 mt-1" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
+                  )}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-slate-900">{ex.title}</span>
+                      <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                        {ex.exercise_type}
+                      </span>
+                      {ex.is_passed && (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                          Passed
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5 line-clamp-1">{ex.instructions}</p>
+                  </div>
+                </div>
+
+                {canAccessLessons ? (
+                  <Link
+                    to={`/exercises/${ex.id}`}
+                    className="inline-flex items-center justify-center bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shrink-0"
+                  >
+                    {ex.is_passed ? 'Practice Again' : 'Solve Exercise'}
+                  </Link>
+                ) : (
+                  <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

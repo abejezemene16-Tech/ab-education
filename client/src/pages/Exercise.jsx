@@ -1,0 +1,653 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  XCircle,
+  Send,
+  Sparkles,
+  History,
+  AlertCircle,
+  RotateCcw,
+  Lightbulb,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
+import api from '../api/axios';
+import CodeEditor from '../components/CodeEditor';
+import { evaluateExerciseLocally } from '../utils/exerciseEvaluator';
+
+// ከ validation_rules ተነስቶ ለተማሪው ፍንጭ እና ምሳሌ መልስ (Example Solution) የሚያዘጋጅ ፋንክሽን
+function buildExampleSolution(rules = []) {
+  const htmlLines = [];
+  const cssProps = [];
+  const cssExtra = [];
+  const jsLines = [];
+  const hints = [];
+
+  const tagRule = rules.find((r) => r.type === 'html_tag');
+  const textRule = rules.find((r) => r.type === 'html_text');
+  let combinedTagAndText = false;
+
+  rules.forEach((rule) => {
+    const type = rule.type || 'html_contains';
+    const val = String(rule.value || '').trim();
+    if (!val) return;
+
+    switch (type) {
+      case 'html_tag': {
+        const cleanTag = val.replace(/[<>]/g, '');
+        if (textRule && rule === tagRule) {
+          htmlLines.push(`<${cleanTag}>${textRule.value}</${cleanTag}>`);
+          combinedTagAndText = true;
+        } else {
+          htmlLines.push(`<${cleanTag}>Sample ${cleanTag}</${cleanTag}>`);
+        }
+        hints.push(`HTML: Add a <${cleanTag}>...</${cleanTag}> tag in index.html`);
+        break;
+      }
+      case 'html_text': {
+        if (!combinedTagAndText) {
+          htmlLines.push(`<p>${val}</p>`);
+        }
+        hints.push(`HTML: Include the visible text "${val}" inside index.html`);
+        break;
+      }
+      case 'html_attr': {
+        htmlLines.push(
+          `<div ${val.includes('=') ? `${val}"example"` : `${val}="example"`}>Content</div>`
+        );
+        hints.push(`HTML: Include the attribute "${val}" in an HTML element`);
+        break;
+      }
+      case 'html_contains': {
+        htmlLines.push(val);
+        hints.push(`HTML: Include "${val}" in index.html`);
+        break;
+      }
+      case 'css_property': {
+        const defaultValue = val.toLowerCase().includes('color')
+          ? '#2563EB'
+          : val.toLowerCase() === 'display'
+            ? 'flex'
+            : val.toLowerCase().includes('padding') || val.toLowerCase().includes('margin')
+              ? '12px'
+              : 'inherit';
+        cssProps.push(`  ${val}: ${defaultValue};`);
+        hints.push(`CSS: Use the "${val}" property inside styles.css`);
+        break;
+      }
+      case 'css_contains': {
+        cssExtra.push(`  ${val.endsWith(';') ? val : `${val};`}`);
+        hints.push(`CSS: Add "${val}" inside styles.css`);
+        break;
+      }
+      case 'js_contains': {
+        jsLines.push(val);
+        hints.push(`JS: Include "${val}" inside script.js`);
+        break;
+      }
+      case 'console_output': {
+        jsLines.push(`console.log(${JSON.stringify(val)});`);
+        hints.push(`JS: Log "${val}" using console.log() and click Run Code`);
+        break;
+      }
+      default: {
+        hints.push(`Include "${val}" in your code`);
+      }
+    }
+  });
+
+  const cssSelector = tagRule ? String(tagRule.value || 'body').replace(/[<>]/g, '') : 'body';
+  const allCssLines = [...cssProps, ...cssExtra];
+  const css =
+    allCssLines.length > 0 ? `${cssSelector} {\n${allCssLines.join('\n')}\n}` : '';
+
+  return {
+    html: htmlLines.join('\n'),
+    css,
+    js: jsLines.join('\n'),
+    hints,
+  };
+}
+
+export default function Exercise() {
+  const { id } = useParams();
+
+  const [exercise, setExercise] = useState(null);
+  const [submissions, setSubmissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // የተማሪው የአሁኑ ኮድ፣ የ Console ውጤት እና JS Errors
+  const [code, setCode] = useState({ html: '', css: '', js: '' });
+  const [consoleOutput, setConsoleOutput] = useState('');
+  const [consoleErrors, setConsoleErrors] = useState([]);
+  const [jsNeedsRun, setJsNeedsRun] = useState(false);
+
+  // Show Answer / Hint መክፈቻ
+  const [answerShownForId, setAnswerShownForId] = useState(null);
+
+  // CodeEditor ዳግም እንዲጫን
+  const [editorSeed, setEditorSeed] = useState({
+    html: '',
+    css: '',
+    js: '',
+    version: 0,
+  });
+
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadExercise = async () => {
+      try {
+        const res = await api.get(`/exercises/${id}`);
+        if (!isMounted) return;
+
+        const ex = res.data.exercise;
+        const subs = res.data.submissions || [];
+
+        setExercise(ex);
+        setSubmissions(subs);
+
+        const latest = subs[0];
+        const initialHtml = latest ? latest.submitted_html || '' : ex.starter_html || '';
+        const initialCss = latest ? latest.submitted_css || '' : ex.starter_css || '';
+        const initialJs = latest ? latest.submitted_js || '' : ex.starter_js || '';
+
+        setCode({ html: initialHtml, css: initialCss, js: initialJs });
+        setConsoleOutput('');
+        setConsoleErrors([]);
+        setJsNeedsRun(false);
+        setEditorSeed((prev) => ({
+          html: initialHtml,
+          css: initialCss,
+          js: initialJs,
+          version: prev.version + 1,
+        }));
+
+        if (latest) {
+          const passedCount = (latest.feedback || []).filter((f) => f.passed).length;
+          setResult({
+            status: latest.status,
+            passed_count: passedCount,
+            total_rules: (latest.feedback || []).length,
+            feedback: latest.feedback || [],
+            message:
+              latest.status === 'passed'
+                ? 'Last submission passed all checks!'
+                : 'Last submission had checks that did not pass yet.',
+            isOfficial: true,
+          });
+        } else {
+          setResult(null);
+        }
+
+        setError('');
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.response?.data?.message ||
+              'Unable to load this exercise. Make sure you are enrolled in the course.'
+          );
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadExercise();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  // 1. ፈጣን የብራውዘር ሙከራ (HTML, CSS, JS + Error Checking)
+  const handleQuickCheck = () => {
+    if (!exercise) return;
+    const evaluation = evaluateExerciseLocally(exercise.validation_rules || [], {
+      html: code.html,
+      css: code.css,
+      js: code.js,
+      consoleOutput,
+      consoleErrors,
+      jsNeedsRun,
+    });
+    setResult({
+      ...evaluation,
+      message:
+        evaluation.status === 'passed'
+          ? 'Local check passed! Click "Submit & Grade" to record your solution.'
+          : 'Some checks are still failing. Review the checklist or click "Show Answer".',
+      isOfficial: false,
+    });
+  };
+
+  // 2. ይፋዊ Submit ወደ Backend (MySQL ላይ ይመዘገባል)
+  const handleSubmit = async () => {
+    if (!exercise) return;
+
+    // script.js ከተቀየረ በኋላ Run Code ካልተጫነ ወይም Syntax Error ካለ መጀመሪያ ይፈትሻል
+    const localPreCheck = evaluateExerciseLocally(exercise.validation_rules || [], {
+      html: code.html,
+      css: code.css,
+      js: code.js,
+      consoleOutput,
+      consoleErrors,
+      jsNeedsRun,
+    });
+
+    if (code.js.trim().length > 0 && jsNeedsRun) {
+      setResult({
+        ...localPreCheck,
+        message: 'You edited script.js — click "Run Code" first before submitting.',
+        isOfficial: false,
+      });
+      return;
+    }
+
+    // ከ Frontend Syntax Error ካለ ከ Console Errors ጋር አብሮ ለ Backend እንልካለን
+    const syntaxFailure = localPreCheck.feedback.find(
+      (f) => f.type === 'js_no_errors' && !f.passed
+    );
+    const errorsToSend =
+      consoleErrors.length > 0
+        ? consoleErrors
+        : syntaxFailure
+          ? [syntaxFailure.message]
+          : [];
+
+    setSubmitting(true);
+    try {
+      const res = await api.post(`/exercises/${exercise.id}/submit`, {
+        submitted_html: code.html,
+        submitted_css: code.css,
+        submitted_js: code.js,
+        console_output: consoleOutput,
+        console_errors: errorsToSend,
+      });
+
+      setResult({
+        status: res.data.status,
+        passed_count: res.data.passed_count,
+        total_rules: res.data.total_rules,
+        feedback: res.data.feedback || [],
+        message: res.data.message,
+        isOfficial: true,
+      });
+
+      if (res.data.submission) {
+        setSubmissions((prev) => [res.data.submission, ...prev].slice(0, 10));
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit exercise.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // 3. ቀድሞ የተላከ ኮድን መልሶ ወደ Editor መጫን
+  const handleLoadSubmission = (sub) => {
+    const nextHtml = sub.submitted_html || '';
+    const nextCss = sub.submitted_css || '';
+    const nextJs = sub.submitted_js || '';
+    setCode({ html: nextHtml, css: nextCss, js: nextJs });
+    setConsoleOutput('');
+    setConsoleErrors([]);
+    setJsNeedsRun(false);
+    setEditorSeed((prev) => ({
+      html: nextHtml,
+      css: nextCss,
+      js: nextJs,
+      version: prev.version + 1,
+    }));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
+        Loading practice workspace...
+      </div>
+    );
+  }
+
+  if (error || !exercise) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 text-red-600">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900">Exercise Unavailable</h2>
+        <p className="text-sm text-slate-600">{error || 'Exercise not found.'}</p>
+        <Link
+          to="/courses"
+          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition"
+        >
+          Browse Courses
+        </Link>
+      </div>
+    );
+  }
+
+  const defaultTab =
+    exercise.exercise_type === 'javascript'
+      ? 'js'
+      : exercise.exercise_type === 'css'
+        ? 'css'
+        : 'html';
+
+  const hasEverPassed = submissions.some((s) => s.status === 'passed');
+  const showAnswer = answerShownForId === String(id);
+  const exampleSolution = buildExampleSolution(exercise.validation_rules || []);
+
+  // ምሳሌ መልሱን ቀጥታ ወደ Editor መጫኛ
+  const handleApplySolution = () => {
+    const nextHtml = exampleSolution.html || '';
+    const nextCss = exampleSolution.css || '';
+    const nextJs = exampleSolution.js || '';
+    setCode({ html: nextHtml, css: nextCss, js: nextJs });
+    setConsoleOutput('');
+    setConsoleErrors([]);
+    setJsNeedsRun(false);
+    setEditorSeed((prev) => ({
+      html: nextHtml,
+      css: nextCss,
+      js: nextJs,
+      version: prev.version + 1,
+    }));
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {/* Top Navigation Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 mb-1.5">
+            <Link
+              to={`/courses/${exercise.course_id}`}
+              className="inline-flex items-center gap-1 hover:text-blue-600"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              {exercise.course_title}
+            </Link>
+            {exercise.lesson_id && (
+              <>
+                <span>•</span>
+                <Link
+                  to={`/courses/${exercise.course_id}/lessons/${exercise.lesson_id}`}
+                  className="text-blue-600 hover:underline"
+                >
+                  Back to Lesson: {exercise.lesson_title}
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold text-slate-900">{exercise.title}</h1>
+            <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              {exercise.exercise_type}
+            </span>
+            {hasEverPassed && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Completed
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setAnswerShownForId(showAnswer ? null : String(id))}
+            className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 font-semibold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+          >
+            {showAnswer ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showAnswer ? 'Hide Answer' : 'Show Answer'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleQuickCheck}
+            className="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-amber-500" />
+            Quick Check
+          </button>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleSubmit}
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            {submitting ? 'Grading...' : 'Submit & Grade'}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split Workspace */}
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Left Panel: Instructions + Checklist + Answer/Hint + History */}
+        <div className="lg:col-span-4 space-y-5">
+          {/* Task Instructions */}
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600">
+              Task Instructions
+            </h2>
+            <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+              {exercise.instructions}
+            </p>
+          </div>
+
+          {/* Requirements & Grading Feedback */}
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-slate-900">
+                Requirements Checklist
+              </h2>
+              {result && (
+                <span
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    result.status === 'passed'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-rose-100 text-rose-700'
+                  }`}
+                >
+                  {result.passed_count} / {result.total_rules} Passed
+                </span>
+              )}
+            </div>
+
+            {result && (
+              <div
+                className={`text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
+                  result.status === 'passed'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-amber-50 border-amber-200 text-amber-800'
+                }`}
+              >
+                {result.message}
+              </div>
+            )}
+
+            <ul className="space-y-2.5">
+              {(result ? result.feedback : exercise.validation_rules || []).map((item, idx) => {
+                const hasResult = Boolean(result);
+                const passed = hasResult && item.passed;
+                return (
+                  <li
+                    key={idx}
+                    className={`flex items-start gap-2.5 text-xs p-3 rounded-xl border ${
+                      !hasResult
+                        ? 'bg-slate-50 border-slate-200 text-slate-700'
+                        : passed
+                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                          : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                    }`}
+                  >
+                    {!hasResult ? (
+                      <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                    ) : passed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-0.5">
+                      <p className="leading-snug font-medium">
+                        {item.message || `${item.type}: ${item.value || item.expected}`}
+                      </p>
+                      {hasResult && !passed && (item.expected || item.value) && (
+                        <p className="text-[11px] opacity-80">
+                          Expected:{' '}
+                          <code className="font-mono font-bold">
+                            {item.expected || item.value}
+                          </code>
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Show Answer / Hints Panel */}
+          {showAnswer && (
+            <div className="bg-amber-50/70 border border-amber-300 rounded-2xl shadow-sm p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-amber-900">
+                  <Lightbulb className="w-4 h-4 text-amber-600" />
+                  <span>Hints &amp; Example Answer</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApplySolution}
+                  className="text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Load into Editor
+                </button>
+              </div>
+
+              <ul className="list-disc pl-4 space-y-1 text-xs text-amber-950">
+                {exampleSolution.hints.map((hint, idx) => (
+                  <li key={idx}>{hint}</li>
+                ))}
+              </ul>
+
+              <div className="space-y-2.5">
+                {exampleSolution.html && (
+                  <div className="rounded-xl overflow-hidden border border-slate-300">
+                    <div className="bg-slate-800 text-orange-300 text-[11px] font-mono px-3 py-1">
+                      index.html
+                    </div>
+                    <pre className="bg-slate-950 text-slate-100 p-3 text-xs font-mono overflow-x-auto">
+                      <code>{exampleSolution.html}</code>
+                    </pre>
+                  </div>
+                )}
+                {exampleSolution.css && (
+                  <div className="rounded-xl overflow-hidden border border-slate-300">
+                    <div className="bg-slate-800 text-sky-300 text-[11px] font-mono px-3 py-1">
+                      styles.css
+                    </div>
+                    <pre className="bg-slate-950 text-slate-100 p-3 text-xs font-mono overflow-x-auto">
+                      <code>{exampleSolution.css}</code>
+                    </pre>
+                  </div>
+                )}
+                {exampleSolution.js ? (
+                  <div className="rounded-xl overflow-hidden border border-slate-300">
+                    <div className="bg-slate-800 text-amber-300 text-[11px] font-mono px-3 py-1">
+                      script.js
+                    </div>
+                    <pre className="bg-slate-950 text-slate-100 p-3 text-xs font-mono overflow-x-auto">
+                      <code>{exampleSolution.js}</code>
+                    </pre>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-amber-900/80 italic">
+                    Note: No JavaScript rule is required for this exercise (leave script.js empty or make sure any JS you write has zero errors).
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Submission History */}
+          {submissions.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <History className="w-4 h-4 text-slate-500" />
+                <span>Recent Submissions ({submissions.length})</span>
+              </div>
+
+              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                {submissions.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`font-bold uppercase px-2 py-0.5 rounded-full text-[10px] ${
+                          sub.status === 'passed'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-rose-100 text-rose-700'
+                        }`}
+                      >
+                        {sub.status}
+                      </span>
+                      <span className="text-slate-500 truncate">
+                        {new Date(sub.submitted_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLoadSubmission(sub)}
+                      className="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold shrink-0 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      Load
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Panel: Monaco Code Editor + Live Preview + Console */}
+        <div className="lg:col-span-8">
+          <CodeEditor
+            key={`${exercise.id}-${editorSeed.version}`}
+            title={`Exercise Sandbox — ${exercise.title}`}
+            initialHtml={editorSeed.html}
+            initialCss={editorSeed.css}
+            initialJs={editorSeed.js}
+            defaultTab={defaultTab}
+            height="430px"
+            onCodeChange={setCode}
+            onConsoleChange={setConsoleOutput}
+            onConsoleErrorChange={setConsoleErrors}
+            onJsDirtyChange={setJsNeedsRun}
+          />
+          <p className="text-xs text-slate-500 mt-2.5">
+            Tip: Whenever you write or edit JavaScript in <code className="font-mono">script.js</code>,
+            click <strong className="text-slate-700">Run Code</strong> before clicking{' '}
+            <strong className="text-slate-700">Submit &amp; Grade</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

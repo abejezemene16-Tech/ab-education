@@ -9,8 +9,10 @@ import {
   Paperclip,
   ExternalLink,
   AlertCircle,
+  Terminal,
 } from 'lucide-react';
 import api from '../api/axios';
+import CodeEditor from '../components/CodeEditor';
 
 export default function LessonViewer() {
   const { courseId, lessonId } = useParams();
@@ -18,7 +20,9 @@ export default function LessonViewer() {
 
   const [course, setCourse] = useState(null);
   const [lesson, setLesson] = useState(null);
+  const [relatedExercises, setRelatedExercises] = useState([]);
   const [completedIds, setCompletedIds] = useState([]);
+  const [openSandboxLessonId, setOpenSandboxLessonId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toggling, setToggling] = useState(false);
@@ -28,16 +32,18 @@ export default function LessonViewer() {
 
     const loadLessonPage = async () => {
       try {
-        const [courseRes, lessonRes, progressRes] = await Promise.all([
+        const [courseRes, lessonRes, progressRes, exercisesRes] = await Promise.all([
           api.get(`/courses/${courseId}`),
           api.get(`/lessons/${lessonId}`),
           api.get(`/progress/course/${courseId}`),
+          api.get(`/exercises/lesson/${lessonId}`).catch(() => ({ data: { exercises: [] } })),
         ]);
         if (!isMounted) return;
 
         setCourse(courseRes.data.course);
         setLesson(lessonRes.data.lesson);
         setCompletedIds(progressRes.data.completed_lesson_ids || []);
+        setRelatedExercises(exercisesRes.data.exercises || []);
         setError('');
       } catch (err) {
         if (isMounted) {
@@ -116,7 +122,10 @@ export default function LessonViewer() {
     );
   }
 
-  const hasStarterCode = lesson.starter_html || lesson.starter_css || lesson.starter_js;
+  const hasStarterCode = Boolean(
+    lesson.starter_html || lesson.starter_css || lesson.starter_js
+  );
+  const showSandbox = hasStarterCode || openSandboxLessonId === String(lessonId);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-12 gap-6">
@@ -216,50 +225,71 @@ export default function LessonViewer() {
             {lesson.content}
           </div>
 
-          {/* Starter Code Snippets */}
-          {hasStarterCode && (
-            <div className="border-t border-slate-200 pt-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <Code2 className="w-4 h-4 text-blue-600" />
-                  <span>Starter Code Reference</span>
-                </div>
-                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
-                  Live Sandbox coming in Phase 4
-                </span>
+          {/* Interactive Try-It-Yourself Code Sandbox */}
+          <div className="border-t border-slate-200 pt-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Code2 className="w-4 h-4 text-blue-600" />
+                <span>Try it Yourself — Live Code Sandbox</span>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                {lesson.starter_html && (
-                  <div className="rounded-xl overflow-hidden border border-slate-200">
-                    <div className="bg-slate-900 text-slate-300 text-xs font-mono px-4 py-2">
-                      index.html
+              {!hasStarterCode && !showSandbox && (
+                <button
+                  type="button"
+                  onClick={() => setOpenSandboxLessonId(String(lessonId))}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl transition cursor-pointer"
+                >
+                  <Terminal className="w-3.5 h-3.5" />
+                  Open Practice Sandbox
+                </button>
+              )}
+            </div>
+
+            {showSandbox && (
+              <CodeEditor
+                key={lesson.id}
+                title={`Try it Yourself — ${lesson.title}`}
+                initialHtml={lesson.starter_html || '<!-- Try writing HTML here -->\n<h2>Hello, AB Education!</h2>'}
+                initialCss={lesson.starter_css || '/* Style your output */\nh2 { color: #2563EB; }'}
+                initialJs={lesson.starter_js || "// Write JavaScript here\nconsole.log('Sandbox ready!');"}
+                height="320px"
+              />
+            )}
+          </div>
+
+          {/* Related Practice Exercises */}
+          {relatedExercises.length > 0 && (
+            <div className="border-t border-slate-200 pt-6 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Terminal className="w-4 h-4 text-emerald-600" />
+                <span>Practice Exercises for This Lesson</span>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {relatedExercises.map((ex) => (
+                  <Link
+                    key={ex.id}
+                    to={`/exercises/${ex.id}`}
+                    className="flex items-center justify-between gap-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl p-4 transition"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                          {ex.exercise_type}
+                        </span>
+                        {ex.is_passed && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Passed
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-bold text-slate-900 mt-1 truncate">{ex.title}</p>
                     </div>
-                    <pre className="bg-slate-950 text-slate-100 p-4 text-xs font-mono overflow-x-auto">
-                      <code>{lesson.starter_html}</code>
-                    </pre>
-                  </div>
-                )}
-                {lesson.starter_css && (
-                  <div className="rounded-xl overflow-hidden border border-slate-200">
-                    <div className="bg-slate-900 text-slate-300 text-xs font-mono px-4 py-2">
-                      styles.css
-                    </div>
-                    <pre className="bg-slate-950 text-slate-100 p-4 text-xs font-mono overflow-x-auto">
-                      <code>{lesson.starter_css}</code>
-                    </pre>
-                  </div>
-                )}
-                {lesson.starter_js && (
-                  <div className="rounded-xl overflow-hidden border border-slate-200 md:col-span-2">
-                    <div className="bg-slate-900 text-slate-300 text-xs font-mono px-4 py-2">
-                      script.js
-                    </div>
-                    <pre className="bg-slate-950 text-slate-100 p-4 text-xs font-mono overflow-x-auto">
-                      <code>{lesson.starter_js}</code>
-                    </pre>
-                  </div>
-                )}
+                    <span className="text-xs font-semibold text-blue-600 shrink-0">
+                      Practice →
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
           )}

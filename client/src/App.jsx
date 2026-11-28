@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
 import LessonViewer from './pages/LessonViewer';
+import Exercise from './pages/Exercise';
 import StudentDashboard from './pages/dashboards/StudentDashboard';
 import InstructorDashboard from './pages/dashboards/InstructorDashboard';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
@@ -59,12 +60,20 @@ export default function App() {
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:id" element={<CourseDetail />} />
 
-            {/* Protected Lesson Viewer */}
+            {/* Protected Lesson Viewer & Interactive Exercise */}
             <Route
               path="/courses/:courseId/lessons/:lessonId"
               element={
                 <ProtectedRoute>
                   <LessonViewer />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/exercises/:id"
+              element={
+                <ProtectedRoute>
+                  <Exercise />
                 </ProtectedRoute>
               }
             />
