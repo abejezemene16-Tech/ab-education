@@ -5,6 +5,11 @@ require('dotenv').config();
 
 const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const courseRoutes = require('./routes/courseRoutes');
+
+const lessonRoutes = require('./routes/lessonRoutes');
+const progressRoutes = require('./routes/progressRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -16,6 +21,12 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/courses', courseRoutes);
+
+app.use('/api/lessons', lessonRoutes);
+app.use('/api/progress', progressRoutes);
+
 
 // ሰርቨሩና MySQL ዳታቤዙ መገናኘታቸውን መፈተሻ Route
 app.get('/api/health', async (req, res) => {
