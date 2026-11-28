@@ -5,9 +5,13 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
+import Courses from './pages/Courses';
+import CourseDetail from './pages/CourseDetail';
+import LessonViewer from './pages/LessonViewer';
 import StudentDashboard from './pages/dashboards/StudentDashboard';
 import InstructorDashboard from './pages/dashboards/InstructorDashboard';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
+import InstructorCourseManage from './pages/InstructorCourseManage';
 
 function TempHome() {
   return (
@@ -22,18 +26,18 @@ function TempHome() {
         Master HTML, CSS, JavaScript, and full-stack development with live code
         sandboxes, automated quizzes, and QR-verified certificates.
       </p>
-      <div className="mt-8 flex items-center justify-center gap-4">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
         <Link
-          to="/register"
+          to="/courses"
           className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition"
         >
-          Start Learning Free
+          Browse Courses
         </Link>
         <Link
-          to="/login"
+          to="/register"
           className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold px-6 py-3 rounded-xl transition"
         >
-          Sign In
+          Create Free Account
         </Link>
       </div>
     </div>
@@ -50,6 +54,20 @@ export default function App() {
             <Route path="/" element={<TempHome />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+
+            {/* Public Course Catalog & Course Detail */}
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetail />} />
+
+            {/* Protected Lesson Viewer */}
+            <Route
+              path="/courses/:courseId/lessons/:lessonId"
+              element={
+                <ProtectedRoute>
+                  <LessonViewer />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Profile Page — ለሁሉም የገቡ ተጠቃሚዎች */}
             <Route
@@ -75,6 +93,14 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['instructor']}>
                   <InstructorDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/instructor/courses/:courseId/manage"
+              element={
+                <ProtectedRoute allowedRoles={['instructor', 'admin']}>
+                  <InstructorCourseManage />
                 </ProtectedRoute>
               }
             />

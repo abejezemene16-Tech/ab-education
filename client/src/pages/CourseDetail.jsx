@@ -1,0 +1,323 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  BookOpen,
+  Users,
+  Clock,
+  CheckCircle2,
+  Lock,
+  PlayCircle,
+  Target,
+  AlertCircle,
+} from 'lucide-react';
+import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
+
+export default function CourseDetail() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const [course, setCourse] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [enrolling, setEnrolling] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCourseAndProgress = async () => {
+      try {
+        const courseRes = await api.get(`/courses/${id}`);
+        if (!isMounted) return;
+        const c = courseRes.data.course;
+        setCourse(c);
+
+        if (user) {
+          try {
+            const progRes = await api.get(`/progress/course/${c.id}`);
+            if (isMounted) setProgress(progRes.data);
+          } catch {
+            // ignore progress error
+          }
+        }
+      } catch {
+        if (isMounted) setCourse(null);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadCourseAndProgress();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id, user]);
+
+  const allLessons = course?.modules?.flatMap((m) => m.lessons || []) || [];
+  const completedIds = progress?.completed_lesson_ids || [];
+  const isOwnerOrAdmin =
+    user && course && (user.id === course.instructor_id || user.role === 'admin');
+  const canAccessLessons = Boolean(progress?.isEnrolled || isOwnerOrAdmin);
+
+  const handleEnroll = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    setEnrolling(true);
+    setMessage({ type: '', text: '' });
+    try {
+      const res = await api.post(`/progress/enroll/${course.id}`);
+      const progRes = await api.get(`/progress/course/${course.id}`);
+      setProgress(progRes.data);
+      setMessage({ type: 'success', text: res.data.message || 'Enrolled successfully!' });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to enroll in this course.',
+      });
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  const handleStartOrContinue = () => {
+    if (allLessons.length === 0) return;
+    const nextUnfinished = allLessons.find((l) => !completedIds.includes(l.id));
+    const targetLesson = nextUnfinished || allLessons[0];
+    navigate(`/courses/${course.id}/lessons/${targetLesson.id}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
+        Loading course details...
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <p className="text-slate-600 mb-4">Course not found.</p>
+        <Link to="/courses" className="text-blue-600 font-semibold hover:underline">
+          Back to Course Catalog
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <Link
+        to="/courses"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-600"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Courses
+      </Link>
+
+      {/* Hero Section */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden grid lg:grid-cols-12">
+        <div className="lg:col-span-8 p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+              {course.category_name}
+            </span>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">
+              {course.difficulty}
+            </span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            {course.title}
+          </h1>
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            {course.description}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-5 pt-2 text-sm text-slate-600">
+            <span>
+              Instructor:{' '}
+              <strong className="text-slate-900">{course.instructor_name}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-blue-600" />
+              {allLessons.length} Lessons
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-amber-600" />
+              {course.student_count || 0} Enrolled
+            </span>
+            {course.estimated_duration && (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-emerald-600" />
+                {course.estimated_duration}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Enrollment Action Card */}
+        <div className="lg:col-span-4 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+          {course.thumbnail_url && (
+            <img
+              src={course.thumbnail_url}
+              alt={course.title}
+              className="w-full h-36 object-cover rounded-xl border border-slate-200"
+            />
+          )}
+
+          {progress?.isEnrolled && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-slate-700">Your Progress</span>
+                <span className="text-blue-600">{progress.progress_percent}%</span>
+              </div>
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                  style={{ width: `${progress.progress_percent}%` }}
+                />
+              </div>
+              <p className="text-xs text-slate-500">
+                {progress.completed_lessons} of {progress.total_lessons} lessons completed
+              </p>
+            </div>
+          )}
+
+          {canAccessLessons ? (
+            <button
+              type="button"
+              disabled={allLessons.length === 0}
+              onClick={handleStartOrContinue}
+              className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-3 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <PlayCircle className="w-5 h-5" />
+              {allLessons.length === 0
+                ? 'Lessons Coming Soon'
+                : progress?.completed_lessons > 0
+                  ? 'Continue Learning'
+                  : 'Start Learning'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={enrolling}
+              onClick={handleEnroll}
+              className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              {enrolling
+                ? 'Enrolling...'
+                : user
+                  ? 'Enroll for Free'
+                  : 'Sign In to Enroll'}
+            </button>
+          )}
+
+          {message.text && (
+            <div
+              className={`flex items-center gap-2 text-xs px-3 py-2.5 rounded-xl border ${
+                message.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-red-50 border-red-200 text-red-700'
+              }`}
+            >
+              {message.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{message.text}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Learning Objectives */}
+      {course.objectives && (
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+          <div className="flex items-center gap-2 mb-3">
+            <Target className="w-5 h-5 text-blue-600" />
+            <h2 className="text-lg font-bold text-slate-900">What You&apos;ll Learn</h2>
+          </div>
+          <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+            {course.objectives}
+          </p>
+        </div>
+      )}
+
+      {/* Course Curriculum */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-slate-900">Course Curriculum</h2>
+          <span className="text-xs font-medium text-slate-500">
+            {course.modules?.length || 0} Modules • {allLessons.length} Lessons
+          </span>
+        </div>
+
+        {course.modules?.length === 0 ? (
+          <div className="p-8 text-center text-sm text-slate-500">
+            No modules have been added to this course yet.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200">
+            {course.modules.map((mod, mIdx) => (
+              <div key={mod.id}>
+                <div className="px-6 py-3.5 bg-slate-50 font-bold text-sm text-slate-900 flex items-center justify-between">
+                  <span>
+                    Module {mIdx + 1}: {mod.title}
+                  </span>
+                  <span className="text-xs font-medium text-slate-500">
+                    {mod.lessons?.length || 0} lessons
+                  </span>
+                </div>
+
+                <div className="divide-y divide-slate-100">
+                  {mod.lessons?.map((lesson, lIdx) => {
+                    const isDone = completedIds.includes(lesson.id);
+                    return (
+                      <div
+                        key={lesson.id}
+                        className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+                      >
+                        <div className="flex items-center gap-3">
+                          {isDone ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          ) : canAccessLessons ? (
+                            <PlayCircle className="w-4 h-4 text-blue-600 shrink-0" />
+                          ) : (
+                            <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                          )}
+                          <span className="text-sm font-medium text-slate-800">
+                            {mIdx + 1}.{lIdx + 1} {lesson.title}
+                          </span>
+                        </div>
+
+                        {canAccessLessons ? (
+                          <Link
+                            to={`/courses/${course.id}/lessons/${lesson.id}`}
+                            className="text-xs font-semibold text-blue-600 hover:underline shrink-0"
+                          >
+                            {isDone ? 'Review' : 'Open Lesson'}
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
