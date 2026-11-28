@@ -10,6 +10,7 @@ const courseRoutes = require('./routes/courseRoutes');
 
 const lessonRoutes = require('./routes/lessonRoutes');
 const progressRoutes = require('./routes/progressRoutes');
+const exerciseRoutes = require('./routes/exerciseRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,6 +27,7 @@ app.use('/api/courses', courseRoutes);
 
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/exercises', exerciseRoutes);
 
 
 // ሰርቨሩና MySQL ዳታቤዙ መገናኘታቸውን መፈተሻ Route
