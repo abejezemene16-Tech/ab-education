@@ -61,6 +61,12 @@
     --brand-accent-gradient: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #f59e0b 100%);
   }
 
+  /* የጎን ስክሮል (Horizontal Scroll) መከላከያ */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   /* ለስላሳ የብራንድ ዳራ በ Light Mode */
   body {
     background-color: #f8fafc;

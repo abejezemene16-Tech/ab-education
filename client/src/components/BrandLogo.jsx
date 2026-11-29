@@ -1,4 +1,9 @@
-export default function BrandLogo({ size = 'md', showText = true, centered = false }) {
+export default function BrandLogo({
+  size = 'md',
+  showText = true,
+  centered = false,
+  inverted = false,
+}) {
   const iconSizes = {
     sm: 'w-8 h-8',
     md: 'w-10 h-10',
@@ -8,7 +13,7 @@ export default function BrandLogo({ size = 'md', showText = true, centered = fal
 
   const textSizes = {
     sm: 'text-base',
-    md: 'text-xl',
+    md: 'text-lg sm:text-xl',
     lg: 'text-2xl',
     xl: 'text-2xl',
   };
@@ -35,9 +40,19 @@ export default function BrandLogo({ size = 'md', showText = true, centered = fal
         <span
           className={`${
             textSizes[size] || textSizes.md
-          } font-extrabold tracking-tight text-slate-900 dark:text-white print:text-slate-900`}
+          } font-extrabold tracking-tight whitespace-nowrap ${
+            inverted
+              ? 'text-white'
+              : 'text-slate-900 dark:text-white print:text-slate-900'
+          }`}
         >
-          <span className="bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-cyan-400 dark:to-amber-400 bg-clip-text text-transparent print:bg-none print:text-blue-700">
+          <span
+            className={
+              inverted
+                ? 'bg-linear-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent'
+                : 'bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-cyan-400 dark:to-amber-400 bg-clip-text text-transparent print:bg-none print:text-blue-700'
+            }
+          >
             AB
           </span>{' '}
           Education
