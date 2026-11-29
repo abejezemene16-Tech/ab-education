@@ -18,6 +18,15 @@ import {
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
+const HERO_TRACKS = [
+  'HTML & CSS',
+  'JavaScript',
+  'React',
+  'Python',
+  'Mobile App',
+  'AI & ML',
+];
+
 const PLATFORM_FEATURES = [
   {
     title: 'Monaco Live Sandbox',
@@ -36,7 +45,7 @@ const PLATFORM_FEATURES = [
       'text-white bg-linear-to-br from-indigo-600 to-blue-500 shadow-sm shadow-indigo-500/20',
   },
   {
-    title: 'Timed Quizzes & Grading',
+    title: 'Timed Quizzes & Exams',
     description:
       'Test your mastery with multiple-choice, true/false, and short-answer exams with immediate score review.',
     icon: ClipboardList,
@@ -58,11 +67,11 @@ const LEARNING_STEPS = [
     step: '01',
     title: 'Enroll & Study Lessons',
     description:
-      'Browse structured modules, read focused explanations, and explore downloadable MDN reference guides.',
+      'Browse structured modules across web, mobile, Python, and AI tracks with deep hands-on lesson notes.',
   },
   {
     step: '02',
-    title: 'Code, Run & Pass Quizzes',
+    title: 'Code, Run & Pass Exams',
     description:
       'Experiment directly in the browser sandbox, pass automated coding checks, and complete timed assessments.',
   },
@@ -120,12 +129,24 @@ export default function Home() {
     return '/dashboard/student';
   };
 
-  const handleHeroSearch = (e) => {
-    e.preventDefault();
+  const scrollToCourses = () => {
     const target = document.getElementById('featured-courses');
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleHeroSearch = (e) => {
+    e.preventDefault();
+    scrollToCourses();
+  };
+
+  const handleTrackQuickSelect = (trackLabel) => {
+    const keyword =
+      trackLabel === 'AI & ML' ? 'AI' : trackLabel === 'Mobile App' ? 'Mobile' : trackLabel;
+    setSelectedCategory('all');
+    setSearchQuery(keyword);
+    scrollToCourses();
   };
 
   const filteredCourses = courses.filter((course) => {
@@ -145,148 +166,122 @@ export default function Home() {
   return (
     <div className="space-y-16">
       {/* ==========================================
-          HERO SECTION (Animated Low-Opacity Banner + Transparent Brand Gradient Overlay)
+          HERO SECTION (Crystal-Clear Animated Banner + Ultra-Transparent Brand Glass)
           ========================================== */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-        
-        
-        
-        
-        {/* This is another option for banner opasity more  for layer 1 and 2*/}
-
-        {/* Layer 1: Animated Background Banner Image */}
+      <section className="relative overflow-hidden border-b border-blue-900/30 dark:border-slate-800 bg-slate-950">
+        {/* Layer 1: Full-Clarity Animated Background Banner Image */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <img
             src="/hero-banner.jpg"
             alt=""
-            className="w-full h-full object-cover object-center opacity-70 dark:opacity-55 animate-hero-banner select-none"
+            className="w-full h-full object-cover object-center opacity-95 dark:opacity-85 animate-hero-banner select-none"
           />
         </div>
 
-        {/* Layer 2: Transparent Blue-Indigo-Cyan Brand Gradient Overlay */}
+        {/* Layer 2: Sheer Royal-Blue Brand Gradient Tint (Keeps Student Clear & Text Sharp) */}
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/80 via-blue-50/45 to-blue-600/15 dark:from-slate-950/80 dark:via-blue-950/55 dark:to-cyan-950/25"
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-950/60 via-blue-950/35 to-blue-950/20 dark:from-slate-950/75 dark:via-blue-950/45 dark:to-slate-950/35"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-50/60 via-transparent to-blue-600/5 dark:from-slate-950/70 dark:via-transparent dark:to-blue-900/15"
-          aria-hidden="true"
-        />
-
-
-
-
-        {/*  ምስሉ አሁንም የበለጠ ደምቆ እንዲታይ ከፈለግህ opacity-70 dark:opacity-55 የሚለውን ወደ opacity-85 dark:opacity-65 እና from-white/80 via-blue-50/45 የሚለውን ወደ from-white/70 via-blue-50/30 መቀየር ትችላለህ። */}
-
-
-
-        {/* This is another option for banner opasity less for layer 1 and 2 */}
-
-        {/* Layer 1: Animated Low-Opacity Background Banner Image  , this is comment*/}
-        {/* <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <img
-            src="/hero-banner.jpg"
-            alt=""
-            className="w-full h-full object-cover object-center opacity-30 dark:opacity-25 animate-hero-banner select-none"
-          />
-        </div> */}
-
-        {/* Layer 2: Transparent Blue-Indigo-Cyan Brand Gradient Overlay this is comment*/}
-
-        {/* <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/90 via-blue-50/75 to-blue-600/25 dark:from-slate-950/90 dark:via-blue-950/80 dark:to-cyan-950/50"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-50/85 via-transparent to-blue-600/10 dark:from-slate-950/90 dark:via-transparent dark:to-blue-900/20"
-          aria-hidden="true"
-        /> */}
-
-
-
-        
-  
-        {/* Subtle Decorative Brand Orbs */}
-        <div
-          className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 right-1/4 w-72 h-72 rounded-full bg-amber-400/15 dark:bg-amber-400/10 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/60 via-transparent to-blue-950/25"
           aria-hidden="true"
         />
 
         {/* Layer 3: Foreground Hero Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 items-center">
-          {/* Left Hero Copy & Search */}
-          <div className="lg:col-span-7 space-y-6 animate-hero-enter">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/75 backdrop-blur-sm border border-blue-200/80 dark:border-blue-800 text-blue-700 dark:text-cyan-300 text-xs font-bold uppercase tracking-wide shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              Interactive Full-Stack Coding Platform
-            </span>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Hero Copy inside Ultra-Transparent Glass Container */}
+          <div className="lg:col-span-7 animate-hero-enter">
+            <div className="bg-slate-950/20 dark:bg-slate-950/30 backdrop-blur-[2px] border border-white/25 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/30 space-y-5 interactive-panel">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-blue-600/95 via-indigo-600/95 to-cyan-500/95 text-white text-xs font-bold uppercase tracking-wide shadow-md border border-cyan-300/30">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                Interactive Full-Stack &amp; AI Coding Platform
+              </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.1]">
-              Learn to Code by{' '}
-              <span className="brand-text-gradient">Building</span>
-            </h1>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-black text-white tracking-tight leading-[1.08] drop-shadow-[0_3px_14px_rgba(2,6,23,0.85)]">
+                Learn to Code by{' '}
+                <span className="bg-linear-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(2,6,23,0.75)]">
+                  Building
+                </span>
+              </h1>
 
-            <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 max-w-xl leading-relaxed font-medium">
-              Study structured tutorials, run HTML, CSS, and JavaScript inside a live browser
-              sandbox, pass auto-graded exercises and quizzes, and earn QR-verified certificates.
-            </p>
+              <p className="text-sm sm:text-base lg:text-lg text-white/95 leading-relaxed font-semibold drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
+                Master{' '}
+                <span className="text-amber-300 font-extrabold">
+                  HTML &amp; CSS, JavaScript, React, Python, Mobile App Development, and AI &amp;
+                  Machine Learning
+                </span>{' '}
+                through structured lessons, a live code sandbox, auto-graded exercises, timed
+                exams, and QR-verified certificates.
+              </p>
 
-            {/* Course Discovery Search Bar */}
-            <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 max-w-xl">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search courses (e.g. HTML, CSS, JavaScript)..."
-                  className="w-full pl-10 pr-9 py-3 border border-slate-300/90 dark:border-slate-700 bg-white/95 dark:bg-slate-900/90 backdrop-blur-xs rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-                {searchQuery && (
+              {/* Interactive 6-Course Quick Topic Pills */}
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {HERO_TRACKS.map((track) => (
                   <button
+                    key={track}
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    onClick={() => handleTrackQuickSelect(track)}
+                    className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-950/45 hover:bg-blue-600 text-cyan-200 hover:text-white border border-cyan-300/45 hover:border-amber-300 backdrop-blur-xs shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    {track}
                   </button>
-                )}
+                ))}
               </div>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-600/25 transition cursor-pointer shrink-0"
-              >
-                Find Courses
-              </button>
-            </form>
 
-            {/* Primary CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/courses"
-                className="inline-flex items-center gap-2 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-700 hover:via-indigo-700 hover:to-cyan-700 text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-md shadow-blue-600/25 transition"
-              >
-                Explore Full Catalog
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to={getDashboardPath()}
-                className="inline-flex items-center gap-2 bg-white/90 dark:bg-slate-900/85 backdrop-blur-xs border border-slate-300 dark:border-slate-700 hover:border-blue-400 dark:hover:border-cyan-500 text-slate-800 dark:text-slate-100 font-semibold text-sm px-5 py-3 rounded-xl shadow-xs transition"
-              >
-                {user ? 'Go to My Dashboard' : 'Create Free Account'}
-              </Link>
+              {/* Course Discovery Search Bar */}
+              <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-3.5" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search HTML, JavaScript, React, Python, Mobile, AI..."
+                    className="w-full pl-10 pr-9 py-3 border border-white/40 dark:border-slate-700 bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm text-slate-900 dark:text-white rounded-xl text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
+                >
+                  Find Courses
+                </button>
+              </form>
+
+              {/* Primary CTA Buttons */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/courses"
+                  className="inline-flex items-center gap-2 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-700 hover:via-indigo-700 hover:to-cyan-600 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-blue-950/35 border border-cyan-300/30 transition-all duration-200"
+                >
+                  Explore All 6 Courses
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to={getDashboardPath()}
+                  className="inline-flex items-center gap-2 bg-slate-950/45 hover:bg-slate-950/65 backdrop-blur-xs border border-white/40 hover:border-amber-300 hover:-translate-y-0.5 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all duration-200"
+                >
+                  {user ? 'Go to My Dashboard' : 'Create Free Account'}
+                </Link>
+              </div>
             </div>
           </div>
 
           {/* Right Hero Interactive Visual Preview */}
           <div className="lg:col-span-5 animate-hero-enter-delay">
-            <div className="p-0.5 rounded-2xl bg-linear-to-br from-blue-500 via-cyan-400 to-amber-400 shadow-2xl shadow-blue-950/25">
-              <div className="bg-slate-950/95 backdrop-blur-md text-slate-100 rounded-[14px] overflow-hidden">
+            <div className="p-0.5 rounded-2xl bg-linear-to-br from-blue-500 via-cyan-400 to-amber-400 shadow-2xl shadow-blue-950/40 interactive-card">
+              <div className="bg-slate-950/90 backdrop-blur-md text-slate-100 rounded-[14px] overflow-hidden">
                 <div className="bg-slate-900/90 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
@@ -345,7 +340,7 @@ export default function Home() {
             return (
               <div
                 key={feat.title}
-                className="bg-white border border-slate-200 hover:border-blue-300 dark:hover:border-blue-700 rounded-2xl shadow-sm hover:shadow-md transition p-6 space-y-3"
+                className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3 interactive-card"
               >
                 <div
                   className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.color}`}
@@ -378,7 +373,7 @@ export default function Home() {
           </div>
           <Link
             to="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-cyan-400 hover:underline self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-cyan-400 hover:underline self-start sm:self-auto"
           >
             View All Courses
             <ArrowRight className="w-4 h-4" />
@@ -390,10 +385,13 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                selectedCategory === 'all'
-                  ? 'bg-blue-600 text-white shadow-xs'
+              onClick={() => {
+                setSelectedCategory('all');
+                setSearchQuery('');
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+                selectedCategory === 'all' && !searchQuery
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -405,10 +403,13 @@ export default function Home() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(String(cat.id))}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  onClick={() => {
+                    setSelectedCategory(String(cat.id));
+                    setSearchQuery('');
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-sm'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -450,30 +451,33 @@ export default function Home() {
               <Link
                 key={course.id}
                 to={`/courses/${course.id}`}
-                className="group bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md hover:border-blue-400 dark:hover:border-cyan-600 transition overflow-hidden flex flex-col"
+                className="group bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
               >
-                {course.thumbnail_url ? (
-                  <img
-                    src={course.thumbnail_url}
-                    alt={course.title}
-                    className="w-full h-44 object-cover border-b border-slate-200"
-                  />
-                ) : (
-                  <div className="w-full h-44 bg-linear-to-br from-blue-600 via-indigo-600 to-cyan-500 p-6 flex flex-col justify-between text-white">
-                    <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-full self-start">
-                      {course.category_name}
-                    </span>
-                    <Code2 className="w-10 h-10 text-amber-300/90" />
-                  </div>
-                )}
-
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase text-blue-600 dark:text-cyan-400">
+                {/* Full 16:9 Uncropped Banner — "ONLINE" badge stays 100% visible */}
+                <div className="aspect-video w-full bg-slate-950 overflow-hidden relative border-b border-slate-200 dark:border-slate-800">
+                  {course.thumbnail_url ? (
+                    <img
+                      src={course.thumbnail_url}
+                      alt={course.title}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-linear-to-br from-blue-600 via-indigo-600 to-cyan-500 p-6 flex flex-col justify-between text-white">
+                      <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-full self-start">
                         {course.category_name}
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                      <Code2 className="w-10 h-10 text-amber-300/90" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase text-blue-600 dark:text-cyan-400">
+                        {course.category_name}
+                      </span>
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
                         {course.difficulty}
                       </span>
                     </div>
@@ -486,21 +490,24 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="border-t border-slate-100 pt-3.5 flex items-center justify-between text-xs text-slate-500">
+                  <div className="border-t border-slate-100 pt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 font-medium">
                         <Users className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
                         {course.student_count || 0}
                       </span>
                       {course.estimated_duration && (
-                        <span className="inline-flex items-center gap-1">
+                        <span className="inline-flex items-center gap-1 font-medium">
                           <Clock className="w-3.5 h-3.5" />
                           {course.estimated_duration}
                         </span>
                       )}
                     </div>
-                    <span className="font-semibold text-blue-600 dark:text-cyan-400 group-hover:translate-x-0.5 transition">
-                      Start →
+
+                    {/* Prominent Elevated Start Button */}
+                    <span className="inline-flex items-center gap-1.5 bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md shadow-blue-600/25 group-hover:shadow-lg group-hover:scale-105 transition-all duration-300 shrink-0">
+                      Start
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
                 </div>
@@ -527,7 +534,7 @@ export default function Home() {
           {LEARNING_STEPS.map((item) => (
             <div
               key={item.step}
-              className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3"
+              className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3 interactive-card"
             >
               <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-linear-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white font-mono text-sm font-bold shadow-xs">
                 {item.step}
@@ -543,7 +550,7 @@ export default function Home() {
           BOTTOM CALL TO ACTION BANNER
           ========================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden bg-linear-to-r from-blue-700 via-indigo-700 to-cyan-600 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg shadow-blue-900/15">
+        <div className="relative overflow-hidden bg-linear-to-r from-blue-700 via-indigo-700 to-cyan-600 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg shadow-blue-900/15 interactive-panel">
           <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-amber-400/20 blur-2xl" />
           <div className="relative space-y-2 max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -557,14 +564,14 @@ export default function Home() {
           <div className="relative flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to={getDashboardPath()}
-              className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-amber-50 font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition"
+              className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-amber-50 hover:-translate-y-0.5 font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition-all duration-200"
             >
               {user ? 'Open Dashboard' : 'Get Started Free'}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/verify"
-              className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm px-5 py-3 rounded-xl transition"
+              className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 hover:-translate-y-0.5 border border-white/30 text-white font-semibold text-sm px-5 py-3 rounded-xl transition-all duration-200"
             >
               <ShieldCheck className="w-4 h-4 text-amber-300" />
               Verify a Certificate
