@@ -14,6 +14,9 @@ import {
   ExternalLink,
   Terminal,
   Pencil,
+  ClipboardList,
+  ListChecks,
+  Clock,
 } from 'lucide-react';
 import api from '../api/axios';
 
@@ -30,11 +33,20 @@ const RULE_TYPES = [
 
 const EMPTY_RULE = { type: 'html_tag', value: '', message: '' };
 
+const INITIAL_QUESTION_FORM = {
+  question_text: '',
+  question_type: 'mcq',
+  options: ['', '', '', ''],
+  correct_answer: '',
+  points: 1,
+};
+
 export default function InstructorCourseManage() {
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [categories, setCategories] = useState([]);
   const [exercises, setExercises] = useState([]);
+  const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('curriculum');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
@@ -72,6 +84,22 @@ export default function InstructorCourseManage() {
   });
   const [savingExercise, setSavingExercise] = useState(false);
 
+  // Quiz Create / Edit Modal
+  const [quizModal, setQuizModal] = useState({ open: false, quizId: null });
+  const [quizForm, setQuizForm] = useState({
+    title: '',
+    description: '',
+    passing_score: 70,
+    time_limit_minutes: '',
+  });
+  const [savingQuiz, setSavingQuiz] = useState(false);
+
+  // Quiz Questions Manager Modal
+  const [questionsModal, setQuestionsModal] = useState({ open: false, quiz: null });
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [questionForm, setQuestionForm] = useState({ ...INITIAL_QUESTION_FORM });
+  const [savingQuestion, setSavingQuestion] = useState(false);
+
   // Course Settings ቅጽ
   const [settingsForm, setSettingsForm] = useState(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -81,10 +109,11 @@ export default function InstructorCourseManage() {
 
     const loadCourse = async () => {
       try {
-        const [courseRes, catRes, exRes] = await Promise.all([
+        const [courseRes, catRes, exRes, quizRes] = await Promise.all([
           api.get(`/courses/${courseId}`),
           api.get('/categories'),
           api.get(`/exercises/course/${courseId}`),
+          api.get(`/quizzes/course/${courseId}`),
         ]);
         if (!isMounted) return;
 
@@ -92,6 +121,7 @@ export default function InstructorCourseManage() {
         setCourse(c);
         setCategories(catRes.data.categories || []);
         setExercises(exRes.data.exercises || []);
+        setQuizzes(quizRes.data.quizzes || []);
         setSettingsForm({
           category_id: String(c.category_id),
           title: c.title || '',
@@ -362,6 +392,157 @@ export default function InstructorCourseManage() {
   };
 
   // ==========================================
+  // QUIZZES & QUESTIONS HANDLERS
+  // ==========================================
+  const openAddQuiz = () => {
+    setQuizForm({
+      title: '',
+      description: '',
+      passing_score: 70,
+      time_limit_minutes: '',
+    });
+    setQuizModal({ open: true, quizId: null });
+  };
+
+  const openEditQuiz = (q) => {
+    setQuizForm({
+      title: q.title || '',
+      description: q.description || '',
+      passing_score: q.passing_score || 70,
+      time_limit_minutes: q.time_limit_minutes ? String(q.time_limit_minutes) : '',
+    });
+    setQuizModal({ open: true, quizId: q.id });
+  };
+
+  const handleSaveQuiz = async (e) => {
+    e.preventDefault();
+    setSavingQuiz(true);
+    try {
+      const payload = {
+        course_id: Number(courseId),
+        title: quizForm.title.trim(),
+        description: quizForm.description.trim(),
+        passing_score: Number(quizForm.passing_score) || 70,
+        time_limit_minutes: quizForm.time_limit_minutes
+          ? Number(quizForm.time_limit_minutes)
+          : null,
+      };
+
+      if (quizModal.quizId) {
+        await api.put(`/quizzes/${quizModal.quizId}`, payload);
+        setFeedback({ type: 'success', text: 'Quiz updated successfully!' });
+      } else {
+        await api.post('/quizzes', payload);
+        setFeedback({ type: 'success', text: 'Quiz created! Now add questions to it.' });
+      }
+      setQuizModal({ open: false, quizId: null });
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save quiz.',
+      });
+    } finally {
+      setSavingQuiz(false);
+    }
+  };
+
+  const handleDeleteQuiz = async (quizId, title) => {
+    if (!window.confirm(`Delete quiz "${title}" and all its questions?`)) return;
+    try {
+      await api.delete(`/quizzes/${quizId}`);
+      setFeedback({ type: 'success', text: 'Quiz deleted.' });
+      setRefreshKey((prev) => prev + 1);
+    } catch {
+      setFeedback({ type: 'error', text: 'Failed to delete quiz.' });
+    }
+  };
+
+  const openManageQuestions = async (q) => {
+    try {
+      const res = await api.get(`/quizzes/${q.id}`);
+      setQuizQuestions(res.data.questions || []);
+      setQuestionForm({ ...INITIAL_QUESTION_FORM });
+      setQuestionsModal({ open: true, quiz: res.data.quiz });
+    } catch {
+      setFeedback({ type: 'error', text: 'Failed to load quiz questions.' });
+    }
+  };
+
+  const handleQuestionTypeChange = (nextType) => {
+    setQuestionForm((prev) => ({
+      ...prev,
+      question_type: nextType,
+      options: nextType === 'mcq' ? ['', '', '', ''] : [],
+      correct_answer: nextType === 'true_false' ? 'True' : '',
+    }));
+  };
+
+  const handleMcqOptionChange = (idx, value) => {
+    setQuestionForm((prev) => {
+      const prevVal = prev.options[idx];
+      const nextOptions = prev.options.map((o, i) => (i === idx ? value : o));
+      const nextCorrect = prev.correct_answer === prevVal ? value : prev.correct_answer;
+      return { ...prev, options: nextOptions, correct_answer: nextCorrect };
+    });
+  };
+
+  const handleAddQuestion = async (e) => {
+    e.preventDefault();
+    if (!questionsModal.quiz) return;
+
+    const cleanedOptions =
+      questionForm.question_type === 'mcq'
+        ? questionForm.options.map((o) => o.trim()).filter(Boolean)
+        : questionForm.question_type === 'true_false'
+          ? ['True', 'False']
+          : null;
+
+    if (questionForm.question_type === 'mcq' && cleanedOptions.length < 2) {
+      setFeedback({ type: 'error', text: 'Please enter at least 2 options for multiple choice.' });
+      return;
+    }
+
+    if (!questionForm.correct_answer.trim()) {
+      setFeedback({ type: 'error', text: 'Please select or enter the correct answer.' });
+      return;
+    }
+
+    setSavingQuestion(true);
+    try {
+      const res = await api.post(`/quizzes/${questionsModal.quiz.id}/questions`, {
+        question_text: questionForm.question_text.trim(),
+        question_type: questionForm.question_type,
+        options: cleanedOptions,
+        correct_answer: questionForm.correct_answer.trim(),
+        points: Math.max(1, Number(questionForm.points) || 1),
+      });
+
+      setQuizQuestions((prev) => [...prev, res.data.question]);
+      setQuestionForm({ ...INITIAL_QUESTION_FORM });
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to add question.',
+      });
+    } finally {
+      setSavingQuestion(false);
+    }
+  };
+
+  const handleDeleteQuestion = async (questionId) => {
+    if (!window.confirm('Delete this question?')) return;
+    try {
+      await api.delete(`/quizzes/questions/${questionId}`);
+      setQuizQuestions((prev) => prev.filter((item) => item.id !== questionId));
+      setRefreshKey((prev) => prev + 1);
+    } catch {
+      setFeedback({ type: 'error', text: 'Failed to delete question.' });
+    }
+  };
+
+  // ==========================================
   // COURSE SETTINGS HANDLER
   // ==========================================
   const handleSaveSettings = async (e) => {
@@ -429,12 +610,12 @@ export default function InstructorCourseManage() {
           </div>
         </div>
 
-        {/* 3 Navigation Tabs */}
-        <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 self-start">
+        {/* 4 Navigation Tabs */}
+        <div className="inline-flex flex-wrap bg-white border border-slate-200 rounded-xl p-1 self-start gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('curriculum')}
-            className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
+            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
               activeTab === 'curriculum'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -445,7 +626,7 @@ export default function InstructorCourseManage() {
           <button
             type="button"
             onClick={() => setActiveTab('exercises')}
-            className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
+            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
               activeTab === 'exercises'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -455,8 +636,19 @@ export default function InstructorCourseManage() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('quizzes')}
+            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
+              activeTab === 'quizzes'
+                ? 'bg-blue-600 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Quizzes ({quizzes.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('settings')}
-            className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
+            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
               activeTab === 'settings'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:text-slate-900'
@@ -691,7 +883,102 @@ export default function InstructorCourseManage() {
         </div>
       )}
 
-      {/* TAB 3: COURSE SETTINGS */}
+      {/* TAB 3: QUIZZES & ASSESSMENTS BUILDER */}
+      {activeTab === 'quizzes' && (
+        <div className="space-y-5">
+          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Quizzes &amp; Assessments</h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Create graded quizzes with multiple-choice, true/false, and short-answer questions.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openAddQuiz}
+              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              New Quiz
+            </button>
+          </div>
+
+          {quizzes.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
+              <ClipboardList className="w-10 h-10 text-slate-400 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900">No quizzes created yet</h3>
+              <p className="text-sm text-slate-600">
+                Create a quiz so students can assess their mastery and qualify for certificates.
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-200">
+              {quizzes.map((q) => (
+                <div
+                  key={q.id}
+                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                        {q.question_count} Questions
+                      </span>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                        Pass: {q.passing_score}%
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        <Clock className="w-3 h-3" />
+                        {q.time_limit_minutes ? `${q.time_limit_minutes} min` : 'Untimed'}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-slate-900">{q.title}</h3>
+                    {q.description && (
+                      <p className="text-xs text-slate-600 line-clamp-2 max-w-2xl">
+                        {q.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openManageQuestions(q)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <ListChecks className="w-3.5 h-3.5" />
+                      Manage Questions
+                    </button>
+                    <Link
+                      to={`/quizzes/${q.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition"
+                    >
+                      Preview
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openEditQuiz(q)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuiz(q.id, q.title)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: COURSE SETTINGS */}
       {activeTab === 'settings' && settingsForm && (
         <form
           onSubmit={handleSaveSettings}
@@ -1087,7 +1374,6 @@ export default function InstructorCourseManage() {
                 />
               </div>
 
-              {/* Starter Code */}
               <div className="grid sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
@@ -1130,7 +1416,6 @@ export default function InstructorCourseManage() {
                 </div>
               </div>
 
-              {/* Automated Validation Rules Builder */}
               <div className="border-t border-slate-200 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900">
@@ -1213,6 +1498,321 @@ export default function InstructorCourseManage() {
                 >
                   <Save className="w-4 h-4" />
                   {savingExercise ? 'Saving...' : 'Save Exercise'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* QUIZ CREATE / EDIT MODAL */}
+      {quizModal.open && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">
+                {quizModal.quizId ? 'Edit Quiz' : 'Create New Quiz'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setQuizModal({ open: false, quizId: null })}
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveQuiz} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Quiz Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={quizForm.title}
+                  onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })}
+                  placeholder="e.g. JavaScript Final Assessment"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Description (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={quizForm.description}
+                  onChange={(e) => setQuizForm({ ...quizForm, description: e.target.value })}
+                  placeholder="Explain what topics this quiz covers..."
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Passing Score (%) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    required
+                    value={quizForm.passing_score}
+                    onChange={(e) => setQuizForm({ ...quizForm, passing_score: e.target.value })}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Time Limit (Minutes)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={quizForm.time_limit_minutes}
+                    onChange={(e) =>
+                      setQuizForm({ ...quizForm, time_limit_minutes: e.target.value })
+                    }
+                    placeholder="Optional (e.g. 15)"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setQuizModal({ open: false, quizId: null })}
+                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingQuiz}
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  {savingQuiz ? 'Saving...' : 'Save Quiz'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* QUIZ QUESTIONS MANAGER MODAL */}
+      {questionsModal.open && questionsModal.quiz && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span className="text-xs font-semibold uppercase text-blue-600">
+                  Manage Quiz Questions
+                </span>
+                <h2 className="text-xl font-bold text-slate-900">{questionsModal.quiz.title}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuestionsModal({ open: false, quiz: null })}
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Existing Questions List */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-slate-900">
+                Existing Questions ({quizQuestions.length})
+              </h3>
+              {quizQuestions.length === 0 ? (
+                <p className="text-xs text-slate-500 italic bg-slate-50 border border-slate-200 rounded-xl p-4">
+                  No questions added yet. Use the form below to add your first question.
+                </p>
+              ) : (
+                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                  {quizQuestions.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start justify-between gap-3"
+                    >
+                      <div className="space-y-1 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-900">
+                            {idx + 1}. {item.question_text}
+                          </span>
+                          <span className="uppercase text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                            {item.question_type}
+                          </span>
+                          <span className="text-slate-500">({item.points} pt)</span>
+                        </div>
+                        <p className="text-emerald-700 font-semibold">
+                          Correct Answer: {item.correct_answer}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteQuestion(item.id)}
+                        className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg cursor-pointer shrink-0"
+                        title="Delete question"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Add New Question Form */}
+            <form
+              onSubmit={handleAddQuestion}
+              className="border-t border-slate-200 pt-5 space-y-4"
+            >
+              <h3 className="text-sm font-bold text-slate-900">Add New Question</h3>
+
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Question Type
+                  </label>
+                  <select
+                    value={questionForm.question_type}
+                    onChange={(e) => handleQuestionTypeChange(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  >
+                    <option value="mcq">Multiple Choice (MCQ)</option>
+                    <option value="true_false">True / False</option>
+                    <option value="short_answer">Short Answer</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Points</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={questionForm.points}
+                    onChange={(e) => setQuestionForm({ ...questionForm, points: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Question Text *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={questionForm.question_text}
+                  onChange={(e) =>
+                    setQuestionForm({ ...questionForm, question_text: e.target.value })
+                  }
+                  placeholder="Enter the question..."
+                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              {/* Dynamic Answer Input by Question Type */}
+              {questionForm.question_type === 'mcq' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Options (Select the radio button next to the correct answer) *
+                  </label>
+                  {questionForm.options.map((opt, idx) => (
+                    <div key={idx} className="flex items-center gap-2.5">
+                      <input
+                        type="radio"
+                        name="mcq-correct"
+                        checked={Boolean(opt.trim()) && questionForm.correct_answer === opt}
+                        disabled={!opt.trim()}
+                        onChange={() =>
+                          setQuestionForm((prev) => ({ ...prev, correct_answer: opt }))
+                        }
+                        className="accent-emerald-600 w-4 h-4 shrink-0 cursor-pointer"
+                        title="Mark as correct answer"
+                      />
+                      <input
+                        type="text"
+                        required={idx < 2}
+                        value={opt}
+                        onChange={(e) => handleMcqOptionChange(idx, e.target.value)}
+                        placeholder={`Option ${idx + 1}${idx >= 2 ? ' (optional)' : ''}`}
+                        className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {questionForm.question_type === 'true_false' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Correct Answer *
+                  </label>
+                  <div className="flex items-center gap-4">
+                    {['True', 'False'].map((val) => (
+                      <label
+                        key={val}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="tf-correct"
+                          value={val}
+                          checked={questionForm.correct_answer === val}
+                          onChange={() =>
+                            setQuestionForm((prev) => ({ ...prev, correct_answer: val }))
+                          }
+                          className="accent-emerald-600 w-4 h-4"
+                        />
+                        {val}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {questionForm.question_type === 'short_answer' && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Expected Correct Answer (case-insensitive) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={questionForm.correct_answer}
+                    onChange={(e) =>
+                      setQuestionForm({ ...questionForm, correct_answer: e.target.value })
+                    }
+                    placeholder="e.g. color or addEventListener"
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setQuestionsModal({ open: false, quiz: null })}
+                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingQuestion}
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  {savingQuestion ? 'Adding...' : 'Add Question'}
                 </button>
               </div>
             </form>

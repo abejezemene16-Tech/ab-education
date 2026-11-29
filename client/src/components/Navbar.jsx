@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, User, LayoutDashboard, BookOpen } from 'lucide-react';
+import { LogOut, User, LayoutDashboard, BookOpen, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -19,10 +19,10 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo & Main Links */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">
               AB
@@ -38,6 +38,14 @@ export default function Navbar() {
           >
             <BookOpen className="w-4 h-4" />
             <span>Courses</span>
+          </Link>
+
+          <Link
+            to="/verify"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-blue-600 px-3 py-2 rounded-xl hover:bg-slate-100 transition"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span className="hidden sm:inline">Verify</span>
           </Link>
         </div>
 

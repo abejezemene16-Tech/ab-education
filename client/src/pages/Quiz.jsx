@@ -1,0 +1,570 @@
+import { useState, useEffect, useRef } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Award,
+  RotateCcw,
+  HelpCircle,
+  AlertCircle,
+  History,
+  Send,
+} from 'lucide-react';
+import api from '../api/axios';
+
+function formatTimer(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+const TYPE_LABELS = {
+  mcq: 'Multiple Choice',
+  true_false: 'True / False',
+  short_answer: 'Short Answer',
+};
+
+export default function Quiz() {
+  const { id } = useParams();
+
+  const [quiz, setQuiz] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [attempts, setAttempts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // የተማሪው መልሶች ({ [questionId]: "selected answer" })
+  const [answers, setAnswers] = useState({});
+  const [startedAt, setStartedAt] = useState(null);
+  const [secondsLeft, setSecondsLeft] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const submitRef = useRef(null);
+  const autoSubmittedRef = useRef(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadQuiz = async () => {
+      try {
+        const res = await api.get(`/quizzes/${id}`);
+        if (!isMounted) return;
+
+        const q = res.data.quiz;
+        const qs = res.data.questions || [];
+        const pastAttempts = res.data.attempts || [];
+
+        setQuiz(q);
+        setQuestions(qs);
+        setAttempts(pastAttempts);
+        setAnswers({});
+        setResult(null);
+        setStartedAt(new Date().toISOString());
+        autoSubmittedRef.current = false;
+
+        if (q.time_limit_minutes && qs.length > 0) {
+          setSecondsLeft(Number(q.time_limit_minutes) * 60);
+        } else {
+          setSecondsLeft(null);
+        }
+
+        setError('');
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.response?.data?.message ||
+              'Unable to load this quiz. Make sure you are enrolled in the course.'
+          );
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadQuiz();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  const handleSelectAnswer = (questionId, value) => {
+    if (result) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  };
+
+  const handleSubmit = async (isAutoSubmit = false) => {
+    if (!quiz || submitting || result) return;
+
+    const answeredCount = questions.filter((q) => String(answers[q.id] || '').trim().length > 0).length;
+    if (!isAutoSubmit && answeredCount < questions.length) {
+      const proceed = window.confirm(
+        `You answered ${answeredCount} of ${questions.length} questions. Submit anyway?`
+      );
+      if (!proceed) return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        started_at: startedAt,
+        answers: questions.map((q) => ({
+          question_id: q.id,
+          selected_answer: answers[q.id] || '',
+        })),
+      };
+
+      const res = await api.post(`/quizzes/${quiz.id}/submit`, payload);
+      setResult({
+        message: res.data.message,
+        attempt: res.data.attempt,
+        results: res.data.results || [],
+        timedOut: isAutoSubmit,
+      });
+
+      if (res.data.attempt) {
+        setAttempts((prev) => [res.data.attempt, ...prev].slice(0, 10));
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit quiz.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
+    submitRef.current = handleSubmit;
+  });
+
+  const timerActive = Boolean(
+    quiz?.time_limit_minutes && !result && !loading && questions.length > 0
+  );
+
+  // Countdown Timer (በየሰከንዱ 1 ይቀንሳል)
+  useEffect(() => {
+    if (!timerActive) return;
+
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev === null) return null;
+        return prev > 0 ? prev - 1 : 0;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timerActive]);
+
+  // ሰዓቱ 00:00 ሲደርስ በራሱ Submit ያደርጋል
+  useEffect(() => {
+    if (secondsLeft === 0 && timerActive && !autoSubmittedRef.current) {
+      autoSubmittedRef.current = true;
+      const timer = setTimeout(() => {
+        if (submitRef.current) submitRef.current(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [secondsLeft, timerActive]);
+
+  const handleRetake = () => {
+    setAnswers({});
+    setResult(null);
+    setStartedAt(new Date().toISOString());
+    autoSubmittedRef.current = false;
+    if (quiz?.time_limit_minutes && questions.length > 0) {
+      setSecondsLeft(Number(quiz.time_limit_minutes) * 60);
+    } else {
+      setSecondsLeft(null);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
+        Loading quiz...
+      </div>
+    );
+  }
+
+  if (error || !quiz) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 text-red-600">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900">Quiz Unavailable</h2>
+        <p className="text-sm text-slate-600">{error || 'Quiz not found.'}</p>
+        <Link
+          to="/courses"
+          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition"
+        >
+          Browse Courses
+        </Link>
+      </div>
+    );
+  }
+
+  const answeredCount = questions.filter((q) => String(answers[q.id] || '').trim().length > 0).length;
+  const bestScore =
+    attempts.length > 0 ? Math.max(...attempts.map((a) => Number(a.score || 0))) : null;
+  const hasEverPassed = attempts.some((a) => a.passed);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {/* Top Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <Link
+            to={`/courses/${quiz.course_id}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 mb-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to {quiz.course_title}
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{quiz.title}</h1>
+            {hasEverPassed && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Passed
+              </span>
+            )}
+          </div>
+          {quiz.description && (
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl">{quiz.description}</p>
+          )}
+        </div>
+
+        {/* Countdown Timer Badge */}
+        {secondsLeft !== null && !result && (
+          <div
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-mono text-sm font-bold shrink-0 self-start ${
+              secondsLeft <= 60
+                ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
+                : 'bg-white border-slate-200 text-slate-800 shadow-sm'
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>{formatTimer(secondsLeft)}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Quiz Meta Summary Strip */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-600">
+        <div className="flex flex-wrap items-center gap-5">
+          <span>
+            Questions: <strong className="text-slate-900">{questions.length}</strong>
+          </span>
+          <span>
+            Passing Score: <strong className="text-blue-600">{quiz.passing_score}%</strong>
+          </span>
+          <span>
+            Time Limit:{' '}
+            <strong className="text-slate-900">
+              {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} minutes` : 'No time limit'}
+            </strong>
+          </span>
+        </div>
+
+        {bestScore !== null && (
+          <span>
+            Your Best Score:{' '}
+            <strong className={hasEverPassed ? 'text-emerald-600' : 'text-amber-600'}>
+              {bestScore}%
+            </strong>
+          </span>
+        )}
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Main Quiz / Result Column */}
+        <div className="lg:col-span-8 space-y-5">
+          {questions.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2">
+              <HelpCircle className="w-10 h-10 text-slate-400 mx-auto" />
+              <h2 className="text-base font-bold text-slate-900">No questions yet</h2>
+              <p className="text-sm text-slate-600">
+                The instructor has not added questions to this quiz yet.
+              </p>
+            </div>
+          ) : result ? (
+            /* ==========================================
+               GRADED RESULTS & QUESTION REVIEW VIEW
+               ========================================== */
+            <div className="space-y-5">
+              {/* Score Banner */}
+              <div
+                className={`rounded-2xl border p-6 sm:p-8 shadow-sm space-y-4 ${
+                  result.attempt.passed
+                    ? 'bg-emerald-50 border-emerald-200'
+                    : 'bg-rose-50 border-rose-200'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    {result.attempt.passed ? (
+                      <Award className="w-10 h-10 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="w-10 h-10 text-rose-600 shrink-0" />
+                    )}
+                    <div>
+                      <span
+                        className={`text-xs font-bold uppercase tracking-wide ${
+                          result.attempt.passed ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
+                      >
+                        {result.attempt.passed ? 'Assessment Passed' : 'Assessment Not Passed'}
+                        {result.timedOut ? ' (Time Expired)' : ''}
+                      </span>
+                      <h2 className="text-2xl font-extrabold text-slate-900 mt-0.5">
+                        Score: {result.attempt.score}%
+                      </h2>
+                      <p className="text-sm text-slate-700 mt-1">{result.message}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleRetake}
+                      className="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      Retake Quiz
+                    </button>
+                    <Link
+                      to={`/courses/${quiz.course_id}`}
+                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
+                    >
+                      Back to Course
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200/70 text-center">
+                  <div className="bg-white/80 rounded-xl p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Correct Answers</p>
+                    <p className="text-lg font-bold text-slate-900">
+                      {result.attempt.correct_count} / {result.attempt.total_questions}
+                    </p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Points Earned</p>
+                    <p className="text-lg font-bold text-slate-900">
+                      {result.attempt.earned_points} / {result.attempt.total_points}
+                    </p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Passing Mark</p>
+                    <p className="text-lg font-bold text-blue-600">
+                      {result.attempt.passing_score}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Per-Question Detailed Review */}
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-200">
+                  <h3 className="text-base font-bold text-slate-900">Answer Review</h3>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {result.results.map((item, idx) => (
+                    <div key={item.question_id} className="p-5 space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2.5">
+                          {item.is_correct ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                          ) : (
+                            <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                          )}
+                          <p className="text-sm font-bold text-slate-900">
+                            {idx + 1}. {item.question_text}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
+                            item.is_correct
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          {item.earned_points} / {item.points} pt
+                        </span>
+                      </div>
+
+                      <div className="pl-7 text-xs space-y-1">
+                        <p className="text-slate-600">
+                          Your answer:{' '}
+                          <strong
+                            className={item.is_correct ? 'text-emerald-700' : 'text-rose-700'}
+                          >
+                            {item.selected_answer || '(No answer provided)'}
+                          </strong>
+                        </p>
+                        {!item.is_correct && (
+                          <p className="text-slate-600">
+                            Correct answer:{' '}
+                            <strong className="text-emerald-700">{item.correct_answer}</strong>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* ==========================================
+               ACTIVE QUIZ QUESTIONS FORM
+               ========================================== */
+            <div className="space-y-4">
+              {questions.map((qs, idx) => {
+                const selected = answers[qs.id] || '';
+                const optionsList =
+                  qs.question_type === 'true_false'
+                    ? ['True', 'False']
+                    : Array.isArray(qs.options)
+                      ? qs.options
+                      : [];
+
+                return (
+                  <div
+                    key={qs.id}
+                    className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">
+                          {idx + 1}
+                        </span>
+                        <span className="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                          {TYPE_LABELS[qs.question_type] || qs.question_type}
+                        </span>
+                      </div>
+                      <span className="text-xs font-semibold text-slate-500">
+                        {qs.points} {qs.points === 1 ? 'point' : 'points'}
+                      </span>
+                    </div>
+
+                    <p className="text-base font-bold text-slate-900 leading-snug">
+                      {qs.question_text}
+                    </p>
+
+                    {qs.question_type === 'short_answer' ? (
+                      <input
+                        type="text"
+                        value={selected}
+                        onChange={(e) => handleSelectAnswer(qs.id, e.target.value)}
+                        placeholder="Type your answer here..."
+                        className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    ) : (
+                      <div
+                        className={
+                          qs.question_type === 'true_false'
+                            ? 'grid grid-cols-2 gap-3'
+                            : 'space-y-2.5'
+                        }
+                      >
+                        {optionsList.map((opt, optIdx) => {
+                          const isChecked = selected === opt;
+                          return (
+                            <label
+                              key={optIdx}
+                              className={`flex items-center gap-3 p-3.5 rounded-xl border text-sm font-medium cursor-pointer transition ${
+                                isChecked
+                                  ? 'bg-blue-50 border-blue-500 text-blue-900 ring-1 ring-blue-500'
+                                  : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={`question-${qs.id}`}
+                                value={opt}
+                                checked={isChecked}
+                                onChange={() => handleSelectAnswer(qs.id, opt)}
+                                className="accent-blue-600 w-4 h-4 shrink-0"
+                              />
+                              <span className="wrap-break-word">{opt}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Submit Footer Bar */}
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-sm text-slate-600">
+                  Answered{' '}
+                  <strong className="text-slate-900">
+                    {answeredCount} of {questions.length}
+                  </strong>{' '}
+                  questions
+                </p>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleSubmit(false)}
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  {submitting ? 'Grading Quiz...' : 'Submit Quiz'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Sidebar: Attempt History */}
+        <aside className="lg:col-span-4 space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <History className="w-4 h-4 text-blue-600" />
+              <span>Your Attempt History ({attempts.length})</span>
+            </div>
+
+            {attempts.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                You have not submitted this quiz yet. Complete the questions and click Submit Quiz
+                to record your score.
+              </p>
+            ) : (
+              <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                {attempts.map((att, index) => (
+                  <div
+                    key={att.id || index}
+                    className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">Score: {att.score}%</p>
+                      <p className="text-[11px] text-slate-500">
+                        {new Date(att.submitted_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <span
+                      className={`font-bold uppercase px-2.5 py-0.5 rounded-full text-[10px] ${
+                        att.passed
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {att.passed ? 'Passed' : 'Failed'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

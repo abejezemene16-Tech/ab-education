@@ -9,6 +9,8 @@ import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
 import LessonViewer from './pages/LessonViewer';
 import Exercise from './pages/Exercise';
+import Quiz from './pages/Quiz';
+import Verify from './pages/Verify';
 import StudentDashboard from './pages/dashboards/StudentDashboard';
 import InstructorDashboard from './pages/dashboards/InstructorDashboard';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
@@ -49,18 +51,20 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen bg-slate-50 print:bg-white">
           <Navbar />
           <Routes>
             <Route path="/" element={<TempHome />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* Public Course Catalog & Course Detail */}
+            {/* Public Course Catalog, Course Detail & Certificate Verification */}
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:id" element={<CourseDetail />} />
+            <Route path="/verify" element={<Verify />} />
+            <Route path="/verify/:code" element={<Verify />} />
 
-            {/* Protected Lesson Viewer & Interactive Exercise */}
+            {/* Protected Lesson Viewer, Interactive Exercise & Quiz */}
             <Route
               path="/courses/:courseId/lessons/:lessonId"
               element={
@@ -74,6 +78,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Exercise />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/quizzes/:id"
+              element={
+                <ProtectedRoute>
+                  <Quiz />
                 </ProtectedRoute>
               }
             />
