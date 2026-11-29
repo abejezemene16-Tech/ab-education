@@ -1,10 +1,78 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-}
+/* Tailwind CSS v4 Class-based Dark Mode */
+@custom-variant dark (&:where(.dark, .dark *));
 
-body {
-  font-family: var(--font-sans);
+/* አጠቃላይ የ Dark Mode ቀለሞች (Print ሲደረግ ሰርተፍኬቱ ነጭ ሆኖ እንዲቆይ @media screen ውስጥ ገብቷል) */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+
+  /* ዋና ካርዶች እና ጀርባዎች */
+  html.dark .bg-white:not([class*="dark:bg-"]) {
+    background-color: #0f172a;
+  }
+
+  html.dark .bg-slate-50:not([class*="dark:bg-"]) {
+    background-color: #020617;
+  }
+
+  html.dark .bg-slate-100:not([class*="dark:bg-"]) {
+    background-color: #1e293b;
+  }
+
+  html.dark .hover\:bg-slate-50:hover:not([class*="dark:hover:bg-"]),
+  html.dark .hover\:bg-slate-100:hover:not([class*="dark:hover:bg-"]) {
+    background-color: #1e293b;
+  }
+
+  /* ጽሑፎች */
+  html.dark .text-slate-900:not([class*="dark:text-"]) {
+    color: #f8fafc;
+  }
+
+  html.dark .text-slate-800:not([class*="dark:text-"]) {
+    color: #e2e8f0;
+  }
+
+  html.dark .text-slate-700:not([class*="dark:text-"]) {
+    color: #cbd5e1;
+  }
+
+  html.dark .text-slate-600:not([class*="dark:text-"]) {
+    color: #94a3b8;
+  }
+
+  html.dark .text-slate-500:not([class*="dark:text-"]) {
+    color: #94a3b8;
+  }
+
+  /* መስመሮች (Borders & Dividers) */
+  html.dark .border-slate-200:not([class*="dark:border-"]) {
+    border-color: #1e293b;
+  }
+
+  html.dark .border-slate-300:not([class*="dark:border-"]) {
+    border-color: #334155;
+  }
+
+  html.dark .divide-slate-200 > :not(:last-child),
+  html.dark .divide-slate-100 > :not(:last-child) {
+    border-color: #1e293b;
+  }
+
+  /* Form Inputs, Selects, Textareas */
+  html.dark input:not([type="radio"]):not([type="checkbox"]),
+  html.dark select,
+  html.dark textarea {
+    background-color: #1e293b;
+    color: #f8fafc;
+    border-color: #334155;
+  }
 }
