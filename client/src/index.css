@@ -3,15 +3,120 @@
 /* Tailwind CSS v4 Class-based Dark Mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* አጠቃላይ የ Dark Mode ቀለሞች (Print ሲደረግ ሰርተፍኬቱ ነጭ ሆኖ እንዲቆይ @media screen ውስጥ ገብቷል) */
+/* ==========================================
+   HERO BANNER ANIMATIONS
+   ========================================== */
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(1%, -0.5%, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-banner {
+  animation: heroKenBurns 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-enter {
+  animation: heroFadeUp 0.7s ease-out both;
+}
+
+.animate-hero-enter-delay {
+  animation: heroFadeUp 0.85s ease-out 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-banner,
+  .animate-hero-enter,
+  .animate-hero-enter-delay {
+    animation: none;
+  }
+}
+
+/* ==========================================
+   AB EDUCATION BRAND GRADIENT SYSTEM
+   Royal Blue (#2563EB) + Indigo (#4F46E5) + Cyan (#06B6D4) + Gold (#F59E0B)
+   ========================================== */
 @media screen {
+  :root {
+    --brand-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0284c7 100%);
+    --brand-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #0369a1 100%);
+    --brand-accent-gradient: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #f59e0b 100%);
+  }
+
+  /* ለስላሳ የብራንድ ዳራ በ Light Mode */
+  body {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.07) 0px, transparent 45%),
+      radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+    background-attachment: fixed;
+  }
+
+  /* ሁሉንም ዋና bg-blue-600 በተኖች፣ Progress Bar-ዎችና Tab-ዎች ወደ Blue-Indigo-Cyan Gradient መቀየር */
+  .bg-blue-600 {
+    background-image: var(--brand-gradient);
+    background-color: #2563eb;
+  }
+
+  .hover\:bg-blue-700:hover {
+    background-image: var(--brand-gradient-hover);
+    background-color: #1d4ed8;
+  }
+
+  /* ተጨማሪ ቀጥታ የምንጠቀማቸው የብራንድ Utility Classes */
+  .brand-gradient {
+    background-image: var(--brand-gradient);
+  }
+
+  .brand-gradient-hover:hover {
+    background-image: var(--brand-gradient-hover);
+  }
+
+  .brand-text-gradient {
+    background-image: linear-gradient(90deg, #2563eb 0%, #4f46e5 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ==========================================
+     DARK MODE THEME (Print ሲደረግ ሰርተፍኬቱ ነጭ እንዲሆን @media screen ውስጥ ነው)
+     ========================================== */
   html.dark {
     color-scheme: dark;
   }
 
   html.dark body {
     background-color: #020617;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.16) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.11) 0px, transparent 48%),
+      radial-gradient(at 80% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 45%);
+    background-attachment: fixed;
     color: #f1f5f9;
+  }
+
+  html.dark .brand-text-gradient {
+    background-image: linear-gradient(90deg, #60a5fa 0%, #38bdf8 55%, #fbbf24 100%);
   }
 
   /* ዋና ካርዶች እና ጀርባዎች */
@@ -20,7 +125,7 @@
   }
 
   html.dark .bg-slate-50:not([class*="dark:bg-"]) {
-    background-color: #020617;
+    background-color: rgba(15, 23, 42, 0.72);
   }
 
   html.dark .bg-slate-100:not([class*="dark:bg-"]) {

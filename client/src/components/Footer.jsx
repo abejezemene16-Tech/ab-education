@@ -1,22 +1,19 @@
 import { Link } from 'react-router-dom';
 import { Code2, BookOpen, ShieldCheck, Award } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-16 transition-colors print:hidden">
+    <footer className="bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 mt-16 transition-colors print:hidden">
+      <div className="h-0.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400 opacity-80" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Column */}
           <div className="space-y-3 sm:col-span-2 lg:col-span-1">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-xs">
-                AB
-              </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                <span className="text-blue-600 dark:text-blue-400">AB</span> Education
-              </span>
+            <Link to="/" className="inline-block hover:opacity-95 transition">
+              <BrandLogo size="md" />
             </Link>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
               Learn to code by building. Master web development through interactive tutorials, a
@@ -31,14 +28,14 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
               <li>
-                <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
+                <Link to="/" className="hover:text-blue-600 dark:hover:text-cyan-400 transition">
                   Home
                 </Link>
               </li>
               <li>
                 <Link
                   to="/courses"
-                  className="hover:text-blue-600 dark:hover:text-blue-400 transition"
+                  className="hover:text-blue-600 dark:hover:text-cyan-400 transition"
                 >
                   Browse Courses
                 </Link>
@@ -46,7 +43,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/verify"
-                  className="hover:text-blue-600 dark:hover:text-blue-400 transition"
+                  className="hover:text-blue-600 dark:hover:text-cyan-400 transition"
                 >
                   Verify Certificate
                 </Link>
@@ -54,7 +51,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/register"
-                  className="hover:text-blue-600 dark:hover:text-blue-400 transition"
+                  className="hover:text-blue-600 dark:hover:text-cyan-400 transition"
                 >
                   Create Free Account
                 </Link>
@@ -69,7 +66,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <li className="flex items-center gap-2">
-                <Code2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <Code2 className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />
                 <span>Monaco Live Code Sandbox</span>
               </li>
               <li className="flex items-center gap-2">
@@ -77,7 +74,7 @@ export default function Footer() {
                 <span>Structured Modules &amp; Lessons</span>
               </li>
               <li className="flex items-center gap-2">
-                <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <Award className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
                 <span>Timed Quizzes &amp; Auto-Grading</span>
               </li>
               <li className="flex items-center gap-2">
