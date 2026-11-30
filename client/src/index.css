@@ -170,7 +170,7 @@ main a.rounded-2xl:hover {
   }
 
   /* ==========================================
-     DARK MODE THEME (Print ሲደረግ ሰርተፍኬቱ ነጭ እንዲሆን @media screen ውስጥ ነው)
+     DARK MODE THEME
      ========================================== */
   html.dark {
     color-scheme: dark;
@@ -265,5 +265,50 @@ main a.rounded-2xl:hover {
     background-color: #1e293b;
     color: #f8fafc;
     border-color: #334155;
+  }
+}
+
+/* ==========================================
+   GRADUATION CERTIFICATE PRINT / SAVE AS PDF
+   ========================================== */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .certificate-print-wrapper {
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 6mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .certificate-print-sheet {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }
