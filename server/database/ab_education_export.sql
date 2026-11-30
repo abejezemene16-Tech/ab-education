@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 30, 2026 at 12:42 AM
+-- Generation Time: Nov 30, 2026 at 10:34 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -43,13 +43,14 @@ INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `created_at`) VAL
 (1, 'HTML & CSS', 'html-css', 'Build responsive web pages from scratch', '2026-11-28 06:07:41'),
 (2, 'JavaScript', 'javascript', 'Master modern JavaScript and DOM manipulation', '2026-11-28 06:07:41'),
 (3, 'React & Frontend', 'react-frontend', 'Create dynamic single-page web applications', '2026-11-28 06:07:41'),
-(4, 'Node.js & Backend', 'nodejs-backend', 'Build scalable REST APIs and server architectures', '2026-11-28 06:07:41'),
+(4, 'Node.js & Backend', 'nodejs-backend', 'Server-side JavaScript, Express.js REST APIs, authentication, and backend architecture.', '2026-11-28 06:07:41'),
 (5, 'Databases & SQL', 'databases-sql', 'Design and query relational databases with MySQL', '2026-11-28 06:07:41'),
-(7, 'Git & GitHub', 'git-github', 'Master version control, branching, pull requests, and collaborative software workflows.', '2026-11-29 10:59:19'),
+(7, 'Git & GitHub', 'git-github', 'Version control, branching, pull requests, and open-source collaboration workflows.', '2026-11-29 10:59:19'),
 (8, 'AI & Machine Learning', 'ai-machine-learning', 'Build intelligent systems with machine learning, neural networks, and data science.', '2026-11-29 22:27:18'),
 (9, 'Mobile App Development', 'mobile-app-development', 'Design and build cross-platform Android and iOS mobile applications.', '2026-11-29 22:27:18'),
 (10, 'React.js', 'react-js', 'Build modern, component-driven single-page web applications with React 19.', '2026-11-29 22:27:18'),
-(11, 'Python Programming', 'python-programming', 'Learn Python fundamentals, data structures, OOP, and backend automation from scratch.', '2026-11-29 22:27:18');
+(11, 'Python Programming', 'python-programming', 'Learn Python fundamentals, data structures, OOP, and backend automation from scratch.', '2026-11-29 22:27:18'),
+(13, 'Database & SQL', 'database-and-sql', 'Relational database design, normalization, ER modeling, and MySQL queries.', '2026-11-30 20:26:44');
 
 -- --------------------------------------------------------
 
@@ -127,7 +128,10 @@ INSERT INTO `courses` (`id`, `category_id`, `instructor_id`, `title`, `slug`, `d
 (3, 8, 2, 'AI & Machine Learning Fundamentals', 'ai-and-machine-learning-fundamentals', 'Master the core mathematics, algorithms, and practical workflows behind Artificial Intelligence, Supervised & Unsupervised Machine Learning, and Neural Networks.', '- Understand the difference between AI, Machine Learning, and Deep Learning\n- Clean, normalize, and split datasets into training, validation, and test sets\n- Apply Linear Regression, Logistic Classification, Decision Trees, and K-Means Clustering\n- Understand neural network layers, activation functions (ReLU, Sigmoid), and backpropagation\n- Evaluate models using Accuracy, Precision, Recall, F1-Score, and Confusion Matrices', '/courses/ai-ml.jpg', 'Intermediate', '12 hours', 'published', '2026-11-29 22:27:18', '2026-11-29 22:27:18'),
 (4, 9, 2, 'Mobile App Development with React Native', 'mobile-app-development-react-native', 'Learn to design, architect, and deploy fast cross-platform Android and iOS mobile applications using React Native components, mobile navigation, local storage, and REST APIs.', '- Compare Native (Kotlin/Swift) vs Cross-Platform (React Native & Flutter) architectures\n- Build responsive mobile layouts with View, Text, ScrollView, FlatList, and Flexbox\n- Implement Stack, Tab, and Drawer navigation patterns\n- Persist user data locally and consume REST APIs with offline-ready error handling\n- Prepare signed APK/AAB and IPA builds for Google Play and Apple App Store', '/courses/mobile-dev.jpg', 'Intermediate', '10 hours', 'published', '2026-11-29 22:27:18', '2026-11-29 22:27:18'),
 (5, 10, 2, 'React.js Modern Frontend Mastery', 'react-modern-frontend-mastery', 'Build scalable, interactive single-page web applications using React 19 functional components, Hooks (useState, useEffect, useContext, useRef), React Router, and Tailwind CSS.', '- Build reusable, composable UI components using JSX and Props\n- Manage local and shared application state with useState, useContext, and Custom Hooks\n- Handle side effects, API fetching, and cleanup cleanly inside useEffect\n- Implement client-side routing and Role-Based Protected Routes with React Router\n- Optimize component rendering and build production bundles with Vite', '/courses/react.jpg', 'Intermediate', '11 hours', 'published', '2026-11-29 22:27:19', '2026-11-29 22:27:19'),
-(9, 11, 2, 'Python Programming Complete Guide', 'python-programming-complete-guide', 'Go from zero to confident Python developer. Master clean Python syntax, functions, lists & dictionaries, Object-Oriented Programming, file automation, and backend API basics.', '- Write clean, readable Python code using variables, loops, and conditional logic\n- Master built-in data structures: Lists, Tuples, Sets, and Dictionaries\n- Build modular programs with functions, comprehensions, and exception handling\n- Design reusable classes using Object-Oriented Programming (OOP)\n- Read/write files, parse JSON data, and automate workflows with virtual environments', '/courses/python.jpg', 'Beginner', '9 hours', 'published', '2026-11-29 22:33:53', '2026-11-29 22:33:53');
+(9, 11, 2, 'Python Programming Complete Guide', 'python-programming-complete-guide', 'Go from zero to confident Python developer. Master clean Python syntax, functions, lists & dictionaries, Object-Oriented Programming, file automation, and backend API basics.', '- Write clean, readable Python code using variables, loops, and conditional logic\n- Master built-in data structures: Lists, Tuples, Sets, and Dictionaries\n- Build modular programs with functions, comprehensions, and exception handling\n- Design reusable classes using Object-Oriented Programming (OOP)\n- Read/write files, parse JSON data, and automate workflows with virtual environments', '/courses/python.jpg', 'Beginner', '9 hours', 'published', '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
+(10, 13, 2, 'Database Design & MySQL', 'database-design-and-mysql', 'Learn how to design normalized relational databases, write efficient SQL queries, define primary/foreign keys and indexes, and power real web applications with MySQL.', 'Design ER schemas and 3NF tables, write SELECT, JOIN, GROUP BY, and CRUD queries, and enforce data integrity with constraints.', '/courses/database.jpg', 'Intermediate', '8 hours', 'published', '2026-11-30 20:26:44', '2026-11-30 20:26:44'),
+(16, 7, 2, 'Git and GitHub Mastery', 'git-and-github-mastery', 'Master version control from scratch: initialize repositories, track changes, create branches, resolve merge conflicts, and collaborate on GitHub with clean commit history.', 'Understand Git snapshots and staging, manage branches and merges safely, push/pull with GitHub, and write clear team workflows.', '/courses/git-github.jpg', 'Beginner', '6 hours', 'published', '2026-11-30 20:30:18', '2026-11-30 20:30:18'),
+(18, 4, 2, 'Node.js and Backend Development', 'nodejs-and-backend-development', 'Build scalable backend services using Node.js and Express.js. Cover RESTful API design, middleware, JWT authentication, MySQL integration, and error handling.', 'Build Express REST endpoints, use async/await and middleware cleanly, secure routes with authentication, and connect to MySQL.', '/courses/nodejs-backend.jpg', 'Intermediate', '10 hours', 'published', '2026-11-30 20:30:18', '2026-11-30 20:36:55');
 
 -- --------------------------------------------------------
 
@@ -179,7 +183,22 @@ INSERT INTO `course_modules` (`id`, `course_id`, `title`, `order_index`, `create
 (29, 5, 'Routing, Context API & Production Builds', 3, '2026-11-29 22:28:08'),
 (30, 9, 'Python Fundamentals & Control Flow', 1, '2026-11-29 22:33:53'),
 (31, 9, 'Data Structures & Object-Oriented Python', 2, '2026-11-29 22:33:53'),
-(32, 9, 'Files, Virtual Environments & Automation', 3, '2026-11-29 22:33:53');
+(32, 9, 'Files, Virtual Environments & Automation', 3, '2026-11-29 22:33:53'),
+(35, 10, 'Module 1: Relational Modeling & Table Design', 1, '2026-11-30 20:26:45'),
+(36, 10, 'Module 2: SQL Queries, Joins & Indexes', 2, '2026-11-30 20:26:45'),
+(43, 16, 'Module 1: Git Fundamentals & Local Workflow', 1, '2026-11-30 20:30:18'),
+(44, 16, 'Module 2: Branching, Merging & GitHub Collaboration', 2, '2026-11-30 20:30:18'),
+(45, 18, 'Module 1: Node.js Runtime & Express REST APIs', 1, '2026-11-30 20:30:18'),
+(46, 18, 'Module 2: Authentication, Middleware & MySQL Integration', 2, '2026-11-30 20:30:18'),
+(47, 1, 'Deep Dive: HTML5 & CSS3 Mastery Notes', 10, '2026-11-30 21:19:28'),
+(48, 2, 'Deep Dive: JavaScript Core & Async Mastery Notes', 10, '2026-11-30 21:19:28'),
+(49, 4, 'Deep Dive: React Architecture & Hooks Mastery Notes', 10, '2026-11-30 21:19:28'),
+(50, 9, 'Deep Dive: Python Data Structures & OOP Mastery Notes', 10, '2026-11-30 21:19:28'),
+(51, 4, 'Deep Dive: Mobile Architecture & Performance Notes', 10, '2026-11-30 21:19:29'),
+(52, 3, 'Deep Dive: AI & Machine Learning Engineering Notes', 10, '2026-11-30 21:19:29'),
+(53, 16, 'Deep Dive: Git Internals & Team Workflow Notes', 10, '2026-11-30 21:19:29'),
+(54, 10, 'Deep Dive: Indexing, Transactions & SQL Tuning Notes', 10, '2026-11-30 21:19:29'),
+(55, 18, 'Deep Dive: Production Node.js & API Security Notes', 10, '2026-11-30 21:19:29');
 
 -- --------------------------------------------------------
 
@@ -218,7 +237,12 @@ INSERT INTO `enrollments` (`id`, `user_id`, `course_id`, `enrolled_at`) VALUES
 (2, 3, 1, '2026-11-28 08:28:48'),
 (3, 3, 2, '2026-11-28 08:31:32'),
 (4, 3, 5, '2026-11-29 22:34:51'),
-(5, 3, 4, '2026-11-29 22:36:23');
+(5, 3, 4, '2026-11-29 22:36:23'),
+(6, 3, 16, '2026-11-30 20:46:26'),
+(7, 5, 16, '2026-11-30 20:57:00'),
+(8, 5, 5, '2026-11-30 20:57:21'),
+(9, 5, 3, '2026-11-30 20:58:23'),
+(10, 5, 1, '2026-11-30 21:27:15');
 
 -- --------------------------------------------------------
 
@@ -264,7 +288,13 @@ INSERT INTO `exercises` (`id`, `course_id`, `lesson_id`, `title`, `instructions`
 (22, 5, NULL, 'Immutable State Update Challenge', 'In script.js, create a new array updatedCourses by using the spread operator (...) to add \"React\" to the existing courses array without calling .push(), then log updatedCourses.join(\", \") so the console outputs \"HTML, CSS, React\".', 'javascript', '<h3>Immutable State Lab</h3>', '', 'const courses = [\"HTML\", \"CSS\"];\n// Create updatedCourses using spread syntax [...] and log it\n', '[{\"type\":\"js_contains\",\"value\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\"},{\"type\":\"console_output\",\"value\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\"}]', '2026-11-29 22:33:52'),
 (23, 5, NULL, 'Render a Component Badge in HTML & CSS', 'Create a <div> with class=\"react-badge\" containing an <h2> with text \"React 19\" and style it with border-radius in style.css.', 'combined', '<!-- Add your react-badge div with h2 here -->\n', '.react-badge {\n  background: #0f172a;\n  color: #38bdf8;\n  padding: 16px;\n}', '', '[{\"type\":\"html_attr\",\"value\":\"react-badge\",\"message\":\"Include the react-badge class on your div\"},{\"type\":\"html_tag\",\"value\":\"h2\",\"message\":\"Add an <h2> heading\"},{\"type\":\"html_text\",\"value\":\"React 19\",\"message\":\"Include text React 19\"},{\"type\":\"css_property\",\"value\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\"}]', '2026-11-29 22:33:52'),
 (24, 9, NULL, 'Build a Python Quick-Reference Card', 'Create a <section> containing an <h2> with the text \"Python Data Structures\" and a <ul> list with at least one <li> item. Add padding in style.css.', 'combined', '<section class=\"py-card\">\n  <!-- Add h2 and ul/li here -->\n</section>', '.py-card {\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 12px;\n}', '', '[{\"type\":\"html_tag\",\"value\":\"section\",\"message\":\"Include a <section> container\"},{\"type\":\"html_tag\",\"value\":\"h2\",\"message\":\"Add an <h2> heading\"},{\"type\":\"html_text\",\"value\":\"Python Data Structures\",\"message\":\"Heading text must include Python Data Structures\"},{\"type\":\"html_tag\",\"value\":\"li\",\"message\":\"Add at least one <li> list item\"},{\"type\":\"css_property\",\"value\":\"padding\",\"message\":\"Add padding in style.css\"}]', '2026-11-29 22:33:53'),
-(25, 9, NULL, 'Simulate Python List Comprehension Logic', 'In script.js, compute the squares of [1, 2, 3, 4] using .map() and log the result with console.log() so the console outputs \"1,4,9,16\".', 'javascript', '<h3>List Comprehension Logic</h3>', '', 'const nums = [1, 2, 3, 4];\n// Map to squares and log squares.join(\",\")\n', '[{\"type\":\"js_contains\",\"value\":\".map(\",\"message\":\"Use .map() to transform the list\"},{\"type\":\"console_output\",\"value\":\"1,4,9,16\",\"message\":\"Console must output 1,4,9,16\"}]', '2026-11-29 22:33:53');
+(25, 9, NULL, 'Simulate Python List Comprehension Logic', 'In script.js, compute the squares of [1, 2, 3, 4] using .map() and log the result with console.log() so the console outputs \"1,4,9,16\".', 'javascript', '<h3>List Comprehension Logic</h3>', '', 'const nums = [1, 2, 3, 4];\n// Map to squares and log squares.join(\",\")\n', '[{\"type\":\"js_contains\",\"value\":\".map(\",\"message\":\"Use .map() to transform the list\"},{\"type\":\"console_output\",\"value\":\"1,4,9,16\",\"message\":\"Console must output 1,4,9,16\"}]', '2026-11-29 22:33:53'),
+(28, 10, 67, 'SQL SELECT Query Card', 'Write a paragraph or code block containing \"SELECT\" and \"FROM\" inside a styled container.', 'combined', '<div><p></p></div>', 'p { color: #1d4ed8; }', '', '[{\"type\": \"html_text\", \"value\": \"SELECT\", \"message\": \"Include SELECT in your SQL note\"}, {\"type\": \"css_property\", \"value\": \"color\", \"message\": \"Style text with CSS color property\"}]', '2026-11-30 20:26:45'),
+(29, 10, 67, 'Database Connection Log', 'Use console.log() to print \"MySQL Connected\".', 'javascript', '', '', '', '[{\"type\": \"console_output\", \"value\": \"MySQL Connected\", \"message\": \"Log \\\"MySQL Connected\\\" to console\"}]', '2026-11-30 20:26:45'),
+(36, 16, 76, 'Git Workflow Card Challenge', 'Create an <h2> heading containing \"Git Workflow\" and a <button> element.', 'html', '<div></div>', '', '', '[{\"type\": \"html_tag\", \"value\": \"h2\", \"message\": \"Include an <h2> heading tag\"}, {\"type\": \"html_text\", \"value\": \"Git Workflow\", \"message\": \"Display the text \\\"Git Workflow\\\"\"}]', '2026-11-30 20:30:19'),
+(37, 16, 76, 'Git Status Console Simulation', 'Log a message containing \"commit\" in the console using console.log().', 'javascript', '', '', '', '[{\"type\": \"js_contains\", \"value\": \"console.log\", \"message\": \"Use console.log() in JavaScript\"}, {\"type\": \"console_output\", \"value\": \"commit\", \"message\": \"Output text containing \\\"commit\\\"\"}]', '2026-11-30 20:30:19'),
+(38, 18, 79, 'REST API Route Summary', 'Create an <h3> heading and display an \"/api\" endpoint route.', 'html', '<div></div>', '', '', '[{\"type\": \"html_tag\", \"value\": \"h3\", \"message\": \"Add an <h3> heading\"}, {\"type\": \"html_text\", \"value\": \"/api\", \"message\": \"Include an /api route in your output\"}]', '2026-11-30 20:30:19'),
+(39, 18, 79, 'Backend Server Startup Log', 'Log a message containing \"Server running\" using console.log().', 'javascript', '', '', '', '[{\"type\": \"console_output\", \"value\": \"Server running\", \"message\": \"Print \\\"Server running\\\" in console\"}]', '2026-11-30 20:30:19');
 
 -- --------------------------------------------------------
 
@@ -398,7 +428,32 @@ INSERT INTO `lessons` (`id`, `module_id`, `title`, `content`, `starter_html`, `s
 (60, 31, 'Lists, Tuples, Sets, Dictionaries & Comprehensions', 'Choosing the right Python data structure makes your programs faster and simpler:\n\n1. List [1, 2, 3]: Ordered, mutable collection.\n2. Tuple (1, 2, 3): Ordered, immutable collection (great for fixed coordinates).\n3. Set {1, 2, 3}: Unordered collection of unique items (instant O(1) membership checks).\n4. Dict {\"name\": \"Python\", \"version\": 3.13}: Key-value hash map.\n\nList Comprehension:\nsquares = [x ** 2 for x in range(1, 6)]  # [1, 4, 9, 16, 25]', '<pre class=\"py-code\">squares = [x ** 2 for x in range(1, 6)]\nprint(squares)</pre>', '.py-code { background: #0f172a; color: #34d399; padding: 18px; border-radius: 12px; font-family: monospace; }', 'const squares = [1, 2, 3, 4, 5].map((x) => x ** 2);\nconsole.log(\"Squares:\", JSON.stringify(squares));', 1, '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
 (61, 31, 'Object-Oriented Programming: Classes, __init__ & Inheritance', 'OOP bundles data (attributes) and behavior (methods) into reusable blueprints called Classes.\n\nclass Course:\n    def __init__(self, title, level):\n        self.title = title\n        self.level = level\n\n    def summary(self):\n        return f\"{self.title} ({self.level})\"\n\nKey Pillars:\n- Encapsulation: Grouping state and methods.\n- Inheritance: Creating specialized subclasses (e.g., VideoCourse(Course)).\n- Polymorphism: Subclasses overriding shared methods with custom behavior.', '<pre class=\"py-code\">class Student:\n    def __init__(self, name):\n        self.name = name\n    def intro(self):\n        return f\"Hi, I am {self.name}\"</pre>', '.py-code { background: #0f172a; color: #60a5fa; padding: 18px; border-radius: 12px; font-family: monospace; line-height: 1.6; }', 'console.log(\"Hi, I am Abeje\");', 2, '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
 (62, 32, 'File I/O, Context Managers (with) & JSON', 'Always open files in Python using the \"with\" context manager so the operating system file handle closes automatically even if an exception occurs:\n\nimport json\nwith open(\"students.json\", \"r\", encoding=\"utf-8\") as f:\n    data = json.load(f)\n\nCommon File Modes:\n- \"r\": read\n- \"w\": write (overwrites existing file)\n- \"a\": append to end of file', '<h3>Python JSON Workflow</h3>', 'body { font-family: sans-serif; padding: 16px; }', 'const students = [{ name: \"Abeje\", lang: \"Python\" }];\nconsole.log(\"Saved JSON:\", JSON.stringify(students));', 1, '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
-(63, 32, 'Virtual Environments (venv), pip & Intro to FastAPI', 'Professional Python projects isolate their dependencies inside a Virtual Environment so packages from one project never conflict with another.\n\nStandard Workflow:\n1. Create venv: python -m venv .venv\n2. Activate venv and install packages: pip install fastapi uvicorn\n3. Freeze dependencies: pip freeze > requirements.txt\n\nWith FastAPI, you can spin up high-performance REST APIs with automatic OpenAPI documentation in just a few lines of Python!', '<pre class=\"py-code\">from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}</pre>', '.py-code { background: #0f172a; color: #38bdf8; padding: 18px; border-radius: 12px; font-family: monospace; line-height: 1.6; }', 'console.log(JSON.stringify({ status: \"ok\", framework: \"FastAPI\" }));', 2, '2026-11-29 22:33:53', '2026-11-29 22:33:53');
+(63, 32, 'Virtual Environments (venv), pip & Intro to FastAPI', 'Professional Python projects isolate their dependencies inside a Virtual Environment so packages from one project never conflict with another.\n\nStandard Workflow:\n1. Create venv: python -m venv .venv\n2. Activate venv and install packages: pip install fastapi uvicorn\n3. Freeze dependencies: pip freeze > requirements.txt\n\nWith FastAPI, you can spin up high-performance REST APIs with automatic OpenAPI documentation in just a few lines of Python!', '<pre class=\"py-code\">from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}</pre>', '.py-code { background: #0f172a; color: #38bdf8; padding: 18px; border-radius: 12px; font-family: monospace; line-height: 1.6; }', 'console.log(JSON.stringify({ status: \"ok\", framework: \"FastAPI\" }));', 2, '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
+(67, 35, '1.1 Primary Keys, Foreign Keys & Normalization', 'Study Note: A Primary Key uniquely identifies each row in a table, while a Foreign Key links related tables (e.g., courses.category_id -> categories.id). Normalization reduces duplicate data.', '<div class=\"schema\"><h3>Relational Schema Note</h3><p>users (1) ---< enrollments >--- (N) courses</p></div>', '.schema { border-left: 4px solid #0284c7; background: #f0f9ff; padding: 14px; border-radius: 8px; }', 'console.log(\"1NF, 2NF, 3NF checklist loaded\");', 1, '2026-11-30 20:26:45', '2026-11-30 20:26:45'),
+(68, 36, '2.1 SELECT, WHERE, JOIN & Aggregations', 'Study Note: Use INNER JOIN / LEFT JOIN to combine related tables, WHERE to filter rows, and GROUP BY with COUNT() to summarize metrics.', '<div><h3>SQL Query Builder Note</h3><pre>SELECT c.title, COUNT(e.id) AS total FROM courses c LEFT JOIN enrollments e ON c.id = e.course_id GROUP BY c.id;</pre></div>', 'pre { background: #0f172a; color: #38bdf8; padding: 14px; border-radius: 10px; overflow-x: auto; }', 'console.log(\"JOIN query verified\");', 1, '2026-11-30 20:26:45', '2026-11-30 20:26:45'),
+(76, 43, '1.1 Initializing a Repository & Commits', 'Study Note: Git tracks project history in three areas — Working Directory, Staging Area (Index), and Local Repository (.git).\n\nEssential commands:\n- git init\n- git status\n- git add .\n- git commit -m \"feat: initial setup\"\n\nBest Practice: Write clear commit messages describing what changed and why.', '<div class=\"card\"><h2>Git Workflow</h2><p id=\"status\">Step 1: git init -> git add . -> git commit</p><button id=\"demoBtn\">Run Check</button></div>', 'body { font-family: system-ui, sans-serif; padding: 20px; } .card { border: 2px solid #2563eb; border-radius: 12px; padding: 16px; } button { background: #2563eb; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; }', 'document.getElementById(\"demoBtn\")?.addEventListener(\"click\", () => { const el = document.getElementById(\"status\"); if (el) el.textContent = \"Repository ready for commit!\"; console.log(\"Git commit simulated\"); });', 1, '2026-11-30 20:30:18', '2026-11-30 20:30:18'),
+(77, 43, '1.2 Inspecting History & .gitignore Files', 'Study Note: Use \"git log --oneline\" to review commits and add \".env\", \"node_modules/\", and \"dist/\" inside .gitignore so sensitive credentials and build files stay out of GitHub.', '<div><h3>Ignored Files Example</h3><ul><li>.env</li><li>node_modules/</li><li>dist/</li></ul></div>', 'ul { line-height: 1.8; color: #1e293b; } li { font-family: monospace; }', 'console.log(\"Always keep .env inside .gitignore\");', 2, '2026-11-30 20:30:18', '2026-11-30 20:30:18'),
+(78, 44, '2.1 Feature Branches, Pull Requests & Remote Push', 'Study Note: Create a feature branch with \"git checkout -b feature/ui\" before editing code. Push using \"git push -u origin feature/ui\" and open a Pull Request on GitHub to review and merge safely.', '<div><h3>GitHub Branching</h3><p>main &lt;- feature/ui-polish</p></div>', 'p { background: #eff6ff; color: #1d4ed8; padding: 10px 14px; border-radius: 8px; font-weight: 600; }', 'console.log(\"Branch workflow ready\");', 1, '2026-11-30 20:30:18', '2026-11-30 20:30:18'),
+(79, 45, '1.1 Setting Up Express Routes & JSON APIs', 'Study Note: Express.js organizes backend endpoints cleanly using routers and controllers. Enable express.json() middleware to read request bodies and return consistent HTTP status codes (200, 201, 400, 401, 404).', '<div><h3>REST API Endpoints</h3><ul id=\"routes\"><li>GET /api/courses</li><li>POST /api/courses</li></ul></div>', 'li { font-family: monospace; margin: 6px 0; color: #0f172a; }', 'console.log(\"Express JSON server ready\");', 1, '2026-11-30 20:30:19', '2026-11-30 20:30:19'),
+(80, 46, '2.1 Middleware, JWT Authentication & Parameterized SQL', 'Study Note: Middleware intercepts requests to verify JWT tokens and check user roles before controllers run. Always hash passwords with bcrypt and use parameterized (?) queries in mysql2 to block SQL injection.', '<div><h3>Security Note</h3><p>Use bcrypt + JWT + parameterized (?) queries.</p></div>', 'p { background: #fefce8; border: 1px solid #f59e0b; padding: 12px; border-radius: 8px; }', 'console.log(\"Auth and SQL security checked\");', 1, '2026-11-30 20:30:19', '2026-11-30 20:30:19'),
+(81, 47, 'Semantic HTML5, Accessibility (ARIA) & SEO Guide', 'COMPREHENSIVE STUDY NOTE:\n\n1. Why Semantic HTML Matters:\nSemantic elements (<header>, <nav>, <main>, <article>, <section>, <aside>, <footer>) give clear meaning to browsers, screen readers, and search engines.\n\n2. Accessibility Checklist:\n- Always include descriptive alt text on <img> tags.\n- Use one <h1> per page and keep heading levels sequential (h1 -> h2 -> h3).\n- Associate every form <input> with a <label for=\"id\">.\n- Use <button> for actions and <a href> for navigation.\n\n3. Common Pitfalls:\nAvoid wrapping clickable actions inside plain <div> elements without keyboard support or ARIA roles.', '<main><article><h1>Semantic HTML5</h1><p>Accessible markup helps every user and improves SEO.</p><button type=\"button\" id=\"a11yBtn\">Test Focus</button></article></main>', 'body { font-family: system-ui, sans-serif; padding: 20px; } button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }', 'document.getElementById(\"a11yBtn\")?.addEventListener(\"click\", () => console.log(\"Accessible button clicked\"));', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(82, 47, 'Modern CSS Grid, Flexbox & Custom Properties', 'COMPREHENSIVE STUDY NOTE:\n\n1. Flexbox vs. CSS Grid:\n- Use Flexbox for 1-dimensional layouts (single row or single column, such as navbars and button groups).\n- Use CSS Grid for 2-dimensional layouts (rows and columns together, such as dashboards and card galleries).\n\n2. Responsive Auto-Fit Grid Pattern:\ngrid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n\n3. CSS Custom Properties (Variables):\nDefine design tokens inside :root { --brand-blue: #2563eb; --brand-gold: #f59e0b; } to switch themes cleanly without duplicating CSS rules.', '<section class=\"grid\"><div class=\"box\">Card 1</div><div class=\"box\">Card 2</div><div class=\"box\">Card 3</div></section>', ':root { --brand: #2563eb; --accent: #06b6d4; } .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; } .box { padding: 18px; border-radius: 12px; background: linear-gradient(135deg, var(--brand), var(--accent)); color: #fff; font-weight: 700; text-align: center; }', 'console.log(\"Responsive CSS Grid loaded\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(83, 48, 'Closures, Scope, Hoisting & The Event Loop', 'COMPREHENSIVE STUDY NOTE:\n\n1. Scope & Closures:\nA closure occurs when an inner function remembers variables from its outer lexical scope even after the outer function has returned. Closures are widely used for private state, memoization, and event handlers.\n\n2. Hoisting & Temporal Dead Zone (TDZ):\n- Function declarations are hoisted completely.\n- let and const are hoisted into the TDZ and throw a ReferenceError if accessed before declaration.\n\n3. Event Loop Execution Order:\n1) Synchronous Call Stack\n2) Microtask Queue (Promise.then, queueMicrotask)\n3) Macrotask Queue (setTimeout, DOM events)', '<div class=\"demo\"><button id=\"inc\">Increment Counter</button><p id=\"out\">Count: 0</p></div>', 'button { background: #2563eb; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }', 'function createCounter() { let count = 0; return () => ++count; } const next = createCounter(); document.getElementById(\"inc\")?.addEventListener(\"click\", () => { const val = next(); document.getElementById(\"out\").textContent = \"Count: \" + val; console.log(\"Closure count:\", val); });', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(84, 48, 'Promises, Async/Await & Defensive Error Handling', 'COMPREHENSIVE STUDY NOTE:\n\n1. Promise States:\nEvery Promise starts as Pending and settles into either Fulfilled or Rejected.\n\n2. Async/Await Pattern:\nAlways wrap await calls in try { ... } catch (err) { ... } finally { ... }. For independent requests, run them concurrently with Promise.all([req1, req2]) instead of awaiting sequentially.\n\n3. Fetch API Caveat:\nfetch() only rejects on network failures. Always check if (!response.ok) throw new Error(\"HTTP \" + response.status) before parsing JSON.', '<div id=\"log\">Running async demo...</div>', '#log { font-family: monospace; background: #0f172a; color: #38bdf8; padding: 14px; border-radius: 10px; }', 'async function loadDemo() { const tasks = [Promise.resolve(\"Users loaded\"), Promise.resolve(\"Courses loaded\")]; const results = await Promise.all(tasks); document.getElementById(\"log\").textContent = results.join(\" | \"); console.log(results); } loadDemo();', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(85, 49, 'Component Lifecycle, Keys & Immutability Rules', 'COMPREHENSIVE STUDY NOTE:\n\n1. One-Way Data Flow & Immutability:\nNever mutate React state arrays or objects directly (avoid state.push()). Always create new references using spread syntax ([...items, newItem]) or .map() / .filter().\n\n2. Stable List Keys:\nUse unique database IDs (key={item.id}) instead of array indexes when items can be reordered, filtered, or deleted.\n\n3. Rules of Hooks:\n- Call Hooks only at the top level of React function components or custom hooks.\n- Always clean up timers, subscriptions, and event listeners inside the useEffect return function.', '<div><h3>React State Best Practice</h3><pre>setItems((prev) => [...prev, newItem]);</pre></div>', 'pre { background: #1e293b; color: #fbbf24; padding: 12px; border-radius: 8px; }', 'console.log(\"Immutable state updates keep React rendering predictable\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(86, 49, 'Context API, Custom Hooks & Performance Tuning', 'COMPREHENSIVE STUDY NOTE:\n\n1. Custom Hooks:\nExtract reusable stateful logic (like useAuth, useTheme, or useFetch) into functions starting with \"use\" so components remain clean and modular.\n\n2. Context API Best Practices:\nUse Context for global cross-cutting state (authentication, theme, language). Avoid storing fast-changing form inputs in top-level Context to prevent unnecessary re-renders.\n\n3. Memoization:\nUse useMemo for expensive derived computations and useCallback when passing stable function references to memoized child components.', '<div><h3>Custom Hook Blueprint</h3><p>useAuth() + useTheme() keep App.jsx clean and modular.</p></div>', 'p { color: #1d4ed8; font-weight: 600; }', 'console.log(\"Custom hooks & Context patterns loaded\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(87, 50, 'Python Data Structures, Comprehensions & Time Complexity', 'COMPREHENSIVE STUDY NOTE:\n\n1. Choosing the Right Data Structure:\n- list: Ordered, mutable sequence (fast append O(1), lookup O(n)).\n- tuple: Ordered, immutable sequence (safe for fixed records and dict keys).\n- dict: Key-value hash map (average O(1) lookup and insert).\n- set: Unordered unique elements (fast membership test O(1)).\n\n2. List & Dict Comprehensions:\nsquares = [x * x for x in range(10) if x % 2 == 0]\n\n3. Generators:\nUse yield instead of returning huge lists when processing large files so memory usage stays constant O(1).', '<div><h3>Python Lookup Complexity</h3><ul><li>list in check: O(n)</li><li>dict / set lookup: O(1)</li></ul></div>', 'li { font-family: monospace; margin: 4px 0; }', 'console.log(\"Python data structures note loaded\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(88, 50, 'Object-Oriented Python, Context Managers & Virtual Envs', 'COMPREHENSIVE STUDY NOTE:\n\n1. Clean OOP in Python:\nDefine classes with __init__ for state, @property for controlled getters/setters, and __repr__ for readable debugging.\n\n2. Context Managers (with statement):\nAlways open files using \"with open(path, encoding=\"utf-8\") as f:\" so file descriptors close automatically even when exceptions occur.\n\n3. Dependency Isolation:\nCreate a virtual environment (python -m venv .venv) and pin packages in requirements.txt so projects run identically across machines.', '<div><h3>Python Context Manager Note</h3><pre>with open(\"notes.txt\", \"r\") as f:\n    data = f.read()</pre></div>', 'pre { background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 8px; }', 'console.log(\"OOP and venv best practices reviewed\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(89, 51, 'Mobile UI Ergonomics, Navigation Stacks & State Persistence', 'COMPREHENSIVE STUDY NOTE:\n\n1. Touch Targets & Ergonomics:\nKeep interactive buttons at least 44x44px to prevent mistaps on smartphones. Respect safe-area insets (notches and bottom gesture bars).\n\n2. Navigation Patterns:\n- Stack Navigator: Screen-to-screen drill-down with back history.\n- Tab Navigator: Top-level sections accessible with one thumb.\n- Drawer Navigator: Secondary settings and profile links.\n\n3. Local Persistence:\nStore authentication tokens in secure keychain/keystore storage, and cache non-sensitive preferences in AsyncStorage or SQLite.', '<div class=\"phone\"><header>Mobile Screen</header><button>44px+ Touch Target</button></div>', '.phone { max-width: 280px; border: 2px solid #2563eb; border-radius: 18px; padding: 16px; } button { width: 100%; min-height: 46px; background: #2563eb; color: #fff; border: 0; border-radius: 12px; font-weight: 700; margin-top: 12px; }', 'console.log(\"Mobile touch target ergonomics checked\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(90, 51, 'Offline-First Sync, API Pagination & Mobile Performance', 'COMPREHENSIVE STUDY NOTE:\n\n1. Offline-First Architecture:\nDisplay cached data immediately on launch, sync changes when connectivity returns, and show clear offline banners instead of crashing.\n\n2. List Virtualization & Pagination:\nNever render thousands of items at once on mobile. Use virtualized lists (FlatList / RecyclerView) and cursor or page-based API pagination.\n\n3. Battery & Network Efficiency:\nCompress images, debounce search queries (250-350ms), and cancel in-flight network requests when screens unmount.', '<div><h3>Mobile Performance Checklist</h3><p>Virtualize lists + Debounce search + Cache offline data.</p></div>', 'p { background: #ecfeff; border-left: 4px solid #06b6d4; padding: 10px 14px; border-radius: 8px; }', 'console.log(\"Mobile offline & pagination notes loaded\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(91, 52, 'Supervised Learning, Bias-Variance Tradeoff & Overfitting', 'COMPREHENSIVE STUDY NOTE:\n\n1. Dataset Splitting:\nSplit labeled datasets into Training (70%), Validation (15%), and Test (15%) sets. Never leak test data into scaling or feature selection.\n\n2. Underfitting vs. Overfitting:\n- High Bias (Underfitting): Model is too simple and performs poorly on both training and validation data.\n- High Variance (Overfitting): Model memorizes training noise and fails to generalize to unseen data.\n\n3. Preventing Overfitting:\nUse cross-validation, L1/L2 regularization, dropout (in neural networks), early stopping, and more diverse training examples.', '<div><h3>ML Split Rule</h3><p>70% Train | 15% Validation | 15% Unseen Test</p></div>', 'p { background: #eff6ff; color: #1e3a8a; padding: 12px; border-radius: 10px; font-weight: 700; }', 'console.log(\"Bias-variance tradeoff note loaded\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(92, 52, 'Evaluation Metrics (Precision, Recall, F1) & Model Deployment', 'COMPREHENSIVE STUDY NOTE:\n\n1. Beyond Accuracy:\nAccuracy can be misleading on imbalanced datasets (such as fraud or disease detection).\n- Precision = TP / (TP + FP): How reliable are positive predictions?\n- Recall = TP / (TP + FN): How many actual positives were caught?\n- F1 Score: Harmonic mean balancing Precision and Recall.\n\n2. Regression Metrics:\nUse MAE, MSE, RMSE, and R-squared for continuous numeric predictions.\n\n3. Production Deployment:\nServe trained models behind versioned REST APIs, validate input schemas strictly, and monitor prediction drift over time.', '<div><h3>Classification Metrics</h3><pre>F1 = 2 * (Precision * Recall) / (Precision + Recall)</pre></div>', 'pre { background: #0f172a; color: #fbbf24; padding: 12px; border-radius: 8px; }', 'console.log(\"Model evaluation metrics reviewed\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(93, 53, 'Git Internals, Merge vs. Rebase & Conflict Resolution', 'COMPREHENSIVE STUDY NOTE:\n\n1. How Git Stores Data:\nGit stores content-addressed snapshots (blobs for file contents, trees for directories, commits pointing to parent commits) identified by cryptographic hashes.\n\n2. Merge vs. Rebase:\n- git merge preserves true branch history with a merge commit (safe on shared branches).\n- git rebase replays local commits cleanly onto the latest main branch for linear history (never rebase commits already pushed to a shared branch).\n\n3. Resolving Merge Conflicts:\nInspect conflict markers (<<<<<<<, =======, >>>>>>>), keep the intended code, run tests, then stage with git add and complete the merge commit.', '<div><h3>Conflict Resolution Steps</h3><ol><li>Edit conflict markers</li><li>Run tests</li><li>git add . &amp;&amp; git commit</li></ol></div>', 'ol { line-height: 1.8; color: #1e293b; }', 'console.log(\"Git merge and rebase strategy reviewed\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(94, 53, 'Pull Requests, Conventional Commits & Undo Safety', 'COMPREHENSIVE STUDY NOTE:\n\n1. Conventional Commits:\nUse clear prefixes: feat:, fix:, style:, refactor:, docs:, chore:. This makes project history readable and enables automated changelogs.\n\n2. Safe Undo Commands:\n- git restore <file>: Discard unstaged working tree edits.\n- git revert <commit>: Safely undo a pushed commit by creating a new inverse commit.\n- git stash: Temporarily shelve unfinished work while switching branches.\n\n3. GitHub Collaboration:\nProtect the main branch, require Pull Request reviews, and attach screenshots for UI changes.', '<div><h3>Conventional Commit Example</h3><pre>git commit -m \"feat(courses): add 9-course catalog layout\"</pre></div>', 'pre { background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 8px; }', 'console.log(\"Conventional commits & safe undo ready\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(95, 54, 'B-Tree Indexing, EXPLAIN Plans & Query Optimization', 'COMPREHENSIVE STUDY NOTE:\n\n1. Why Indexes Speed Up Queries:\nWithout an index, MySQL performs a Full Table Scan (reading every row). A B-Tree index lets the engine jump directly to matching rows in O(log n) time.\n\n2. Indexing Guidelines:\n- Index foreign keys, UNIQUE columns, and columns frequently used in WHERE, JOIN, and ORDER BY clauses.\n- Avoid over-indexing write-heavy tables because every INSERT/UPDATE must update each index.\n\n3. Profiling with EXPLAIN:\nPrefix slow SELECT queries with EXPLAIN to check whether indexes are being used and avoid SELECT * in production APIs.', '<div><h3>Query Profiling</h3><pre>EXPLAIN SELECT id, title FROM courses WHERE status = \'published\';</pre></div>', 'pre { background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 8px; }', 'console.log(\"SQL indexing & EXPLAIN notes loaded\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(96, 54, 'ACID Transactions, Foreign Key Cascades & Data Integrity', 'COMPREHENSIVE STUDY NOTE:\n\n1. ACID Properties:\n- Atomicity: All statements in a transaction succeed together or roll back completely.\n- Consistency: Constraints and keys remain valid before and after the transaction.\n- Isolation: Concurrent transactions do not corrupt each other.\n- Durability: Committed data survives crashes.\n\n2. Transaction Workflow:\nSTART TRANSACTION; ... COMMIT; (or ROLLBACK; on error).\n\n3. Referential Integrity:\nUse ON DELETE CASCADE for owned child records (e.g., deleting a course removes its modules) and ON DELETE RESTRICT when parent records must not be deleted while referenced.', '<div><h3>ACID Transaction Pattern</h3><pre>START TRANSACTION;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nUPDATE accounts SET balance = balance + 100 WHERE id = 2;\nCOMMIT;</pre></div>', 'pre { background: #1e293b; color: #fbbf24; padding: 12px; border-radius: 8px; }', 'console.log(\"ACID transaction study note loaded\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(97, 55, 'Node.js Non-Blocking Architecture & Layered Express Structure', 'COMPREHENSIVE STUDY NOTE:\n\n1. Single-Threaded Event Loop:\nNode.js excels at I/O-intensive workloads (APIs, database queries, real-time apps) because I/O operations run asynchronously without blocking the main thread.\n\n2. Clean MVC / Layered Folder Structure:\n- routes/: Map URL paths and HTTP methods to middleware and controllers.\n- middleware/: Authenticate JWTs, validate inputs, and check user roles.\n- controllers/: Handle business logic, call MySQL via mysql2/promise, and format JSON responses.\n\n3. Centralized Error Middleware:\nAlways define a 4-parameter error handler (err, req, res, next) at the bottom of server.js so unhandled errors never leak stack traces to clients.', '<div><h3>Express Layering</h3><p>Request -&gt; Middleware -&gt; Route -&gt; Controller -&gt; MySQL Pool</p></div>', 'p { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px; border-radius: 8px; font-weight: 600; }', 'console.log(\"Layered Express architecture reviewed\");', 1, '2026-11-30 21:19:29', '2026-11-30 21:19:29'),
+(98, 55, 'JWT Security, RBAC Authorization & API Hardening', 'COMPREHENSIVE STUDY NOTE:\n\n1. Authentication vs. Authorization:\n- Authentication verifies identity (bcrypt password check + signed JWT).\n- Authorization verifies permissions (RBAC middleware ensuring only admins or course owners can modify protected resources).\n\n2. Essential Backend Security Controls:\n- Hash passwords with bcrypt (cost factor 10-12) and never return password_hash in JSON responses.\n- Validate every incoming body/param before executing SQL.\n- Use parameterized queries (?) with mysql2 to prevent SQL injection.\n- Store JWT_SECRET and DB credentials in .env (excluded from Git).', '<div><h3>API Security Checklist</h3><ul><li>bcrypt hashing</li><li>JWT + RBAC middleware</li><li>Parameterized SQL (?)</li></ul></div>', 'li { font-weight: 600; color: #0f172a; margin: 4px 0; }', 'console.log(\"Backend security checklist verified\");', 2, '2026-11-30 21:19:29', '2026-11-30 21:19:29');
 
 -- --------------------------------------------------------
 
@@ -421,7 +476,10 @@ CREATE TABLE `lesson_materials` (
 
 INSERT INTO `lesson_materials` (`id`, `lesson_id`, `title`, `file_url`, `file_type`, `uploaded_at`) VALUES
 (1, 2, 'MDN JavaScript Basics Guide', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables', 'link', '2026-11-28 22:30:41'),
-(2, 5, 'MDN Introduction to DOM Events', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events', 'link', '2026-11-28 22:30:41');
+(2, 5, 'MDN Introduction to DOM Events', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events', 'link', '2026-11-28 22:30:41'),
+(3, 67, 'MySQL Schema & JOIN Reference Note', 'https://dev.mysql.com/doc/', 'note', '2026-11-30 20:26:45'),
+(4, 76, 'Git Essential Commands Cheat Sheet (Note)', 'https://git-scm.com/doc', 'note', '2026-11-30 20:30:19'),
+(5, 79, 'Express & REST API Best Practices Note', 'https://expressjs.com/', 'note', '2026-11-30 20:30:19');
 
 -- --------------------------------------------------------
 
@@ -448,7 +506,11 @@ INSERT INTO `lesson_progress` (`id`, `user_id`, `lesson_id`, `is_completed`, `co
 (3, 3, 4, 1, '2026-11-29 03:27:37', '2026-11-29 00:27:37'),
 (4, 3, 3, 1, '2026-11-29 03:27:44', '2026-11-29 00:27:44'),
 (5, 3, 26, 1, '2026-11-30 01:35:02', '2026-11-29 22:35:02'),
-(6, 3, 28, 1, '2026-11-30 02:26:20', '2026-11-29 23:26:20');
+(6, 3, 28, 1, '2026-11-30 02:26:20', '2026-11-29 23:26:20'),
+(7, 5, 1, 1, '2026-12-01 00:29:23', '2026-11-30 21:29:23'),
+(8, 5, 6, 1, '2026-12-01 00:29:35', '2026-11-30 21:29:35'),
+(9, 5, 7, 1, '2026-12-01 00:29:39', '2026-11-30 21:29:39'),
+(10, 5, 8, 1, '2026-12-01 00:29:45', '2026-11-30 21:29:45');
 
 -- --------------------------------------------------------
 
@@ -590,7 +652,64 @@ INSERT INTO `questions` (`id`, `quiz_id`, `question_text`, `question_type`, `opt
 (117, 26, 'Opening a file in mode \"w\" appends text to the end without erasing previous content.', 'true_false', '[\"True\", \"False\"]', 'False', 1),
 (118, 26, 'Which built-in command installs third-party packages from the Python Package Index (PyPI)?', 'mcq', '[\"pip install\", \"npm run\", \"python compile\", \"git install\"]', 'pip install', 1),
 (119, 26, 'Why should developers use a Python virtual environment (venv) for each project?', 'mcq', '[\"To isolate project dependencies and avoid package version conflicts\", \"To increase CPU clock speed\", \"To remove the need for functions\", \"To compile Python into HTML\"]', 'To isolate project dependencies and avoid package version conflicts', 1),
-(120, 26, 'Which block catches and handles errors raised inside a Python try block?', 'mcq', '[\"except\", \"catch\", \"rescue\", \"trap\"]', 'except', 1);
+(120, 26, 'Which block catches and handles errors raised inside a Python try block?', 'mcq', '[\"except\", \"catch\", \"rescue\", \"trap\"]', 'except', 1),
+(121, 35, 'Which command stages modified files for the next commit?', 'mcq', '[\"git add .\", \"git push origin main\", \"git clone\", \"git merge\"]', 'git add .', 1),
+(122, 35, 'A .gitignore file prevents untracked secret files like .env from being committed.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(123, 36, 'Which command creates and switches to a new branch named dev?', 'mcq', '[\"git checkout -b dev\", \"git status dev\", \"git pull dev\", \"git reset dev\"]', 'git checkout -b dev', 1),
+(124, 36, 'What command sends local commits to a remote repository?', 'short_answer', NULL, 'git push', 1),
+(125, 29, 'Which SQL keyword is used to retrieve data from a database table?', 'mcq', '[\"SELECT\", \"INSERT\", \"DROP\", \"ALTER\"]', 'SELECT', 1),
+(126, 29, 'A Foreign Key enforces a link between two tables.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(127, 30, 'Which clause combines rows from two tables based on a related column?', 'short_answer', NULL, 'JOIN', 1),
+(128, 30, 'Which constraint guarantees unique values in a column?', 'mcq', '[\"UNIQUE\", \"ORDER BY\", \"LIMIT\", \"OFFSET\"]', 'UNIQUE', 1),
+(129, 37, 'Which HTTP method is standard for creating a new resource in a REST API?', 'mcq', '[\"POST\", \"GET\", \"HEAD\", \"OPTIONS\"]', 'POST', 1),
+(130, 37, 'Express middleware has access to req, res, and next.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(131, 38, 'Why should parameterized queries (?) be used with MySQL?', 'mcq', '[\"To prevent SQL injection\", \"To disable CSS\", \"To delete tables faster\", \"To bypass authentication\"]', 'To prevent SQL injection', 1),
+(132, 38, 'Name the popular Node.js web framework used for REST APIs.', 'short_answer', NULL, 'express', 1),
+(133, 39, 'Which CSS layout system is designed for 2-dimensional layouts with both rows and columns?', 'mcq', '[\"CSS Grid\", \"Flexbox\", \"Float\", \"Inline-Block\"]', 'CSS Grid', 2),
+(134, 39, 'Every <img> element should include an alt attribute for accessibility and screen readers.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(135, 39, 'Which HTML5 element best represents the primary navigation links of a webpage?', 'mcq', '[\"<nav>\", \"<section>\", \"<aside>\", \"<span>\"]', '<nav>', 2),
+(136, 39, 'Which CSS pseudo-class is commonly used to define global CSS custom properties (variables)?', 'short_answer', NULL, ':root', 2),
+(137, 39, 'Which element should be used for an interactive action that does not navigate to a new URL?', 'mcq', '[\"<button>\", \"<a>\", \"<div>\", \"<label>\"]', '<button>', 1),
+(138, 40, 'In the JavaScript Event Loop, which queue runs before macrotasks like setTimeout?', 'mcq', '[\"Microtask Queue\", \"Render Queue\", \"Disk Queue\", \"Network Queue\"]', 'Microtask Queue', 2),
+(139, 40, 'The fetch() API automatically rejects its Promise on HTTP 404 or 500 responses.', 'true_false', '[\"True\", \"False\"]', 'False', 2),
+(140, 40, 'Which method executes multiple independent Promises concurrently and resolves when all succeed?', 'mcq', '[\"Promise.all()\", \"Promise.delay()\", \"Promise.sync()\", \"Promise.loop()\"]', 'Promise.all()', 2),
+(141, 40, 'What is the term for an inner function that retains access to variables from its outer lexical scope?', 'short_answer', NULL, 'closure', 2),
+(142, 40, 'Accessing a let or const variable before its declaration throws which error?', 'mcq', '[\"ReferenceError\", \"SyntaxError\", \"URIError\", \"EvalError\"]', 'ReferenceError', 1),
+(143, 41, 'Why should you avoid mutating a React state array directly with .push()?', 'mcq', '[\"React may not detect the reference change and skip re-rendering\", \"JavaScript forbids push on arrays\", \"It deletes the component\", \"It disables CSS styling\"]', 'React may not detect the reference change and skip re-rendering', 2),
+(144, 41, 'React Hooks may be called conditionally inside an if statement.', 'true_false', '[\"True\", \"False\"]', 'False', 2),
+(145, 41, 'Which React Hook is used to cache the result of an expensive calculation between renders?', 'mcq', '[\"useMemo\", \"useRef\", \"useId\", \"useReducer\"]', 'useMemo', 2),
+(146, 41, 'What prefix must every custom React Hook function name start with?', 'short_answer', NULL, 'use', 1),
+(147, 41, 'What is the best value to use for the key prop when rendering dynamic lists from a database?', 'mcq', '[\"A unique stable item ID\", \"Math.random()\", \"The current timestamp\", \"The array length\"]', 'A unique stable item ID', 2),
+(148, 42, 'What is the average time complexity of checking key membership in a Python dict or set?', 'mcq', '[\"O(1)\", \"O(n)\", \"O(n^2)\", \"O(log n)\"]', 'O(1)', 2),
+(149, 42, 'A Python tuple is immutable and cannot have elements appended after creation.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(150, 42, 'Which keyword turns a Python function into a memory-efficient generator?', 'short_answer', NULL, 'yield', 2),
+(151, 42, 'Why is the \"with open(...)\" context manager recommended for file I/O in Python?', 'mcq', '[\"It automatically closes the file even if an exception occurs\", \"It encrypts the file automatically\", \"It doubles CPU speed\", \"It converts text to JSON\"]', 'It automatically closes the file even if an exception occurs', 2),
+(152, 42, 'Which built-in module creates an isolated Python virtual environment?', 'mcq', '[\"venv\", \"json\", \"math\", \"random\"]', 'venv', 1),
+(153, 43, 'What is the recommended minimum touch target size for mobile buttons to prevent mistaps?', 'mcq', '[\"44x44px\", \"12x12px\", \"18x18px\", \"24x24px\"]', '44x44px', 2),
+(154, 43, 'Virtualized lists improve mobile performance by rendering only items near the visible viewport.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(155, 43, 'Which navigation pattern is ideal for drilling down from a list screen to a detail screen with back history?', 'mcq', '[\"Stack Navigator\", \"Modal Only\", \"Alert Dialog\", \"Splash Screen\"]', 'Stack Navigator', 2),
+(156, 43, 'What technique delays firing a search API call until the user pauses typing for ~300ms?', 'short_answer', NULL, 'debounce', 2),
+(157, 43, 'Where should sensitive authentication tokens be stored on a mobile device?', 'mcq', '[\"Secure Keychain / Keystore storage\", \"Plain public text file\", \"Hardcoded in UI components\", \"Console logs\"]', 'Secure Keychain / Keystore storage', 2),
+(158, 44, 'What problem occurs when a model achieves very high training accuracy but performs poorly on unseen test data?', 'mcq', '[\"Overfitting\", \"Underfitting\", \"Normalization\", \"Tokenization\"]', 'Overfitting', 2),
+(159, 44, 'Accuracy alone is always the best evaluation metric for highly imbalanced classification datasets.', 'true_false', '[\"True\", \"False\"]', 'False', 2),
+(160, 44, 'Which metric represents the harmonic mean of Precision and Recall?', 'mcq', '[\"F1 Score\", \"MAE\", \"MSE\", \"R-Squared\"]', 'F1 Score', 2),
+(161, 44, 'Which technique randomly disables neurons during training to reduce overfitting in neural networks?', 'short_answer', NULL, 'dropout', 2),
+(162, 44, 'Which dataset split should remain completely untouched until final model evaluation?', 'mcq', '[\"Test set\", \"Training set\", \"Augmentation batch\", \"Mini-batch\"]', 'Test set', 1),
+(163, 45, 'Which Git command safely undoes a commit that has already been pushed to a shared branch?', 'mcq', '[\"git revert\", \"git reset --hard\", \"git clean -fd\", \"git init\"]', 'git revert', 2),
+(164, 45, 'You should avoid rebasing commits that have already been pushed to a shared public branch.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(165, 45, 'Which command temporarily shelves uncommitted local edits so you can switch branches cleanly?', 'short_answer', NULL, 'git stash', 2),
+(166, 45, 'In Conventional Commits, which prefix indicates a new user-facing feature?', 'mcq', '[\"feat:\", \"fix:\", \"docs:\", \"chore:\"]', 'feat:', 1),
+(167, 45, 'After manually resolving merge conflict markers in a file, what must you run before committing?', 'mcq', '[\"git add\", \"git clone\", \"git tag\", \"git remote\"]', 'git add', 2),
+(168, 46, 'Which SQL statement lets you inspect how MySQL plans to execute a query and whether it uses indexes?', 'short_answer', NULL, 'EXPLAIN', 2),
+(169, 46, 'In ACID transactions, what does Atomicity guarantee?', 'mcq', '[\"All operations succeed together or roll back completely\", \"Tables are sorted alphabetically\", \"Columns accept NULL values\", \"Queries run without indexes\"]', 'All operations succeed together or roll back completely', 2),
+(170, 46, 'Adding too many unnecessary indexes can slow down INSERT and UPDATE operations.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(171, 46, 'Which Foreign Key action automatically deletes child rows when the parent row is deleted?', 'mcq', '[\"ON DELETE CASCADE\", \"ON DELETE IGNORE\", \"ON DELETE UNIQUE\", \"ON DELETE INDEX\"]', 'ON DELETE CASCADE', 2),
+(172, 46, 'Which command undoes all changes made inside an uncommitted SQL transaction?', 'short_answer', NULL, 'ROLLBACK', 2),
+(173, 47, 'How many parameters must an Express centralized error-handling middleware function accept?', 'mcq', '[\"4 (err, req, res, next)\", \"2 (req, res)\", \"1 (err)\", \"3 (req, res, next)\"]', '4 (err, req, res, next)', 2),
+(174, 47, 'Passwords should be hashed with bcrypt before being stored in MySQL.', 'true_false', '[\"True\", \"False\"]', 'True', 1),
+(175, 47, 'Which HTTP status code is most appropriate when a POST request successfully creates a new resource?', 'mcq', '[\"201\", \"404\", \"500\", \"304\"]', '201', 2),
+(176, 47, 'What does RBAC stand for in backend authorization?', 'mcq', '[\"Role-Based Access Control\", \"Random Byte Array Cache\", \"Remote Backup API Client\", \"Relational Binary Auth Code\"]', 'Role-Based Access Control', 2),
+(177, 47, 'Which built-in Express middleware parses incoming JSON request bodies into req.body?', 'short_answer', NULL, 'express.json()', 2);
 
 -- --------------------------------------------------------
 
@@ -638,7 +757,22 @@ INSERT INTO `quizzes` (`id`, `course_id`, `title`, `description`, `passing_score
 (23, 5, 'React Components, JSX & Props Exam', 'Test your fundamentals of React JSX syntax, component composition, props, and list keys.', 70, 12, '2026-11-29 22:33:52'),
 (24, 5, 'React Hooks, Router & Context Final Exam', 'Evaluate your mastery of useState, useEffect, Context API, and React Router.', 70, 15, '2026-11-29 22:33:52'),
 (25, 9, 'Python Fundamentals & Data Structures Exam', 'Test your mastery of Python syntax, indentation, functions, lists, tuples, sets, and dicts.', 70, 12, '2026-11-29 22:33:53'),
-(26, 9, 'Python OOP, Files & Tooling Final Exam', 'Evaluate your understanding of classes, exception handling, file context managers, and venv.', 70, 15, '2026-11-29 22:33:53');
+(26, 9, 'Python OOP, Files & Tooling Final Exam', 'Evaluate your understanding of classes, exception handling, file context managers, and venv.', 70, 15, '2026-11-29 22:33:53'),
+(29, 10, 'Database & SQL Quiz 1', 'Assess your understanding of keys, normalization, and SELECT queries.', 70, 15, '2026-11-30 20:26:45'),
+(30, 10, 'Database & SQL Final Exam', 'Comprehensive exam on relational joins, constraints, and MySQL design.', 70, 20, '2026-11-30 20:26:45'),
+(35, 16, 'Git & GitHub Midterm Exam', 'Test your knowledge of staging, commits, branches, and remotes.', 70, 15, '2026-11-30 20:30:19'),
+(36, 16, 'Git & GitHub Final Assessment', 'Final exam covering branching workflows, .gitignore, and collaboration.', 70, 20, '2026-11-30 20:30:19'),
+(37, 18, 'Node.js & Express Quiz 1', 'Test your understanding of Express routing, HTTP methods, and JSON APIs.', 70, 15, '2026-11-30 20:30:19'),
+(38, 18, 'Node.js & Backend Final Exam', 'Final exam covering middleware, authentication, and safe SQL queries.', 70, 20, '2026-11-30 20:30:19'),
+(39, 1, 'HTML5 & CSS3 Comprehensive Mastery Exam', 'Advanced exam covering semantic markup, accessibility, Flexbox, Grid, and responsive CSS.', 75, 25, '2026-11-30 21:21:02'),
+(40, 2, 'JavaScript Comprehensive Mastery Exam', 'Advanced exam on closures, scope, the event loop, Promises, and async/await.', 75, 25, '2026-11-30 21:21:02'),
+(41, 4, 'React.js Comprehensive Mastery Exam', 'Advanced exam on hooks rules, state immutability, list keys, Context API, and memoization.', 75, 25, '2026-11-30 21:21:02'),
+(42, 9, 'Python Comprehensive Mastery Exam', 'Advanced exam covering data structures, Big-O lookups, generators, OOP, and context managers.', 75, 25, '2026-11-30 21:21:02'),
+(43, 4, 'Mobile App Comprehensive Mastery Exam', 'Advanced exam on mobile UX ergonomics, navigation, offline caching, and list virtualization.', 75, 25, '2026-11-30 21:21:02'),
+(44, 3, 'AI & Machine Learning Mastery Exam', 'Advanced exam on train/val/test splits, bias-variance tradeoff, regularization, and F1 metrics.', 75, 25, '2026-11-30 21:21:02'),
+(45, 16, 'Git & GitHub Comprehensive Mastery Exam', 'Advanced exam covering merge vs. rebase, conflict resolution, git revert, and PR workflows.', 75, 25, '2026-11-30 21:21:02'),
+(46, 10, 'Database & SQL Comprehensive Mastery Exam', 'Advanced exam on B-Tree indexes, EXPLAIN plans, ACID transactions, and normalization.', 75, 25, '2026-11-30 21:21:02'),
+(47, 18, 'Node.js & Backend Comprehensive Mastery Exam', 'Advanced exam on Express middleware, JWT authentication, RBAC, and SQL injection defense.', 75, 25, '2026-11-30 21:21:02');
 
 -- --------------------------------------------------------
 
@@ -761,7 +895,8 @@ INSERT INTO `users` (`id`, `role_id`, `full_name`, `email`, `password_hash`, `av
 (1, 3, 'Abeje Zemen', 'abeje@test.com', '$2b$10$NYbad4GdnB1nm02X2RWmge6V2Jb33gOF6AStLYh0Sbvsjhk9JHUui', NULL, 'At Bahir Dar University , 3rd year IT student building AB Education and I am Full-stack Developer', 1, NULL, NULL, '2026-11-27 22:29:40', '2026-11-28 01:31:37'),
 (2, 2, 'Yirdaw Alemu', 'yirdawarega4@gmail.com', '$2b$10$1M8Ch2Ho8CdV/b09ASaVMuBh5FWTkAlC46purvQJDFfkEPgfPAHFC', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:13:22', '2026-11-28 01:13:22'),
 (3, 3, 'Abeje Zemene', 'abejezemene16@gmail.com', '$2b$10$RKgQJLEUwURs8qWgpePyeuK/7I735cUi5Q.ccDO/iG4EtkpIKW8uW', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:15:06', '2026-11-29 10:47:38'),
-(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$KoHuRSPgmmymV7J4BxaaxuVFCxz4FFeS.jGkb/sjQm3talGv.3OG.', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-11-28 01:43:53');
+(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$KoHuRSPgmmymV7J4BxaaxuVFCxz4FFeS.jGkb/sjQm3talGv.3OG.', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-11-28 01:43:53'),
+(5, 3, 'Abirham Derso ayele', 'ab234@gmail.com', '$2b$10$88ZNeVcwTPMP11lueWkAteevoZccTjs6eXYAnh5gPN1CHZoBtmHx.', NULL, NULL, 1, NULL, NULL, '2026-11-30 20:56:24', '2026-11-30 20:56:24');
 
 --
 -- Indexes for dumped tables
@@ -918,7 +1053,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `certificates`
@@ -936,13 +1071,13 @@ ALTER TABLE `content_reports`
 -- AUTO_INCREMENT for table `courses`
 --
 ALTER TABLE `courses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `course_modules`
 --
 ALTER TABLE `course_modules`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
 
 --
 -- AUTO_INCREMENT for table `course_reviews`
@@ -954,13 +1089,13 @@ ALTER TABLE `course_reviews`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `exercises`
 --
 ALTER TABLE `exercises`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
 
 --
 -- AUTO_INCREMENT for table `exercise_submissions`
@@ -972,31 +1107,31 @@ ALTER TABLE `exercise_submissions`
 -- AUTO_INCREMENT for table `lessons`
 --
 ALTER TABLE `lessons`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 --
 -- AUTO_INCREMENT for table `lesson_materials`
 --
 ALTER TABLE `lesson_materials`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `lesson_progress`
 --
 ALTER TABLE `lesson_progress`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `questions`
 --
 ALTER TABLE `questions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=121;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=178;
 
 --
 -- AUTO_INCREMENT for table `quizzes`
 --
 ALTER TABLE `quizzes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
 -- AUTO_INCREMENT for table `quiz_answers`
@@ -1020,7 +1155,7 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables
