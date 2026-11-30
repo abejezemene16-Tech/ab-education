@@ -7,6 +7,7 @@ import {
   BookOpen,
   ShieldCheck,
   UserPlus,
+  ArrowUpRight,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
@@ -58,44 +59,61 @@ const SOCIAL_LINKS = [
     name: 'Telegram',
     href: 'https://t.me/abeducation',
     icon: TelegramIcon,
-    hoverClass: 'hover:bg-sky-500 hover:border-sky-500 hover:text-white',
+    hoverClass: 'hover:bg-sky-500 hover:border-sky-300 hover:text-white hover:shadow-sky-500/30',
   },
   {
     name: 'TikTok',
     href: 'https://www.tiktok.com/@abeducation',
     icon: TikTokIcon,
-    hoverClass: 'hover:bg-slate-900 dark:hover:bg-cyan-500 hover:border-slate-900 dark:hover:border-cyan-500 hover:text-white',
+    hoverClass: 'hover:bg-cyan-500 hover:border-cyan-200 hover:text-slate-950 hover:shadow-cyan-500/30',
   },
   {
     name: 'Instagram',
     href: 'https://www.instagram.com/abeducation',
     icon: InstagramIcon,
-    hoverClass: 'hover:bg-pink-600 hover:border-pink-600 hover:text-white',
+    hoverClass: 'hover:bg-pink-600 hover:border-pink-300 hover:text-white hover:shadow-pink-500/30',
   },
   {
     name: 'LinkedIn',
     href: 'https://www.linkedin.com/company/abeducation',
     icon: LinkedInIcon,
-    hoverClass: 'hover:bg-blue-700 hover:border-blue-700 hover:text-white',
+    hoverClass: 'hover:bg-blue-600 hover:border-blue-300 hover:text-white hover:shadow-blue-500/30',
   },
+];
+
+const QUICK_LINKS = [
+  { to: '/', label: 'Home', icon: Home, iconColor: 'text-cyan-300' },
+  { to: '/courses', label: 'Browse All Courses', icon: BookOpen, iconColor: 'text-cyan-300' },
+  { to: '/verify', label: 'Verify Certificate', icon: ShieldCheck, iconColor: 'text-amber-300' },
+  { to: '/register', label: 'Create Free Account', icon: UserPlus, iconColor: 'text-sky-300' },
 ];
 
 export default function Footer() {
   return (
-    <footer className="mt-16 print:hidden">
-      {/* Top Subtle Brand Gradient Accent Line */}
-      <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+    <footer className="mt-16 print:hidden text-white">
+      {/* Top Signature Brand Gradient Accent Strip */}
+      <div className="h-1.5 w-full bg-linear-to-r from-blue-500 via-cyan-400 to-amber-400" />
 
-      {/* Main Footer Section with Subtle Brand Gradient */}
-      <div className="bg-linear-to-br from-blue-50/90 via-slate-50 to-cyan-50/85 dark:from-slate-950 dark:via-blue-950/60 dark:to-slate-900 border-t border-blue-200/60 dark:border-blue-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+      {/* Main Footer Section: Rich Royal Blue -> Deep Indigo -> Slate Brand Gradient */}
+      <div className="relative overflow-hidden bg-linear-to-br from-[#0c1e4a] via-[#132968] to-[#0b2545] dark:from-[#060f26] dark:via-[#0d1f4d] dark:to-[#07182e] border-t border-cyan-400/20">
+        {/* Subtle Ambient Brand Light Orbs */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Column 1: Brand Identity & Social Media */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-5">
             <Link to="/" className="inline-block hover:opacity-95 transition">
-              <BrandLogo size="md" />
+              <BrandLogo size="md" inverted />
             </Link>
 
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md">
+            <p className="text-sm text-blue-100/85 leading-relaxed max-w-md">
               Interactive coding and technology academy offering hands-on courses in HTML &amp; CSS,
               JavaScript, React, Python, Mobile App Development, and AI &amp; Machine Learning with
               QR-verified graduation certificates.
@@ -103,7 +121,7 @@ export default function Footer() {
 
             {/* Social Media Icons */}
             <div className="pt-1 space-y-2.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-cyan-400">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
                 Follow Us
               </p>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -117,7 +135,7 @@ export default function Footer() {
                       rel="noopener noreferrer"
                       aria-label={item.name}
                       title={item.name}
-                      className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-slate-900/80 border border-blue-200/80 dark:border-slate-700 text-blue-700 dark:text-cyan-300 shadow-2xs hover:-translate-y-0.5 transition-all duration-200 ${item.hoverClass}`}
+                      className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 backdrop-blur-xs border border-cyan-300/25 text-cyan-200 shadow-md hover:-translate-y-1 transition-all duration-200 ${item.hoverClass}`}
                     >
                       <Icon />
                     </a>
@@ -129,68 +147,51 @@ export default function Footer() {
 
           {/* Column 2: Quick Platform Links */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-cyan-400">
+            <h3 className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
               Platform
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link
-                  to="/"
-                  className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
-                >
-                  <Home className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-                  <span>Home</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
-                >
-                  <BookOpen className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-                  <span>Browse All Courses</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/verify"
-                  className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
-                >
-                  <ShieldCheck className="w-4 h-4 text-amber-500" />
-                  <span>Verify Certificate</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
-                >
-                  <UserPlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>Create Free Account</span>
-                </Link>
-              </li>
+              {QUICK_LINKS.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="group inline-flex items-center gap-2.5 text-blue-100/90 hover:text-white transition"
+                    >
+                      <span className="w-7 h-7 rounded-lg bg-white/10 border border-white/10 group-hover:bg-cyan-400/20 group-hover:border-cyan-300/40 flex items-center justify-center transition">
+                        <Icon className={`w-3.5 h-3.5 ${link.iconColor}`} />
+                      </span>
+                      <span className="font-medium">{link.label}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-amber-300 transition-all" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           {/* Column 3: Contact Info with Icons */}
           <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-cyan-400">
+            <h3 className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
               Contact Us
             </h3>
             <ul className="space-y-3 text-sm">
               <li>
                 <a
                   href="mailto:info@abeducation.com"
-                  className="flex items-start gap-3 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
+                  className="group flex items-start gap-3 p-2.5 -mx-2.5 rounded-xl hover:bg-white/10 transition"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-blue-100/80 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-blue-500/25 border border-blue-400/35 text-cyan-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                     <Mail className="w-4 h-4" />
                   </span>
-                  <span className="pt-0.5">
-                    <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <span className="pt-0.5 min-w-0">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-cyan-300/90">
                       Email
                     </span>
-                    <span className="font-medium break-all">info@abeducation.com</span>
+                    <span className="font-semibold text-white group-hover:text-amber-200 transition break-all">
+                      info@abeducation.com
+                    </span>
                   </span>
                 </a>
               </li>
@@ -198,29 +199,31 @@ export default function Footer() {
               <li>
                 <a
                   href="tel:+251911000000"
-                  className="flex items-start gap-3 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 transition"
+                  className="group flex items-start gap-3 p-2.5 -mx-2.5 rounded-xl hover:bg-white/10 transition"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-cyan-100/80 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                     <Phone className="w-4 h-4" />
                   </span>
                   <span className="pt-0.5">
-                    <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-cyan-300/90">
                       Phone
                     </span>
-                    <span className="font-medium">+251 911 000 000</span>
+                    <span className="font-semibold text-white group-hover:text-amber-200 transition">
+                      +251 911 000 000
+                    </span>
                   </span>
                 </a>
               </li>
 
-              <li className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
-                <span className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+              <li className="flex items-start gap-3 p-2.5 -mx-2.5 rounded-xl">
+                <span className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/35 text-amber-300 flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4" />
                 </span>
                 <span className="pt-0.5">
-                  <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-300/90">
                     Address
                   </span>
-                  <span className="font-medium">Bahir Dar, Ethiopia</span>
+                  <span className="font-semibold text-white">Bahir Dar, Ethiopia</span>
                 </span>
               </li>
             </ul>
@@ -228,14 +231,14 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Distinct Bottom Copyright Bar */}
-      <div className="bg-linear-to-r from-blue-950 via-indigo-950 to-slate-950 text-blue-100 border-t border-cyan-400/20">
+      {/* Distinct Darker Bottom Copyright Bar */}
+      <div className="bg-[#030a1c] text-blue-100/90 border-t border-amber-400/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <p className="font-semibold tracking-wide text-center sm:text-left">
-            &copy; 2026 <span className="text-amber-300 font-bold">AB Education plc.</span> All
+            &copy; 2026 <span className="text-amber-300 font-extrabold">AB Education plc.</span> All
             rights reserved.
           </p>
-          <p className="text-blue-200/80">
+          <p className="text-cyan-200/80 font-medium">
             Learn to Code by Building • Interactive E-Learning Platform
           </p>
         </div>
