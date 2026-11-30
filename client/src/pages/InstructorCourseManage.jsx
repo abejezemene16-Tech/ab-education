@@ -17,6 +17,7 @@ import {
   ClipboardList,
   ListChecks,
   Clock,
+  Sparkles,
 } from 'lucide-react';
 import api from '../api/axios';
 
@@ -577,7 +578,10 @@ export default function InstructorCourseManage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-slate-600 mb-4">Course not found.</p>
-        <Link to="/dashboard/instructor" className="text-blue-600 font-semibold hover:underline">
+        <Link
+          to="/dashboard/instructor"
+          className="text-blue-600 dark:text-cyan-400 font-semibold hover:underline"
+        >
           Back to Instructor Dashboard
         </Link>
       </div>
@@ -586,76 +590,87 @@ export default function InstructorCourseManage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/dashboard/instructor"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-600 mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Instructor Studio
-          </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{course.title}</h1>
-            <span
-              className={`text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full ${
-                course.status === 'published'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-amber-100 text-amber-700'
+      {/* Top Brand Header Container */}
+      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Link
+              to="/dashboard/instructor"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-cyan-400 hover:underline"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Instructor Studio
+            </Link>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
+                <Sparkles className="w-3 h-3 text-amber-500" />
+                Course Builder
+              </span>
+              <span
+                className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                  course.status === 'published'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                }`}
+              >
+                {course.status}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              {course.title}
+            </h1>
+          </div>
+
+          {/* 4 Navigation Tabs */}
+          <div className="inline-flex flex-wrap bg-white/90 dark:bg-slate-900/90 border border-blue-200/80 dark:border-slate-800 rounded-xl p-1.5 self-start lg:self-center gap-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('curriculum')}
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+                activeTab === 'curriculum'
+                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
               }`}
             >
-              {course.status}
-            </span>
+              Curriculum
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('exercises')}
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+                activeTab === 'exercises'
+                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+              }`}
+            >
+              Exercises ({exercises.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('quizzes')}
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+                activeTab === 'quizzes'
+                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+              }`}
+            >
+              Quizzes ({quizzes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+              }`}
+            >
+              Settings
+            </button>
           </div>
-        </div>
-
-        {/* 4 Navigation Tabs */}
-        <div className="inline-flex flex-wrap bg-white border border-slate-200 rounded-xl p-1 self-start gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('curriculum')}
-            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
-              activeTab === 'curriculum'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Curriculum
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('exercises')}
-            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
-              activeTab === 'exercises'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Exercises ({exercises.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('quizzes')}
-            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
-              activeTab === 'quizzes'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Quizzes ({quizzes.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Settings
-          </button>
         </div>
       </div>
 
@@ -664,8 +679,8 @@ export default function InstructorCourseManage() {
         <div
           className={`flex items-center justify-between gap-2 text-sm px-4 py-3 rounded-xl border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              : 'bg-red-50 border-red-200 text-red-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -691,27 +706,30 @@ export default function InstructorCourseManage() {
         <div className="space-y-6">
           <form
             onSubmit={handleAddModule}
-            className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row gap-3"
+            className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
           >
-            <input
-              type="text"
-              required
-              value={newModuleTitle}
-              onChange={(e) => setNewModuleTitle(e.target.value)}
-              placeholder="New Module Title (e.g. Module 1: Getting Started)"
-              className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Add Module
-            </button>
+            <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-5 flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                required
+                value={newModuleTitle}
+                onChange={(e) => setNewModuleTitle(e.target.value)}
+                placeholder="New Module Title (e.g. Module 1: Getting Started)"
+                className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Add Module
+              </button>
+            </div>
           </form>
 
           {course.modules?.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-600">
+            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dash-float-panel">
               No modules yet. Add your first module above to start adding lessons.
             </div>
           ) : (
@@ -719,16 +737,17 @@ export default function InstructorCourseManage() {
               {course.modules.map((mod, mIdx) => (
                 <div
                   key={mod.id}
-                  className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+                  className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
                 >
-                  <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div className="h-1 w-full bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-400" />
+                  <div className="px-6 py-4 bg-linear-to-r from-blue-50/75 via-slate-50 to-cyan-50/60 dark:from-slate-900 dark:via-blue-950/35 dark:to-slate-900 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-600 to-cyan-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                         {mIdx + 1}
                       </span>
-                      <h3 className="font-bold text-slate-900">{mod.title}</h3>
-                      <span className="text-xs text-slate-500">
-                        ({mod.lessons?.length || 0} lessons)
+                      <h3 className="font-extrabold text-slate-900 dark:text-white">{mod.title}</h3>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100/70 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                        {mod.lessons?.length || 0} lessons
                       </span>
                     </div>
 
@@ -736,7 +755,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => openAddLesson(mod.id)}
-                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Lesson
@@ -744,7 +763,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteModule(mod.id, mod.title)}
-                        className="inline-flex items-center gap-1 text-red-600 hover:bg-red-50 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -761,26 +780,26 @@ export default function InstructorCourseManage() {
                       {mod.lessons.map((lesson, lIdx) => (
                         <div
                           key={lesson.id}
-                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70"
+                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-blue-50/45 dark:hover:bg-blue-950/25 transition-colors"
                         >
-                          <div className="flex items-center gap-3">
-                            <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                            <span className="text-sm font-medium text-slate-800">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0" />
+                            <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                               {mIdx + 1}.{lIdx + 1} {lesson.title}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
                               onClick={() => openEditLesson(lesson.id, mod.id)}
-                              className="text-xs font-semibold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Edit / Materials
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                              className="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -799,54 +818,60 @@ export default function InstructorCourseManage() {
       {/* TAB 2: INTERACTIVE EXERCISES BUILDER */}
       {activeTab === 'exercises' && (
         <div className="space-y-5">
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Coding Practice Exercises</h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Create hands-on HTML, CSS, and JavaScript challenges with automated grading rules.
-              </p>
+          <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
+            <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Coding Practice Exercises
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Create hands-on HTML, CSS, and JavaScript challenges with automated grading rules.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openAddExercise}
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                New Exercise
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={openAddExercise}
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              New Exercise
-            </button>
           </div>
 
           {exercises.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-              <Terminal className="w-10 h-10 text-slate-400 mx-auto" />
+            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
+              <Terminal className="w-10 h-10 text-blue-500 mx-auto" />
               <h3 className="text-base font-bold text-slate-900">No exercises created yet</h3>
               <p className="text-sm text-slate-600">
-                Add interactive coding exercises so students can practice and get automated feedback.
+                Add interactive coding exercises so students can practice and get automated
+                feedback.
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-200">
+            <div className="space-y-3.5">
               {exercises.map((ex) => (
                 <div
                   key={ex.id}
-                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="p-5 rounded-2xl border border-blue-200/70 dark:border-slate-800 bg-linear-to-r from-white via-white to-blue-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                      <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100/90 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
                         {ex.exercise_type}
                       </span>
-                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {ex.validation_rules?.length || 0} auto-check rules
                       </span>
                       {ex.lesson_title && (
-                        <span className="text-xs text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full font-medium">
+                        <span className="text-xs text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full font-semibold">
                           Lesson: {ex.lesson_title}
                         </span>
                       )}
                     </div>
-                    <h3 className="font-bold text-slate-900">{ex.title}</h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 max-w-2xl">
+                    <h3 className="font-extrabold text-slate-900 dark:text-white">{ex.title}</h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 max-w-2xl">
                       {ex.instructions}
                     </p>
                   </div>
@@ -854,7 +879,7 @@ export default function InstructorCourseManage() {
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/exercises/${ex.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       Preview
@@ -862,7 +887,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openEditExercise(ex)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3.5 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -870,7 +895,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteExercise(ex.id, ex.title)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -886,54 +911,60 @@ export default function InstructorCourseManage() {
       {/* TAB 3: QUIZZES & ASSESSMENTS BUILDER */}
       {activeTab === 'quizzes' && (
         <div className="space-y-5">
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Quizzes &amp; Assessments</h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Create graded quizzes with multiple-choice, true/false, and short-answer questions.
-              </p>
+          <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
+            <div className="h-1 w-full bg-linear-to-r from-indigo-600 via-cyan-500 to-amber-400" />
+            <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Quizzes &amp; Assessments
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Create graded quizzes with multiple-choice, true/false, and short-answer
+                  questions.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openAddQuiz}
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                New Quiz
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={openAddQuiz}
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              New Quiz
-            </button>
           </div>
 
           {quizzes.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-              <ClipboardList className="w-10 h-10 text-slate-400 mx-auto" />
+            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
+              <ClipboardList className="w-10 h-10 text-blue-500 mx-auto" />
               <h3 className="text-base font-bold text-slate-900">No quizzes created yet</h3>
               <p className="text-sm text-slate-600">
                 Create a quiz so students can assess their mastery and qualify for certificates.
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-200">
+            <div className="space-y-3.5">
               {quizzes.map((q) => (
                 <div
                   key={q.id}
-                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="p-5 rounded-2xl border border-blue-200/70 dark:border-slate-800 bg-linear-to-r from-white via-white to-cyan-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
                         {q.question_count} Questions
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
                         Pass: {q.passing_score}%
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/75 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                         <Clock className="w-3 h-3" />
                         {q.time_limit_minutes ? `${q.time_limit_minutes} min` : 'Untimed'}
                       </span>
                     </div>
-                    <h3 className="font-bold text-slate-900">{q.title}</h3>
+                    <h3 className="font-extrabold text-slate-900 dark:text-white">{q.title}</h3>
                     {q.description && (
-                      <p className="text-xs text-slate-600 line-clamp-2 max-w-2xl">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 max-w-2xl">
                         {q.description}
                       </p>
                     )}
@@ -943,21 +974,21 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openManageQuestions(q)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
                     >
                       <ListChecks className="w-3.5 h-3.5" />
                       Manage Questions
                     </button>
                     <Link
                       to={`/quizzes/${q.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition"
                     >
                       Preview
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEditQuiz(q)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -965,7 +996,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteQuiz(q.id, q.title)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -982,175 +1013,413 @@ export default function InstructorCourseManage() {
       {activeTab === 'settings' && settingsForm && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8 space-y-5"
+          className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
         >
-          <h2 className="text-lg font-bold text-slate-900">Edit Course Details</h2>
+          <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+          <div className="p-6 sm:p-8 space-y-5">
+            <h2 className="text-lg font-extrabold text-slate-900">Edit Course Details</h2>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Title</label>
-              <input
-                type="text"
-                required
-                value={settingsForm.title}
-                onChange={(e) => setSettingsForm({ ...settingsForm, title: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">Title</label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.title}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, title: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                <select
+                  value={settingsForm.category_id}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, category_id: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                <select
+                  value={settingsForm.status}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, status: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Difficulty</label>
+                <select
+                  value={settingsForm.difficulty}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, difficulty: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Estimated Duration
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.estimated_duration}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, estimated_duration: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={settingsForm.description}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, description: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Learning Objectives
+                </label>
+                <textarea
+                  rows={3}
+                  value={settingsForm.objectives}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, objectives: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Thumbnail Image URL
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.thumbnail_url}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
+                  }
+                  placeholder="/courses/react.jpg or https://..."
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
-              <select
-                value={settingsForm.category_id}
-                onChange={(e) => setSettingsForm({ ...settingsForm, category_id: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-              <select
-                value={settingsForm.status}
-                onChange={(e) => setSettingsForm({ ...settingsForm, status: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Difficulty</label>
-              <select
-                value={settingsForm.difficulty}
-                onChange={(e) => setSettingsForm({ ...settingsForm, difficulty: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Estimated Duration
-              </label>
-              <input
-                type="text"
-                value={settingsForm.estimated_duration}
-                onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, estimated_duration: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-              <textarea
-                rows={4}
-                required
-                value={settingsForm.description}
-                onChange={(e) => setSettingsForm({ ...settingsForm, description: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Learning Objectives
-              </label>
-              <textarea
-                rows={3}
-                value={settingsForm.objectives}
-                onChange={(e) => setSettingsForm({ ...settingsForm, objectives: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Thumbnail Image URL
-              </label>
-              <input
-                type="url"
-                value={settingsForm.thumbnail_url}
-                onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <Save className="w-4 h-4" />
+              {savingSettings ? 'Saving...' : 'Save Course Settings'}
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={savingSettings}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            {savingSettings ? 'Saving...' : 'Save Course Settings'}
-          </button>
         </form>
       )}
 
       {/* LESSON CREATE / EDIT MODAL */}
       {lessonModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                {lessonModal.lessonId ? 'Edit Lesson & Materials' : 'Add New Lesson'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  {lessonModal.lessonId ? 'Edit Lesson & Materials' : 'Add New Lesson'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveLesson} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Lesson Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={lessonForm.title}
+                    onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })}
+                    placeholder="e.g. Flexbox Layout Basics"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Lesson Content *
+                  </label>
+                  <textarea
+                    rows={6}
+                    required
+                    value={lessonForm.content}
+                    onChange={(e) => setLessonForm({ ...lessonForm, content: e.target.value })}
+                    placeholder="Write the full lesson explanation, examples, and key takeaways..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="border-t border-slate-200 pt-4 space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    <Code2 className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                    <span>Starter Code Examples (Optional — loads in Try-it-Yourself Sandbox)</span>
+                  </div>
+
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
+                        Starter HTML
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={lessonForm.starter_html}
+                        onChange={(e) =>
+                          setLessonForm({ ...lessonForm, starter_html: e.target.value })
+                        }
+                        placeholder="<h1>Hello</h1>"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
+                        Starter CSS
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={lessonForm.starter_css}
+                        onChange={(e) =>
+                          setLessonForm({ ...lessonForm, starter_css: e.target.value })
+                        }
+                        placeholder="h1 { color: blue; }"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
+                        Starter JS
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={lessonForm.starter_js}
+                        onChange={(e) =>
+                          setLessonForm({ ...lessonForm, starter_js: e.target.value })
+                        }
+                        placeholder="console.log('Hi');"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingLesson}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    {savingLesson ? 'Saving...' : 'Save Lesson'}
+                  </button>
+                </div>
+              </form>
+
+              {lessonModal.lessonId && (
+                <div className="border-t border-slate-200 pt-5 space-y-4">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <Paperclip className="w-4 h-4 text-amber-500" />
+                    <span>Attached Materials (PDFs, Slides, Cheat Sheets)</span>
+                  </div>
+
+                  {lessonMaterials.length > 0 && (
+                    <div className="space-y-2">
+                      {lessonMaterials.map((mat) => (
+                        <div
+                          key={mat.id}
+                          className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+                        >
+                          <a
+                            href={mat.file_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 text-blue-600 dark:text-cyan-400 font-medium hover:underline"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            {mat.title}
+                            <span className="text-xs uppercase text-slate-500">
+                              ({mat.file_type})
+                            </span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMaterial(mat.id)}
+                            className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleAddMaterial} className="grid sm:grid-cols-12 gap-2.5">
+                    <input
+                      type="text"
+                      required
+                      value={newMaterial.title}
+                      onChange={(e) => setNewMaterial({ ...newMaterial, title: e.target.value })}
+                      placeholder="Material title (e.g. HTML5 Cheat Sheet)"
+                      className="sm:col-span-4 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <input
+                      type="url"
+                      required
+                      value={newMaterial.file_url}
+                      onChange={(e) => setNewMaterial({ ...newMaterial, file_url: e.target.value })}
+                      placeholder="https://... (PDF or Drive link)"
+                      className="sm:col-span-5 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <button
+                      type="submit"
+                      className="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer transition"
+                    >
+                      + Attach Link
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
+          </div>
+        </div>
+      )}
 
-            <form onSubmit={handleSaveLesson} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Lesson Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={lessonForm.title}
-                  onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })}
-                  placeholder="e.g. Flexbox Layout Basics"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
+      {/* EXERCISE CREATE / EDIT MODAL */}
+      {exerciseModal.open && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  {exerciseModal.exerciseId ? 'Edit Coding Exercise' : 'Create Coding Exercise'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setExerciseModal({ open: false, exerciseId: null })}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Lesson Content *
-                </label>
-                <textarea
-                  rows={6}
-                  required
-                  value={lessonForm.content}
-                  onChange={(e) => setLessonForm({ ...lessonForm, content: e.target.value })}
-                  placeholder="Write the full lesson explanation, examples, and key takeaways..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
+              <form onSubmit={handleSaveExercise} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Exercise Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={exerciseForm.title}
+                    onChange={(e) => setExerciseForm({ ...exerciseForm, title: e.target.value })}
+                    placeholder="e.g. Create a Flexbox Navigation Bar"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
 
-              <div className="border-t border-slate-200 pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <Code2 className="w-4 h-4 text-blue-600" />
-                  <span>Starter Code Examples (Optional — loads in Try-it-Yourself Sandbox)</span>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Exercise Type *
+                    </label>
+                    <select
+                      value={exerciseForm.exercise_type}
+                      onChange={(e) =>
+                        setExerciseForm({ ...exerciseForm, exercise_type: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="html">HTML</option>
+                      <option value="css">CSS</option>
+                      <option value="javascript">JavaScript</option>
+                      <option value="combined">Combined (HTML/CSS/JS)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Link to Lesson (Optional)
+                    </label>
+                    <select
+                      value={exerciseForm.lesson_id}
+                      onChange={(e) =>
+                        setExerciseForm({ ...exerciseForm, lesson_id: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="">General Course Exercise</option>
+                      {allCourseLessons.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Instructions *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={exerciseForm.instructions}
+                    onChange={(e) =>
+                      setExerciseForm({ ...exerciseForm, instructions: e.target.value })
+                    }
+                    placeholder="Clearly describe what the student needs to build..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
                 </div>
 
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -1159,12 +1428,11 @@ export default function InstructorCourseManage() {
                       Starter HTML
                     </label>
                     <textarea
-                      rows={4}
-                      value={lessonForm.starter_html}
+                      rows={3}
+                      value={exerciseForm.starter_html}
                       onChange={(e) =>
-                        setLessonForm({ ...lessonForm, starter_html: e.target.value })
+                        setExerciseForm({ ...exerciseForm, starter_html: e.target.value })
                       }
-                      placeholder="<h1>Hello</h1>"
                       className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
@@ -1173,12 +1441,11 @@ export default function InstructorCourseManage() {
                       Starter CSS
                     </label>
                     <textarea
-                      rows={4}
-                      value={lessonForm.starter_css}
+                      rows={3}
+                      value={exerciseForm.starter_css}
                       onChange={(e) =>
-                        setLessonForm({ ...lessonForm, starter_css: e.target.value })
+                        setExerciseForm({ ...exerciseForm, starter_css: e.target.value })
                       }
-                      placeholder="h1 { color: blue; }"
                       className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
@@ -1187,635 +1454,427 @@ export default function InstructorCourseManage() {
                       Starter JS
                     </label>
                     <textarea
-                      rows={4}
-                      value={lessonForm.starter_js}
+                      rows={3}
+                      value={exerciseForm.starter_js}
                       onChange={(e) =>
-                        setLessonForm({ ...lessonForm, starter_js: e.target.value })
+                        setExerciseForm({ ...exerciseForm, starter_js: e.target.value })
                       }
-                      placeholder="console.log('Hi');"
                       className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingLesson}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  {savingLesson ? 'Saving...' : 'Save Lesson'}
-                </button>
-              </div>
-            </form>
+                <div className="border-t border-slate-200 pt-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-slate-900">
+                      Automated Validation Rules *
+                    </span>
+                    <button
+                      type="button"
+                      onClick={addRuleRow}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-2.5 py-1 rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Rule
+                    </button>
+                  </div>
 
-            {lessonModal.lessonId && (
-              <div className="border-t border-slate-200 pt-5 space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <Paperclip className="w-4 h-4 text-amber-600" />
-                  <span>Attached Materials (PDFs, Slides, Cheat Sheets)</span>
-                </div>
-
-                {lessonMaterials.length > 0 && (
-                  <div className="space-y-2">
-                    {lessonMaterials.map((mat) => (
+                  <div className="space-y-2.5">
+                    {exerciseForm.validation_rules.map((rule, idx) => (
                       <div
-                        key={mat.id}
-                        className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+                        key={idx}
+                        className="grid sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl items-center"
                       >
-                        <a
-                          href={mat.file_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-2 text-blue-600 font-medium hover:underline"
+                        <select
+                          value={rule.type}
+                          onChange={(e) => handleRuleChange(idx, 'type', e.target.value)}
+                          className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          {mat.title}
-                          <span className="text-xs uppercase text-slate-500">
-                            ({mat.file_type})
-                          </span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMaterial(mat.id)}
-                          className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
-                        >
-                          Remove
-                        </button>
+                          {RULE_TYPES.map((rt) => (
+                            <option key={rt.value} value={rt.value}>
+                              {rt.label}
+                            </option>
+                          ))}
+                        </select>
+
+                        <input
+                          type="text"
+                          required
+                          value={rule.value}
+                          onChange={(e) => handleRuleChange(idx, 'value', e.target.value)}
+                          placeholder="Expected value (e.g. h1 or color)"
+                          className="sm:col-span-3 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        />
+
+                        <input
+                          type="text"
+                          value={rule.message}
+                          onChange={(e) => handleRuleChange(idx, 'message', e.target.value)}
+                          placeholder="Feedback message shown to student"
+                          className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        />
+
+                        <div className="sm:col-span-1 flex justify-end">
+                          {exerciseForm.validation_rules.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeRuleRow(idx)}
+                              className="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg cursor-pointer"
+                              title="Remove rule"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
-                )}
-
-                <form onSubmit={handleAddMaterial} className="grid sm:grid-cols-12 gap-2.5">
-                  <input
-                    type="text"
-                    required
-                    value={newMaterial.title}
-                    onChange={(e) => setNewMaterial({ ...newMaterial, title: e.target.value })}
-                    placeholder="Material title (e.g. HTML5 Cheat Sheet)"
-                    className="sm:col-span-4 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                  <input
-                    type="url"
-                    required
-                    value={newMaterial.file_url}
-                    onChange={(e) => setNewMaterial({ ...newMaterial, file_url: e.target.value })}
-                    placeholder="https://... (PDF or Drive link)"
-                    className="sm:col-span-5 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                  <button
-                    type="submit"
-                    className="sm:col-span-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-xl cursor-pointer"
-                  >
-                    + Attach Link
-                  </button>
-                </form>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* EXERCISE CREATE / EDIT MODAL */}
-      {exerciseModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                {exerciseModal.exerciseId ? 'Edit Coding Exercise' : 'Create Coding Exercise'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setExerciseModal({ open: false, exerciseId: null })}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveExercise} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Exercise Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={exerciseForm.title}
-                  onChange={(e) => setExerciseForm({ ...exerciseForm, title: e.target.value })}
-                  placeholder="e.g. Create a Flexbox Navigation Bar"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Exercise Type *
-                  </label>
-                  <select
-                    value={exerciseForm.exercise_type}
-                    onChange={(e) =>
-                      setExerciseForm({ ...exerciseForm, exercise_type: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="html">HTML</option>
-                    <option value="css">CSS</option>
-                    <option value="javascript">JavaScript</option>
-                    <option value="combined">Combined (HTML/CSS/JS)</option>
-                  </select>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Link to Lesson (Optional)
-                  </label>
-                  <select
-                    value={exerciseForm.lesson_id}
-                    onChange={(e) =>
-                      setExerciseForm({ ...exerciseForm, lesson_id: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="">General Course Exercise</option>
-                    {allCourseLessons.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Instructions *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={exerciseForm.instructions}
-                  onChange={(e) =>
-                    setExerciseForm({ ...exerciseForm, instructions: e.target.value })
-                  }
-                  placeholder="Clearly describe what the student needs to build..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Starter HTML
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={exerciseForm.starter_html}
-                    onChange={(e) =>
-                      setExerciseForm({ ...exerciseForm, starter_html: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Starter CSS
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={exerciseForm.starter_css}
-                    onChange={(e) =>
-                      setExerciseForm({ ...exerciseForm, starter_css: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Starter JS
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={exerciseForm.starter_js}
-                    onChange={(e) =>
-                      setExerciseForm({ ...exerciseForm, starter_js: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-              </div>
-
-              <div className="border-t border-slate-200 pt-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-900">
-                    Automated Validation Rules *
-                  </span>
+                <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={addRuleRow}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 px-2.5 py-1 rounded-lg cursor-pointer"
+                    onClick={() => setExerciseModal({ open: false, exerciseId: null })}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Rule
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingExercise}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    {savingExercise ? 'Saving...' : 'Save Exercise'}
                   </button>
                 </div>
-
-                <div className="space-y-2.5">
-                  {exerciseForm.validation_rules.map((rule, idx) => (
-                    <div
-                      key={idx}
-                      className="grid sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl items-center"
-                    >
-                      <select
-                        value={rule.type}
-                        onChange={(e) => handleRuleChange(idx, 'type', e.target.value)}
-                        className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      >
-                        {RULE_TYPES.map((rt) => (
-                          <option key={rt.value} value={rt.value}>
-                            {rt.label}
-                          </option>
-                        ))}
-                      </select>
-
-                      <input
-                        type="text"
-                        required
-                        value={rule.value}
-                        onChange={(e) => handleRuleChange(idx, 'value', e.target.value)}
-                        placeholder="Expected value (e.g. h1 or color)"
-                        className="sm:col-span-3 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      />
-
-                      <input
-                        type="text"
-                        value={rule.message}
-                        onChange={(e) => handleRuleChange(idx, 'message', e.target.value)}
-                        placeholder="Feedback message shown to student"
-                        className="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      />
-
-                      <div className="sm:col-span-1 flex justify-end">
-                        {exerciseForm.validation_rules.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeRuleRow(idx)}
-                            className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg cursor-pointer"
-                            title="Remove rule"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setExerciseModal({ open: false, exerciseId: null })}
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingExercise}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  {savingExercise ? 'Saving...' : 'Save Exercise'}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* QUIZ CREATE / EDIT MODAL */}
       {quizModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full p-6 sm:p-8 space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                {quizModal.quizId ? 'Edit Quiz' : 'Create New Quiz'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setQuizModal({ open: false, quizId: null })}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveQuiz} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Quiz Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={quizForm.title}
-                  onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })}
-                  placeholder="e.g. JavaScript Final Assessment"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Description (Optional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={quizForm.description}
-                  onChange={(e) => setQuizForm({ ...quizForm, description: e.target.value })}
-                  placeholder="Explain what topics this quiz covers..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Passing Score (%) *
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    required
-                    value={quizForm.passing_score}
-                    onChange={(e) => setQuizForm({ ...quizForm, passing_score: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Time Limit (Minutes)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={quizForm.time_limit_minutes}
-                    onChange={(e) =>
-                      setQuizForm({ ...quizForm, time_limit_minutes: e.target.value })
-                    }
-                    placeholder="Optional (e.g. 15)"
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  {quizModal.quizId ? 'Edit Quiz' : 'Create New Quiz'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setQuizModal({ open: false, quizId: null })}
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingQuiz}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  {savingQuiz ? 'Saving...' : 'Save Quiz'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveQuiz} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Quiz Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={quizForm.title}
+                    onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })}
+                    placeholder="e.g. JavaScript Final Assessment"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Description (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={quizForm.description}
+                    onChange={(e) => setQuizForm({ ...quizForm, description: e.target.value })}
+                    placeholder="Explain what topics this quiz covers..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Passing Score (%) *
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      required
+                      value={quizForm.passing_score}
+                      onChange={(e) => setQuizForm({ ...quizForm, passing_score: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Time Limit (Minutes)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={quizForm.time_limit_minutes}
+                      onChange={(e) =>
+                        setQuizForm({ ...quizForm, time_limit_minutes: e.target.value })
+                      }
+                      placeholder="Optional (e.g. 15)"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setQuizModal({ open: false, quizId: null })}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingQuiz}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    {savingQuiz ? 'Saving...' : 'Save Quiz'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* QUIZ QUESTIONS MANAGER MODAL */}
       {questionsModal.open && questionsModal.quiz && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <div>
-                <span className="text-xs font-semibold uppercase text-blue-600">
-                  Manage Quiz Questions
-                </span>
-                <h2 className="text-xl font-bold text-slate-900">{questionsModal.quiz.title}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setQuestionsModal({ open: false, quiz: null })}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Existing Questions List */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">
-                Existing Questions ({quizQuestions.length})
-              </h3>
-              {quizQuestions.length === 0 ? (
-                <p className="text-xs text-slate-500 italic bg-slate-50 border border-slate-200 rounded-xl p-4">
-                  No questions added yet. Use the form below to add your first question.
-                </p>
-              ) : (
-                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                  {quizQuestions.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start justify-between gap-3"
-                    >
-                      <div className="space-y-1 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">
-                            {idx + 1}. {item.question_text}
-                          </span>
-                          <span className="uppercase text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                            {item.question_type}
-                          </span>
-                          <span className="text-slate-500">({item.points} pt)</span>
-                        </div>
-                        <p className="text-emerald-700 font-semibold">
-                          Correct Answer: {item.correct_answer}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteQuestion(item.id)}
-                        className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg cursor-pointer shrink-0"
-                        title="Delete question"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Add New Question Form */}
-            <form
-              onSubmit={handleAddQuestion}
-              className="border-t border-slate-200 pt-5 space-y-4"
-            >
-              <h3 className="text-sm font-bold text-slate-900">Add New Question</h3>
-
-              <div className="grid sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Question Type
-                  </label>
-                  <select
-                    value={questionForm.question_type}
-                    onChange={(e) => handleQuestionTypeChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="mcq">Multiple Choice (MCQ)</option>
-                    <option value="true_false">True / False</option>
-                    <option value="short_answer">Short Answer</option>
-                  </select>
-                </div>
-
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Points</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={questionForm.points}
-                    onChange={(e) => setQuestionForm({ ...questionForm, points: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
+                  <span className="text-xs font-bold uppercase text-blue-600 dark:text-cyan-400">
+                    Manage Quiz Questions
+                  </span>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    {questionsModal.quiz.title}
+                  </h2>
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Question Text *
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  value={questionForm.question_text}
-                  onChange={(e) =>
-                    setQuestionForm({ ...questionForm, question_text: e.target.value })
-                  }
-                  placeholder="Enter the question..."
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              {/* Dynamic Answer Input by Question Type */}
-              {questionForm.question_type === 'mcq' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Options (Select the radio button next to the correct answer) *
-                  </label>
-                  {questionForm.options.map((opt, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="mcq-correct"
-                        checked={Boolean(opt.trim()) && questionForm.correct_answer === opt}
-                        disabled={!opt.trim()}
-                        onChange={() =>
-                          setQuestionForm((prev) => ({ ...prev, correct_answer: opt }))
-                        }
-                        className="accent-emerald-600 w-4 h-4 shrink-0 cursor-pointer"
-                        title="Mark as correct answer"
-                      />
-                      <input
-                        type="text"
-                        required={idx < 2}
-                        value={opt}
-                        onChange={(e) => handleMcqOptionChange(idx, e.target.value)}
-                        placeholder={`Option ${idx + 1}${idx >= 2 ? ' (optional)' : ''}`}
-                        className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {questionForm.question_type === 'true_false' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Correct Answer *
-                  </label>
-                  <div className="flex items-center gap-4">
-                    {['True', 'False'].map((val) => (
-                      <label
-                        key={val}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer"
-                      >
-                        <input
-                          type="radio"
-                          name="tf-correct"
-                          value={val}
-                          checked={questionForm.correct_answer === val}
-                          onChange={() =>
-                            setQuestionForm((prev) => ({ ...prev, correct_answer: val }))
-                          }
-                          className="accent-emerald-600 w-4 h-4"
-                        />
-                        {val}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {questionForm.question_type === 'short_answer' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Expected Correct Answer (case-insensitive) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={questionForm.correct_answer}
-                    onChange={(e) =>
-                      setQuestionForm({ ...questionForm, correct_answer: e.target.value })
-                    }
-                    placeholder="e.g. color or addEventListener"
-                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setQuestionsModal({ open: false, quiz: null })}
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
-                  Close
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingQuestion}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  {savingQuestion ? 'Adding...' : 'Add Question'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              {/* Existing Questions List */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Existing Questions ({quizQuestions.length})
+                </h3>
+                {quizQuestions.length === 0 ? (
+                  <p className="text-xs text-slate-500 italic bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    No questions added yet. Use the form below to add your first question.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                    {quizQuestions.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className="bg-slate-50 border border-blue-100 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3 hover:border-blue-300 dark:hover:border-cyan-500/50 transition"
+                      >
+                        <div className="space-y-1 text-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {idx + 1}. {item.question_text}
+                            </span>
+                            <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                              {item.question_type}
+                            </span>
+                            <span className="text-slate-500">({item.points} pt)</span>
+                          </div>
+                          <p className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                            Correct Answer: {item.correct_answer}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteQuestion(item.id)}
+                          className="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg cursor-pointer shrink-0"
+                          title="Delete question"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Add New Question Form */}
+              <form
+                onSubmit={handleAddQuestion}
+                className="border-t border-slate-200 pt-5 space-y-4"
+              >
+                <h3 className="text-sm font-bold text-slate-900">Add New Question</h3>
+
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Question Type
+                    </label>
+                    <select
+                      value={questionForm.question_type}
+                      onChange={(e) => handleQuestionTypeChange(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="mcq">Multiple Choice (MCQ)</option>
+                      <option value="true_false">True / False</option>
+                      <option value="short_answer">Short Answer</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Points
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={questionForm.points}
+                      onChange={(e) => setQuestionForm({ ...questionForm, points: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Question Text *
+                  </label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={questionForm.question_text}
+                    onChange={(e) =>
+                      setQuestionForm({ ...questionForm, question_text: e.target.value })
+                    }
+                    placeholder="Enter the question..."
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                {/* Dynamic Answer Input by Question Type */}
+                {questionForm.question_type === 'mcq' && (
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Options (Select the radio button next to the correct answer) *
+                    </label>
+                    {questionForm.options.map((opt, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5">
+                        <input
+                          type="radio"
+                          name="mcq-correct"
+                          checked={Boolean(opt.trim()) && questionForm.correct_answer === opt}
+                          disabled={!opt.trim()}
+                          onChange={() =>
+                            setQuestionForm((prev) => ({ ...prev, correct_answer: opt }))
+                          }
+                          className="accent-emerald-600 w-4 h-4 shrink-0 cursor-pointer"
+                          title="Mark as correct answer"
+                        />
+                        <input
+                          type="text"
+                          required={idx < 2}
+                          value={opt}
+                          onChange={(e) => handleMcqOptionChange(idx, e.target.value)}
+                          placeholder={`Option ${idx + 1}${idx >= 2 ? ' (optional)' : ''}`}
+                          className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {questionForm.question_type === 'true_false' && (
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Correct Answer *
+                    </label>
+                    <div className="flex items-center gap-4">
+                      {['True', 'False'].map((val) => (
+                        <label
+                          key={val}
+                          className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer"
+                        >
+                          <input
+                            type="radio"
+                            name="tf-correct"
+                            value={val}
+                            checked={questionForm.correct_answer === val}
+                            onChange={() =>
+                              setQuestionForm((prev) => ({ ...prev, correct_answer: val }))
+                            }
+                            className="accent-emerald-600 w-4 h-4"
+                          />
+                          {val}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {questionForm.question_type === 'short_answer' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Expected Correct Answer (case-insensitive) *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={questionForm.correct_answer}
+                      onChange={(e) =>
+                        setQuestionForm({ ...questionForm, correct_answer: e.target.value })
+                      }
+                      placeholder="e.g. color or addEventListener"
+                      className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setQuestionsModal({ open: false, quiz: null })}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingQuestion}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {savingQuestion ? 'Adding...' : 'Add Question'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

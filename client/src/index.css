@@ -29,6 +29,31 @@
   }
 }
 
+/* Admin & Instructor Smooth Up-and-Down Hover Float */
+@keyframes dashFloatY {
+  0% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes dashPanelFloatY {
+  0% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(-2px);
+  }
+}
+
 .animate-hero-banner {
   animation: heroKenBurns 20s ease-in-out infinite alternate;
   will-change: transform;
@@ -43,7 +68,7 @@
 }
 
 /* ==========================================
-   SMOOTH INTERACTIVE CONTAINER HOVER (POP OUT / IN)
+   SMOOTH INTERACTIVE CONTAINER HOVER
    ========================================== */
 .interactive-card {
   transition:
@@ -80,7 +105,41 @@
   border-color: rgba(59, 130, 246, 0.45);
 }
 
-/* በሁሉም ገጾች (Dashboards ጨምሮ) ያሉ Clickable ካርዶች በራሳቸው Smooth Hover እንዲኖራቸው */
+/* Admin & Instructor Interactive Floating Cards (Up & Down on Hover) */
+.dash-float-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+.dash-float-card:hover {
+  animation: dashFloatY 1.8s ease-in-out infinite;
+  box-shadow:
+    0 20px 36px -12px rgba(37, 99, 235, 0.24),
+    0 8px 18px -8px rgba(6, 182, 212, 0.2);
+  border-color: rgba(37, 99, 235, 0.55);
+}
+
+/* Admin & Instructor Large Panels (Gentle Up & Down Float, Pauses When Typing) */
+.dash-float-panel {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+.dash-float-panel:hover:not(:focus-within) {
+  animation: dashPanelFloatY 2.4s ease-in-out infinite;
+  box-shadow:
+    0 18px 34px -12px rgba(37, 99, 235, 0.18),
+    0 8px 16px -8px rgba(6, 182, 212, 0.14);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* በሁሉም ገጾች ያሉ Clickable ካርዶች */
 main a.rounded-2xl {
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -98,12 +157,16 @@ main a.rounded-2xl:hover {
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-banner,
   .animate-hero-enter,
-  .animate-hero-enter-delay {
+  .animate-hero-enter-delay,
+  .dash-float-card:hover,
+  .dash-float-panel:hover:not(:focus-within) {
     animation: none;
   }
 
   .interactive-card,
   .interactive-panel,
+  .dash-float-card,
+  .dash-float-panel,
   main a.rounded-2xl {
     transition: none;
   }
@@ -126,13 +189,11 @@ main a.rounded-2xl:hover {
     --brand-accent-gradient: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #f59e0b 100%);
   }
 
-  /* የጎን ስክሮል (Horizontal Scroll) መከላከያ */
   html,
   body {
     overflow-x: clip;
   }
 
-  /* ለስላሳ የብራንድ ዳራ በ Light Mode */
   body {
     background-color: #f8fafc;
     background-image:
@@ -142,7 +203,6 @@ main a.rounded-2xl:hover {
     background-attachment: fixed;
   }
 
-  /* ሁሉንም ዋና bg-blue-600 በተኖች፣ Progress Bar-ዎችና Tab-ዎች ወደ Blue-Indigo-Cyan Gradient መቀየር */
   .bg-blue-600 {
     background-image: var(--brand-gradient);
     background-color: #2563eb;
@@ -153,7 +213,6 @@ main a.rounded-2xl:hover {
     background-color: #1d4ed8;
   }
 
-  /* ተጨማሪ ቀጥታ የምንጠቀማቸው የብራንድ Utility Classes */
   .brand-gradient {
     background-image: var(--brand-gradient);
   }
@@ -191,21 +250,22 @@ main a.rounded-2xl:hover {
   }
 
   html.dark .interactive-card:hover,
+  html.dark .dash-float-card:hover,
   html.dark main a.rounded-2xl:hover {
     box-shadow:
-      0 22px 38px -12px rgba(6, 182, 212, 0.25),
-      0 10px 20px -8px rgba(37, 99, 235, 0.3);
-    border-color: rgba(56, 189, 248, 0.55);
+      0 22px 38px -12px rgba(6, 182, 212, 0.28),
+      0 10px 22px -8px rgba(37, 99, 235, 0.34);
+    border-color: rgba(56, 189, 248, 0.6);
   }
 
-  html.dark .interactive-panel:hover {
+  html.dark .interactive-panel:hover,
+  html.dark .dash-float-panel:hover:not(:focus-within) {
     box-shadow:
-      0 16px 32px -12px rgba(6, 182, 212, 0.2),
-      0 6px 16px -8px rgba(37, 99, 235, 0.25);
-    border-color: rgba(56, 189, 248, 0.4);
+      0 18px 34px -12px rgba(6, 182, 212, 0.22),
+      0 8px 18px -8px rgba(37, 99, 235, 0.28);
+    border-color: rgba(56, 189, 248, 0.48);
   }
 
-  /* ዋና ካርዶች እና ጀርባዎች */
   html.dark .bg-white:not([class*="dark:bg-"]) {
     background-color: #0f172a;
   }
@@ -223,7 +283,6 @@ main a.rounded-2xl:hover {
     background-color: #1e293b;
   }
 
-  /* ጽሑፎች */
   html.dark .text-slate-900:not([class*="dark:text-"]) {
     color: #f8fafc;
   }
@@ -244,7 +303,6 @@ main a.rounded-2xl:hover {
     color: #94a3b8;
   }
 
-  /* መስመሮች (Borders & Dividers) */
   html.dark .border-slate-200:not([class*="dark:border-"]) {
     border-color: #1e293b;
   }
@@ -258,7 +316,6 @@ main a.rounded-2xl:hover {
     border-color: #1e293b;
   }
 
-  /* Form Inputs, Selects, Textareas */
   html.dark input:not([type="radio"]):not([type="checkbox"]),
   html.dark select,
   html.dark textarea {

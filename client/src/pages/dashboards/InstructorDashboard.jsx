@@ -13,6 +13,7 @@ import {
   X,
   AlertCircle,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -140,42 +141,72 @@ export default function InstructorDashboard() {
   const totalLessons = courses.reduce((sum, c) => sum + Number(c.lesson_count || 0), 0);
 
   const stats = [
-    { label: 'Created Courses', value: courses.length, icon: Layers, color: 'text-blue-600 bg-blue-50' },
-    { label: 'Enrolled Students', value: totalStudents, icon: Users, color: 'text-amber-600 bg-amber-50' },
-    { label: 'Total Lessons', value: totalLessons, icon: BookOpen, color: 'text-emerald-600 bg-emerald-50' },
+    {
+      label: 'Created Courses',
+      value: courses.length,
+      icon: Layers,
+      iconBg: 'bg-linear-to-br from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/25',
+      cardTint:
+        'bg-linear-to-br from-blue-50/85 via-white to-cyan-50/40 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900',
+      topBar: 'from-blue-600 to-cyan-400',
+    },
+    {
+      label: 'Enrolled Students',
+      value: totalStudents,
+      icon: Users,
+      iconBg:
+        'bg-linear-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25',
+      cardTint:
+        'bg-linear-to-br from-amber-50/75 via-white to-blue-50/35 dark:from-slate-900 dark:via-amber-950/25 dark:to-slate-900',
+      topBar: 'from-amber-500 to-yellow-400',
+    },
+    {
+      label: 'Total Lessons',
+      value: totalLessons,
+      icon: BookOpen,
+      iconBg:
+        'bg-linear-to-br from-indigo-600 to-blue-500 text-white shadow-sm shadow-indigo-500/25',
+      cardTint:
+        'bg-linear-to-br from-indigo-50/80 via-white to-cyan-50/40 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900',
+      topBar: 'from-indigo-600 to-cyan-400',
+    },
   ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-amber-600">
-            Instructor Studio
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-            Hello, {user?.full_name}
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Build courses, organize modules &amp; lessons, and publish to students.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            to="/profile"
-            className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-xl transition"
-          >
-            <UserCog className="w-4 h-4" />
-            Profile
-          </Link>
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-          >
-            <PlusCircle className="w-4 h-4" />
-            New Course
-          </button>
+      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-amber-50/60 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              Instructor Studio
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+              Hello, <span className="brand-text-gradient">{user?.full_name}</span>
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Build courses, organize modules &amp; lessons, and publish to students.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2 bg-white dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-blue-800 dark:text-cyan-300 font-bold text-sm px-4 py-2.5 rounded-xl shadow-xs hover:-translate-y-0.5 transition"
+            >
+              <UserCog className="w-4 h-4" />
+              Profile
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/25 transition cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4" />
+              New Course
+            </button>
+          </div>
         </div>
       </div>
 
@@ -184,8 +215,8 @@ export default function InstructorDashboard() {
         <div
           className={`flex items-center justify-between gap-2 text-sm px-4 py-3 rounded-xl border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              : 'bg-red-50 border-red-200 text-red-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -206,21 +237,28 @@ export default function InstructorDashboard() {
         </div>
       )}
 
-      {/* KPI Cards */}
+      {/* Interactive Floating KPI Cards */}
       <div className="grid sm:grid-cols-3 gap-6">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex items-center gap-4"
+              className={`relative overflow-hidden border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm p-6 flex items-center gap-4 dash-float-card ${item.cardTint}`}
             >
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${item.color}`}>
+              <div className={`absolute top-0 inset-x-0 h-1 bg-linear-to-r ${item.topBar}`} />
+              <div
+                className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}
+              >
                 <Icon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-600">{item.label}</p>
-                <p className="text-2xl font-bold text-slate-900">{item.value}</p>
+                <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                  {item.label}
+                </p>
+                <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                  {item.value}
+                </p>
               </div>
             </div>
           );
@@ -228,17 +266,20 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Instructor Courses List */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">My Courses</h2>
-          <span className="text-xs font-medium text-slate-500">{courses.length} total</span>
+      <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="px-6 py-4 border-b border-slate-200 bg-linear-to-r from-blue-50/60 via-white to-cyan-50/50 dark:from-slate-900 dark:via-blue-950/35 dark:to-slate-900 flex items-center justify-between">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">My Courses</h2>
+          <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+            {courses.length} total
+          </span>
         </div>
 
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">Loading your courses...</div>
         ) : courses.length === 0 ? (
           <div className="p-10 text-center">
-            <Layers className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+            <Layers className="w-10 h-10 text-blue-500 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-900">No courses created yet</h3>
             <p className="text-sm text-slate-600 mt-1 mb-5">
               Click &quot;New Course&quot; to build your first interactive course on AB Education.
@@ -246,61 +287,74 @@ export default function InstructorDashboard() {
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               Create First Course
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="p-5 sm:p-6 space-y-4">
             {courses.map((course) => (
               <div
                 key={course.id}
-                className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+                className="p-5 rounded-2xl border border-blue-100 dark:border-slate-800 bg-linear-to-r from-white via-white to-blue-50/45 dark:from-slate-900/95 dark:via-slate-900 dark:to-blue-950/30 flex flex-col lg:flex-row lg:items-center justify-between gap-5 dash-float-card"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full ${
-                        course.status === 'published'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-amber-100 text-amber-700'
-                      }`}
-                    >
-                      {course.status}
-                    </span>
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      {course.category_name}
-                    </span>
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                      {course.difficulty}
-                    </span>
-                  </div>
+                <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0">
+                  {course.thumbnail_url && (
+                    <img
+                      src={course.thumbnail_url}
+                      alt={course.title}
+                      className="w-full sm:w-36 aspect-video object-cover rounded-xl border border-blue-200/70 dark:border-slate-700 shrink-0 shadow-xs"
+                    />
+                  )}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                          course.status === 'published'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        {course.status}
+                      </span>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300">
+                        {course.category_name}
+                      </span>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">
+                        {course.difficulty}
+                      </span>
+                    </div>
 
-                  <h3 className="text-lg font-bold text-slate-900">{course.title}</h3>
-                  <p className="text-sm text-slate-600 line-clamp-2 max-w-2xl">
-                    {course.description}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
-                    <span>{course.module_count || 0} Modules</span>
-                    <span>•</span>
-                    <span>{course.lesson_count || 0} Lessons</span>
-                    <span>•</span>
-                    <span>{course.student_count || 0} Students</span>
-                    {course.estimated_duration && (
-                      <>
-                        <span>•</span>
-                        <span>{course.estimated_duration}</span>
-                      </>
-                    )}
+                    <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                      {course.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 max-w-2xl">
+                      {course.description}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400 pt-1">
+                      <span>{course.module_count || 0} Modules</span>
+                      <span>•</span>
+                      <span>{course.lesson_count || 0} Lessons</span>
+                      <span>•</span>
+                      <span className="text-blue-700 dark:text-cyan-400 font-bold">
+                        {course.student_count || 0} Students
+                      </span>
+                      {course.estimated_duration && (
+                        <>
+                          <span>•</span>
+                          <span>{course.estimated_duration}</span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to={`/instructor/courses/${course.id}/manage`}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition"
                   >
                     <Settings className="w-3.5 h-3.5" />
                     Manage Curriculum
@@ -309,16 +363,16 @@ export default function InstructorDashboard() {
                   <button
                     type="button"
                     onClick={() => handleToggleStatus(course)}
-                    className="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     {course.status === 'published' ? (
                       <>
-                        <FileEdit className="w-3.5 h-3.5" />
+                        <FileEdit className="w-3.5 h-3.5 text-amber-500" />
                         Set Draft
                       </>
                     ) : (
                       <>
-                        <Globe className="w-3.5 h-3.5" />
+                        <Globe className="w-3.5 h-3.5 text-emerald-500" />
                         Publish
                       </>
                     )}
@@ -327,7 +381,7 @@ export default function InstructorDashboard() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCourse(course.id, course.title)}
-                    className="inline-flex items-center gap-1.5 text-red-600 hover:bg-red-50 border border-red-200 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs font-bold px-3 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Delete
@@ -341,164 +395,169 @@ export default function InstructorDashboard() {
 
       {/* Create Course Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">Create New Course</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  You can add modules and lessons right after creating the course.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCourse} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Course Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  minLength={3}
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. JavaScript Fundamentals & DOM"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Category *
-                  </label>
-                  <select
-                    required
-                    value={formData.category_id}
-                    onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    Create New Course
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    You can add modules and lessons right after creating the course.
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
+              <form onSubmit={handleCreateCourse} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Difficulty
-                  </label>
-                  <select
-                    value={formData.difficulty}
-                    onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Description *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  minLength={10}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Describe what students will learn in this course..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Learning Objectives (optional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={formData.objectives}
-                  onChange={(e) => setFormData({ ...formData, objectives: e.target.value })}
-                  placeholder="e.g. Build interactive UI components, master ES6+ syntax..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Estimated Duration
+                    Course Title *
                   </label>
                   <input
                     type="text"
-                    value={formData.estimated_duration}
-                    onChange={(e) =>
-                      setFormData({ ...formData, estimated_duration: e.target.value })
-                    }
-                    placeholder="e.g. 8 hours"
+                    required
+                    minLength={3}
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    placeholder="e.g. JavaScript Fundamentals & DOM"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Category *
+                    </label>
+                    <select
+                      required
+                      value={formData.category_id}
+                      onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Difficulty
+                    </label>
+                    <select
+                      value={formData.difficulty}
+                      onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Description *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    minLength={10}
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Describe what students will learn in this course..."
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Initial Status
+                    Learning Objectives (optional)
                   </label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="draft">Draft (Hidden)</option>
-                    <option value="published">Published (Visible to Students)</option>
-                  </select>
+                  <textarea
+                    rows={2}
+                    value={formData.objectives}
+                    onChange={(e) => setFormData({ ...formData, objectives: e.target.value })}
+                    placeholder="e.g. Build interactive UI components, master ES6+ syntax..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Thumbnail Image URL (optional)
-                </label>
-                <input
-                  type="url"
-                  value={formData.thumbnail_url}
-                  onChange={(e) => setFormData({ ...formData, thumbnail_url: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Estimated Duration
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.estimated_duration}
+                      onChange={(e) =>
+                        setFormData({ ...formData, estimated_duration: e.target.value })
+                      }
+                      placeholder="e.g. 8 hours"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  {submitting ? 'Creating...' : 'Create Course'}
-                </button>
-              </div>
-            </form>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Initial Status
+                    </label>
+                    <select
+                      value={formData.status}
+                      onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="draft">Draft (Hidden)</option>
+                      <option value="published">Published (Visible to Students)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Thumbnail Image URL (optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.thumbnail_url}
+                    onChange={(e) => setFormData({ ...formData, thumbnail_url: e.target.value })}
+                    placeholder="https://images.unsplash.com/..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    {submitting ? 'Creating...' : 'Create Course'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
