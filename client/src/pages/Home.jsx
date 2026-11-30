@@ -229,35 +229,42 @@ export default function Home() {
                 ))}
               </div>
 
+
+
+
               {/* Course Discovery Search Bar */}
-              <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-3.5" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search HTML, JavaScript, React, Python, Mobile, AI..."
-                    className="w-full pl-10 pr-9 py-3 border border-white/40 dark:border-slate-700 bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm text-slate-900 dark:text-white rounded-xl text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
-                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
-                >
-                  Find Courses
-                </button>
-              </form>
+    <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <div className="relative flex-1">
+          <Search className="w-5 h-5 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search HTML, JavaScript, React, Python, Mobile, AI..."
+            className="w-full pl-11 pr-10 py-3 border-2 border-cyan-400/90 dark:border-cyan-400/80 ring-2 ring-blue-500/20 bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl text-sm font-medium shadow-lg shadow-blue-950/20 focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-cyan-400/35 transition"
+            />
+          {searchQuery && (
+          <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+              >
+              <X className="w-4 h-4" />
+            </button>
+            )}
+        </div>
+            <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl border-2 border-cyan-300/70 hover:border-amber-300 shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
+          >
+            <Search className="w-4 h-4" />
+            <span>Find Courses</span>
+            </button>
+      </form>
+
+
+
 
               {/* Primary CTA Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-1">

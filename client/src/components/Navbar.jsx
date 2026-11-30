@@ -28,7 +28,6 @@ export default function Navbar() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  // Escape ቁልፍ ሲጫን ወይም ስክሪኑ ወደ Tablet/PC ሲሰፋ ሜኑውን መዝጋት + Scroll Lock
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 768px)');
 
@@ -77,8 +76,8 @@ export default function Navbar() {
   const desktopLinkClass = (path) =>
     `inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition whitespace-nowrap ${
       isActive(path)
-        ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300'
-        : 'text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+        ? 'bg-blue-600/12 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30 shadow-2xs'
+        : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-white/75 dark:hover:bg-white/10'
     }`;
 
   const mobileLinkClass = (path) =>
@@ -90,14 +89,14 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors print:hidden">
-        {/* Top Brand Gradient Accent Strip */}
+      {/* Subtle Brand-Gradient Header */}
+      <nav className="sticky top-0 z-40 bg-linear-to-r from-blue-50/95 via-white/95 to-cyan-50/95 dark:from-slate-950/95 dark:via-blue-950/85 dark:to-slate-900/95 backdrop-blur-md border-b border-blue-200/70 dark:border-blue-900/60 shadow-xs transition-colors print:hidden">
+        {/* Top Brand Accent Strip */}
         <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          {/* Left: Mobile Hamburger Toggle + Brand Logo + Desktop Primary Links */}
+          {/* Left: Mobile Toggle + Brand Logo + Tablet/PC Nav Links */}
           <div className="flex items-center gap-2 sm:gap-3 lg:gap-5 min-w-0">
-            {/* Smartphone Toggle Button (md እና በላይ ይደበቃል) */}
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -112,7 +111,6 @@ export default function Navbar() {
               <BrandLogo size="md" />
             </Link>
 
-            {/* Tablet & PC Main Nav Links */}
             <div className="hidden md:flex items-center gap-1 lg:gap-2">
               <Link to="/courses" className={desktopLinkClass('/courses')}>
                 <BookOpen className="w-4 h-4 shrink-0" />
@@ -126,15 +124,14 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Right: Theme Toggle (Always Accessible) + Tablet/PC Auth Actions */}
+          {/* Right: Theme Toggle + Tablet/PC Auth Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 shrink-0">
-            {/* Dark / Light Mode Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-amber-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-amber-300 bg-white/80 dark:bg-slate-800/80 border border-blue-200/70 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-700 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition cursor-pointer"
             >
               {theme === 'dark' ? (
                 <>
@@ -149,7 +146,6 @@ export default function Navbar() {
               )}
             </button>
 
-            {/* Tablet & PC Auth Controls */}
             <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5">
               {user ? (
                 <>
@@ -178,7 +174,7 @@ export default function Navbar() {
                     type="button"
                     onClick={handleLogout}
                     title="Logout"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 px-2.5 lg:px-3 py-2 rounded-xl transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50/90 dark:hover:bg-red-950/50 px-2.5 lg:px-3 py-2 rounded-xl transition cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 shrink-0" />
                     <span className="hidden lg:inline">Logout</span>
@@ -188,7 +184,7 @@ export default function Navbar() {
                 <>
                   <Link
                     to="/login"
-                    className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 px-3 lg:px-4 py-2 rounded-xl transition whitespace-nowrap"
+                    className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-white/75 dark:hover:bg-white/10 px-3 lg:px-4 py-2 rounded-xl transition whitespace-nowrap"
                   >
                     Login
                   </Link>
@@ -208,7 +204,6 @@ export default function Navbar() {
       {/* ==========================================
           SMARTPHONE LEFT-SIDE VERTICAL COLORED DRAWER
           ========================================== */}
-      {/* Backdrop Overlay */}
       <div
         onClick={closeMenu}
         aria-hidden="true"
@@ -217,7 +212,6 @@ export default function Navbar() {
         }`}
       />
 
-      {/* Left Vertical Brand-Colored Sidebar Panel */}
       <aside
         aria-label="Mobile navigation menu"
         aria-hidden={!menuOpen}
@@ -225,12 +219,9 @@ export default function Navbar() {
           menuOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
         }`}
       >
-        {/* Top Gold-Cyan Accent Line */}
         <div className="h-1.5 w-full bg-linear-to-r from-amber-400 via-cyan-400 to-blue-400 shrink-0" />
 
-        {/* Drawer Header + Scrollable Vertical Links */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
-          {/* Logo & Close Button */}
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/15">
             <Link to="/" onClick={closeMenu}>
               <BrandLogo size="sm" inverted />
@@ -245,7 +236,6 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* Logged-in User Card */}
           {user && (
             <div className="bg-white/10 border border-white/15 rounded-2xl p-3.5 space-y-1">
               <div className="flex items-center justify-between gap-2">
@@ -258,7 +248,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Vertical Navigation Links */}
           <div className="space-y-1.5">
             <p className="px-4 text-[11px] font-bold uppercase tracking-wider text-cyan-200/80 mb-2">
               Navigation
@@ -304,7 +293,6 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Drawer Bottom Actions */}
         <div className="p-4 border-t border-white/15 bg-black/15 space-y-2.5 shrink-0">
           <button
             type="button"
