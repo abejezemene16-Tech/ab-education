@@ -25,7 +25,18 @@ const HERO_TRACKS = [
   'Python',
   'Mobile App',
   'AI & ML',
+  'Git & GitHub',
+  'Database & SQL',
+  'Node.js & Backend',
 ];
+
+const TRACK_KEYWORD_MAP = {
+  'AI & ML': 'AI',
+  'Mobile App': 'Mobile',
+  'Git & GitHub': 'Git',
+  'Database & SQL': 'Database',
+  'Node.js & Backend': 'Node.js',
+};
 
 const PLATFORM_FEATURES = [
   {
@@ -67,7 +78,7 @@ const LEARNING_STEPS = [
     step: '01',
     title: 'Enroll & Study Lessons',
     description:
-      'Browse structured modules across web, mobile, Python, and AI tracks with deep hands-on lesson notes.',
+      'Browse structured modules across web, mobile, Python, Git, SQL, Node.js, and AI tracks with deep hands-on lesson notes.',
   },
   {
     step: '02',
@@ -142,8 +153,7 @@ export default function Home() {
   };
 
   const handleTrackQuickSelect = (trackLabel) => {
-    const keyword =
-      trackLabel === 'AI & ML' ? 'AI' : trackLabel === 'Mobile App' ? 'Mobile' : trackLabel;
+    const keyword = TRACK_KEYWORD_MAP[trackLabel] || trackLabel;
     setSelectedCategory('all');
     setSearchQuery(keyword);
     scrollToCourses();
@@ -161,7 +171,8 @@ export default function Home() {
     return matchesCategory && matchesQuery;
   });
 
-  const featuredCourses = filteredCourses.slice(0, 6);
+  const featuredCourses = filteredCourses.slice(0, 9);
+  const totalCourseCount = courses.length > 0 ? courses.length : 9;
 
   return (
     <div className="space-y-16">
@@ -208,14 +219,14 @@ export default function Home() {
               <p className="text-sm sm:text-base lg:text-lg text-white/95 leading-relaxed font-semibold drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
                 Master{' '}
                 <span className="text-amber-300 font-extrabold">
-                  HTML &amp; CSS, JavaScript, React, Python, Mobile App Development, and AI &amp;
-                  Machine Learning
+                  HTML &amp; CSS, JavaScript, React, Python, Mobile App, AI &amp; ML, Git &amp;
+                  GitHub, Database &amp; SQL, and Node.js Backend
                 </span>{' '}
                 through structured lessons, a live code sandbox, auto-graded exercises, timed
                 exams, and QR-verified certificates.
               </p>
 
-              {/* Interactive 6-Course Quick Topic Pills */}
+              {/* Interactive 9-Course Quick Topic Pills */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {HERO_TRACKS.map((track) => (
                   <button
@@ -229,42 +240,36 @@ export default function Home() {
                 ))}
               </div>
 
-
-
-
               {/* Course Discovery Search Bar */}
-    <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <div className="relative flex-1">
-          <Search className="w-5 h-5 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search HTML, JavaScript, React, Python, Mobile, AI..."
-            className="w-full pl-11 pr-10 py-3 border-2 border-cyan-400/90 dark:border-cyan-400/80 ring-2 ring-blue-500/20 bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl text-sm font-medium shadow-lg shadow-blue-950/20 focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-cyan-400/35 transition"
-            />
-          {searchQuery && (
-          <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-              >
-              <X className="w-4 h-4" />
-            </button>
-            )}
-        </div>
-            <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl border-2 border-cyan-300/70 hover:border-amber-300 shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
-          >
-            <Search className="w-4 h-4" />
-            <span>Find Courses</span>
-            </button>
-      </form>
-
-
-
+              <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <div className="relative flex-1">
+                  <Search className="w-5 h-5 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search HTML, JavaScript, React, Python, Git, SQL, Node.js, AI..."
+                    className="w-full pl-11 pr-10 py-3 border-2 border-cyan-400/90 dark:border-cyan-400/80 ring-2 ring-blue-500/20 bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl text-sm font-medium shadow-lg shadow-blue-950/20 focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-cyan-400/35 transition"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl border-2 border-cyan-300/70 hover:border-amber-300 shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Find Courses</span>
+                </button>
+              </form>
 
               {/* Primary CTA Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -272,7 +277,7 @@ export default function Home() {
                   to="/courses"
                   className="inline-flex items-center gap-2 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-700 hover:via-indigo-700 hover:to-cyan-600 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-blue-950/35 border border-cyan-300/30 transition-all duration-200"
                 >
-                  Explore All 6 Courses
+                  Explore All {totalCourseCount} Courses
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
@@ -363,7 +368,7 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          BROWSE BY CATEGORY & FEATURED COURSES
+          BROWSE BY CATEGORY & FEATURED COURSES (ALL 9 COURSES)
           ========================================== */}
       <section
         id="featured-courses"
@@ -382,7 +387,7 @@ export default function Home() {
             to="/courses"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-cyan-400 hover:underline self-start sm:self-auto"
           >
-            View All Courses
+            View All {totalCourseCount} Courses
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -458,9 +463,12 @@ export default function Home() {
               <Link
                 key={course.id}
                 to={`/courses/${course.id}`}
-                className="group bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
+                className="group bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
               >
-                {/* Full 16:9 Uncropped Banner — "ONLINE" badge stays 100% visible */}
+                {/* Brand Top Accent Strip */}
+                <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+
+                {/* Full 16:9 Uncropped Interactive Banner Image above Description */}
                 <div className="aspect-video w-full bg-slate-950 overflow-hidden relative border-b border-slate-200 dark:border-slate-800">
                   {course.thumbnail_url ? (
                     <img
@@ -500,7 +508,11 @@ export default function Home() {
                   <div className="border-t border-slate-100 pt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1 font-medium">
-                        <Users className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                        <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                        {course.lesson_count || 0}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <Users className="w-3.5 h-3.5 text-amber-500" />
                         {course.student_count || 0}
                       </span>
                       {course.estimated_duration && (

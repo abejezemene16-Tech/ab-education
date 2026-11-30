@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Filter,
   ArrowRight,
+  X,
 } from 'lucide-react';
 import api from '../api/axios';
 
@@ -61,6 +62,14 @@ export default function Courses() {
     };
   }, [search, selectedCategory, selectedDifficulty]);
 
+  const hasActiveFilters = Boolean(search.trim() || selectedCategory || selectedDifficulty);
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setSelectedCategory('');
+    setSelectedDifficulty('');
+  };
+
   const difficultyColors = {
     Beginner: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300',
     Intermediate: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300',
@@ -70,35 +79,54 @@ export default function Courses() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden interactive-panel">
+      <div className="bg-white border border-blue-200/75 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden interactive-panel">
         <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
         <div className="p-6 sm:p-8">
-          <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-cyan-400">
-            Course Catalog
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-            Explore Interactive Courses
-          </h1>
-          <p className="text-sm text-slate-600 mt-2 max-w-2xl">
-            Master HTML &amp; CSS, JavaScript, React, Python, Mobile App Development, and AI &amp;
-            Machine Learning with structured modules, live exercises, and graded exams.
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-cyan-400">
+                Course Catalog
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                Explore Interactive Courses
+              </h1>
+            </div>
+            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
+              {courses.length} {courses.length === 1 ? 'Course' : 'Courses'} Available
+            </span>
+          </div>
+
+          <p className="text-sm text-slate-600 mt-2 max-w-3xl">
+            Master HTML &amp; CSS, JavaScript, React, Python, Mobile App Development, AI &amp;
+            Machine Learning, Git &amp; GitHub, Database &amp; SQL, and Node.js Backend with
+            structured modules, live exercises, and graded exams.
           </p>
 
           {/* Search & Filters */}
           <div className="mt-6 grid sm:grid-cols-12 gap-3">
             <div className="sm:col-span-6 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search courses by title or keyword..."
-                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="Search HTML, JavaScript, React, Python, Git, SQL, Node.js..."
+                className="w-full pl-10 pr-9 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             <div className="sm:col-span-3 relative">
-              <Filter className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+              <Filter className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
@@ -133,12 +161,21 @@ export default function Courses() {
       {loading ? (
         <div className="py-16 text-center text-sm text-slate-500">Loading courses...</div>
       ) : courses.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-          <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
+          <BookOpen className="w-10 h-10 text-blue-500 mx-auto" />
           <h2 className="text-lg font-bold text-slate-900">No matching courses found</h2>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600">
             Try clearing your search filters or check back once instructors publish new courses.
           </p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -146,9 +183,12 @@ export default function Courses() {
             <Link
               key={course.id}
               to={`/courses/${course.id}`}
-              className="group bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
+              className="group bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
             >
-              {/* Full 16:9 Uncropped Banner — "ONLINE" stays 100% visible */}
+              {/* Brand Top Accent Strip */}
+              <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+
+              {/* Full 16:9 Uncropped Interactive Banner Image above Description */}
               <div className="aspect-video w-full bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
                 {course.thumbnail_url ? (
                   <img
