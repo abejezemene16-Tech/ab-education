@@ -2,7 +2,7 @@
 
 # AB Education — Interactive Full-Stack E-Learning Platform
 
-**AB Education** is a full-stack interactive programming and technology education platform inspired by the usability of tutorial platforms like W3Schools, built with an original modern UI/UX, role-based dashboards, a live browser code sandbox, automated exercise evaluation, timed assessments, and QR-verified printable graduation certificates.
+**AB Education** is a full-stack interactive programming and technology education platform inspired by the usability of tutorial platforms like W3Schools, built with an original modern UI/UX, role-based dashboards, a live browser code sandbox, automated exercise evaluation, timed assessments, **Cloudinary cloud storage for direct media & document uploads**, and QR-verified printable graduation certificates.
 
 ---
 
@@ -27,8 +27,8 @@
 AB Education goes beyond static tutorials by providing a complete hands-on coding environment directly in the browser. Learners can enroll in structured courses, study deep lesson notes, write and execute HTML/CSS/JavaScript code inside a sandboxed preview, complete auto-graded coding exercises, pass timed quizzes and mastery exams, track their progress in real time, and generate scannable QR-verified graduation diplomas.
 
 The platform supports **three role-based portals**:
-- **Student:** Course discovery, enrollment, interactive lessons, live code editor, exercise submissions, timed exams, progress tracking, and downloadable QR-verified certificates.
-- **Instructor:** Course creation & publishing, modular curriculum builder, lesson starter code & attached study materials, automated coding exercise builder, and quiz/question bank management.
+- **Student:** Course discovery, enrollment, interactive lessons, live code editor, exercise submissions, timed exams, direct profile photo uploads, progress tracking, and downloadable QR-verified certificates.
+- **Instructor:** Course creation & publishing, direct Cloudinary uploads for course banners and lesson PDFs/slides/docs, modular curriculum builder, lesson starter code, automated coding exercise builder, and quiz/question bank management.
 - **Administrator:** Platform-wide analytics, user & role administration (activate/suspend/delete), course moderation, category management, issued certificate registry, and content moderation queue.
 
 ---
@@ -41,6 +41,7 @@ The platform supports **three role-based portals**:
 | :--- | :--- | :--- |
 | **Frontend Web App** | Vercel | `https://your-ab-education.vercel.app` |
 | **Backend REST API** | Render / Railway | `https://your-ab-education-api.onrender.com/api` |
+| **Media & File Storage** | Cloudinary | Cloud CDN (`res.cloudinary.com`) |
 | **GitHub Repository** | GitHub | `https://github.com/abejezemene16-Tech/ab-education` |
 
 ---
@@ -51,11 +52,11 @@ The platform supports **three role-based portals**:
 - Secure registration and login for **Students**, **Instructors**, and **Administrators**.
 - Passwords hashed with **bcrypt** and stateless authentication powered by **JWT** (attached automatically via Axios interceptors).
 - Strict **Role-Based Access Control (RBAC)** protecting both Express API routes (`verifyToken`, `checkRole`) and React routes (`ProtectedRoute`).
-- User profile editor and account status management.
+- User profile editor with direct **Cloudinary profile photo upload**, bio editing, and password management.
 
 ### 2. Interactive Learning Environment & Live Code Sandbox
 - Course detail views with full syllabus breakdown, objectives, difficulty badges, duration, and enrollment status.
-- Lesson viewer with sidebar navigation across modules and lessons, Previous/Next navigation, downloadable/linked study materials, and completion tracking.
+- Lesson viewer with sidebar navigation across modules and lessons, Previous/Next navigation, downloadable cloud-hosted study materials (PDF/Slides/Docs), and completion tracking.
 - **Live HTML / CSS / JavaScript Code Editor** with starter code templates, Reset button, Run Code button, live console output, and a **sandboxed `<iframe>`** preview so untrusted code never executes on the server.
 
 ### 3. Automated Coding Exercises
@@ -73,7 +74,14 @@ The platform supports **three role-based portals**:
 - Printable **A4 Landscape Graduation Diploma** featuring ornamental branding, unique certificate verification code, completion date, and a scannable **QR code**.
 - Public certificate verification page (`/verify` and `/verify/:code`) allowing employers and institutions to validate credentials instantly.
 
-### 6. Modern Brand UI/UX & Dark Mode
+### 6. Cloud Storage & Direct File Uploads (Cloudinary)
+- Full **Cloudinary + Multer (`memoryStorage`)** integration streaming files directly to the cloud with zero local server disk storage (production-safe for ephemeral cloud hosts like Render).
+- **Profile Avatars (`/api/upload/avatar`):** Authenticated users can upload profile photos directly from desktop or mobile with automatic face-focused cropping (`400×400`) and optimization.
+- **Course Banners (`/api/upload/thumbnail`):** Instructors and admins can upload 16:9 course thumbnails directly inside both the **Create Course Modal** and **Course Settings** with instant live preview.
+- **Lesson Study Materials (`/api/upload/material`):** Instructors can upload **PDF, PPT/PPTX, DOC/DOCX, TXT, or Images** (up to 10MB) directly to Cloudinary and attach them to lessons alongside manual URL support.
+- Reusable `FileUploadButton.jsx` component with loading states, error handling, and automatic field population.
+
+### 7. Modern Brand UI/UX & Dark Mode
 - Built with the signature **AB Education** color identity (**Royal Blue `#2563EB`**, **Indigo `#4F46E5`**, **Cyan `#06B6D4`**, and **Gold `#F59E0B`**).
 - Full **Light Mode & Dark Mode** support, responsive layouts across desktop/tablet/mobile, and smooth interactive floating hover animations across course catalogs and dashboards.
 
@@ -81,7 +89,7 @@ The platform supports **three role-based portals**:
 
 ## Course Catalog (9 Full Courses)
 
-All 9 courses include custom 16:9 banners (`client/public/courses/`), structured modules, **Deep Dive Mastery Study Notes**, hands-on exercises, and **Comprehensive Mastery Exams (45+ Mastery Questions)**:
+All 9 courses are published and include custom 16:9 banners (`client/public/courses/`), structured modules, **Deep Dive Mastery Study Notes**, hands-on exercises, and **Comprehensive Mastery Exams (45+ Mastery Questions)**:
 
 | # | Course Title | Category | Level | Banner Asset |
 | :---: | :--- | :--- | :--- | :--- |
@@ -105,7 +113,8 @@ All 9 courses include custom 16:9 banners (`client/public/courses/`), structured
 | **Code Sandbox** | Browser HTML/CSS/JS Editor + Sandboxed `<iframe>` Live Preview & Auto-Evaluator |
 | **Backend** | Node.js, Express.js (Layered MVC REST API) |
 | **Database** | MySQL (Relational Schema with Foreign Keys, Indexes & JSON Columns) via `mysql2` |
-| **Security** | `bcrypt` Password Hashing, JWT Authentication, RBAC Middleware, Parameterized SQL |
+| **Cloud Storage & Uploads** | Cloudinary (`cloudinary` v2 SDK), `multer` (`memoryStorage`), MIME & File-Size Validation |
+| **Security** | `bcrypt` Password Hashing, JWT Authentication, RBAC Middleware, `helmet`, `express-rate-limit`, Parameterized SQL |
 | **Certificates** | Printable A4 Landscape Diploma Styling (`@media print`) + QR Verification Route |
 | **Tooling & QA** | ESLint (React 19 strict rules — 0 errors), Vite Production Build, Git & GitHub |
 
@@ -124,23 +133,23 @@ ab-education/
 │   │   └── logo.png                        # Brand logo asset
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── axios.js                    # Axios instance + JWT auth interceptor
-│   │   ├── components/                     # BrandLogo, Navbar, Footer, CodeEditor, ProtectedRoute
+│   │   │   └── axios.js                    # Axios instance + JWT & FormData interceptor
+│   │   ├── components/                     # BrandLogo, Navbar, Footer, CodeEditor, FileUploadButton, ProtectedRoute
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx             # Auth & user role state provider
 │   │   ├── pages/
 │   │   │   ├── dashboards/
 │   │   │   │   ├── AdminDashboard.jsx      # Analytics, users, courses, categories, certs, moderation
-│   │   │   │   ├── InstructorDashboard.jsx # Course creation, status toggle & studio KPIs
+│   │   │   │   ├── InstructorDashboard.jsx # Course creation (with banner upload), status toggle & KPIs
 │   │   │   │   └── StudentDashboard.jsx    # Enrolled courses, progress, certs & recent activity
 │   │   │   ├── Home.jsx                    # Hero discovery, topic search & 9-course showcase
 │   │   │   ├── Courses.jsx                 # Searchable & filterable 9-course catalog
 │   │   │   ├── CourseDetail.jsx            # Course overview, enrollment, modules & quizzes
-│   │   │   ├── LessonViewer.jsx            # Interactive lesson notes, sandbox & materials
+│   │   │   ├── LessonViewer.jsx            # Interactive lesson notes, sandbox & cloud materials
 │   │   │   ├── Exercise.jsx                # Hands-on coding challenge & auto-checker UI
 │   │   │   ├── Quiz.jsx                    # Timed exam runner & instant score summary
 │   │   │   ├── Verify.jsx                  # Public QR certificate viewer & print-to-PDF diploma
-│   │   │   ├── InstructorCourseManage.jsx  # Curriculum, exercise, quiz & settings builder
+│   │   │   ├── InstructorCourseManage.jsx  # Curriculum, PDF/banner uploads, exercises, quizzes & settings
 │   │   │   ├── Login.jsx / Register.jsx / Profile.jsx
 │   │   ├── utils/
 │   │   │   └── exerciseEvaluator.js        # Automated HTML/CSS/JS rule evaluator
@@ -153,7 +162,8 @@ ab-education/
 │   └── package.json
 └── server/                                 # Node.js + Express + MySQL2 REST API
     ├── config/
-    │   └── db.js                           # MySQL connection pool
+    │   ├── db.js                           # MySQL connection pool
+    │   └── cloudinary.js                   # Cloudinary v2 configuration & readiness check
     ├── controllers/
     │   ├── adminController.js
     │   ├── authController.js
@@ -163,13 +173,15 @@ ab-education/
     │   ├── exerciseController.js
     │   ├── lessonController.js
     │   ├── progressController.js
-    │   └── quizController.js
+    │   ├── quizController.js
+    │   └── uploadController.js             # Cloudinary stream upload handlers (avatar, banner, material)
     ├── database/
     │   ├── schema.sql                      # 18-table relational database schema
-    │   └── ab_education_export.sql         # Full database export (schema + 9 courses + exams)
+    │   └── ab_education_export.sql         # Full database export (schema + 9 published courses + exams)
     ├── middleware/
-    │   └── authMiddleware.js               # JWT verifyToken & RBAC checkRole
-    ├── routes/                             # Express routers mapped to controllers
+    │   ├── authMiddleware.js               # JWT verifyToken & RBAC checkRole
+    │   └── upload.js                       # Multer memoryStorage, MIME allowlist & size limit checks
+    ├── routes/                             # Express routers including uploadRoutes.js
     ├── .env.example
     ├── server.js                           # Express app entry point
     └── package.json
@@ -206,6 +218,7 @@ Base URL (local): `http://localhost:5000/api`
 | **Exercises** | `/api/exercises` | Course exercises, submit evaluated code, submission history |
 | **Quizzes** | `/api/quizzes` | Quiz & question CRUD, submit timed exam, attempt history |
 | **Certificates** | `/api/certificates` | Issue eligible certificate, list student certificates, public QR verify |
+| **Cloud Uploads** | `/api/upload` | Direct Cloudinary upload for avatars (`/avatar`), course banners (`/thumbnail`), and PDF/Slides materials (`/material`) |
 | **Administration** | `/api/admin` | Platform KPIs, user roles/status, course moderation, categories, reports |
 
 ---
@@ -215,6 +228,7 @@ Base URL (local): `http://localhost:5000/api`
 ### Prerequisites
 - **Node.js** v18+ and **npm**
 - **MySQL 8+ / MariaDB** (e.g. XAMPP + phpMyAdmin)
+- **Cloudinary Account** (Free Tier) — enable **Settings → Security → Allow delivery of PDF and ZIP files** so uploaded PDFs open cleanly in the browser
 - **Git**
 
 ### 1. Clone the Repository
@@ -226,7 +240,7 @@ cd ab-education
 ### 2. Import the MySQL Database
 1. Start **Apache** and **MySQL** in XAMPP and open **phpMyAdmin** (`http://localhost/phpmyadmin`).
 2. Create a database named **`ab_education`** (`utf8mb4_unicode_ci`).
-3. Select **`ab_education`** → click **Import** → choose **`server/database/ab_education_export.sql`** (contains both the 18-table schema and all 9 populated courses, study notes, exercises, and mastery exams) → click **Import**.
+3. Select **`ab_education`** → click **Import** → choose **`server/database/ab_education_export.sql`** (contains both the 18-table schema and all 9 published courses, study notes, exercises, and mastery exams) → click **Import**.
    *(Alternatively, run `server/database/schema.sql` for a clean empty schema.)*
 
 ### 3. Configure & Run the Backend Server
@@ -235,7 +249,7 @@ cd server
 npm install
 cp .env.example .env
 ```
-Edit `server/.env` to match your local MySQL credentials:
+Edit `server/.env` to match your local MySQL and Cloudinary credentials:
 ```env
 PORT=5000
 DB_HOST=localhost
@@ -243,6 +257,9 @@ DB_USER=root
 DB_PASSWORD=
 DB_NAME=ab_education
 JWT_SECRET=your_local_jwt_secret_key
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 Start the backend server:
 ```bash
@@ -281,8 +298,9 @@ npm run build
 - **Password Security:** Passwords are salted and hashed with `bcrypt`; password hashes are excluded from API responses.
 - **SQL Injection Prevention:** All database queries use parameterized placeholders (`?`) via `mysql2`.
 - **Sandboxed Code Execution:** Learner HTML/CSS/JavaScript executes exclusively inside a browser-sandboxed `<iframe>`, preventing server-side arbitrary code execution.
-- **Role-Based Route Protection:** Administrative and instructor endpoints enforce JWT verification and role checks on the server as well as protected routes on the frontend.
-- **Secret Hygiene:** Live `.env` files are excluded via `.gitignore`; only sanitized `.env.example` templates are committed.
+- **Safe Cloud File Uploads:** Upload endpoints enforce JWT authentication, RBAC role restrictions, strict MIME-type allowlists, and file-size caps (5MB for images, 10MB for lesson materials), streaming directly from memory to Cloudinary without writing untrusted files to disk.
+- **API Hardening:** Protected with `helmet` HTTP security headers, strict CORS origin allowlisting, JSON body size limits, and `express-rate-limit` brute-force protection.
+- **Secret Hygiene:** Live `.env` files (including database credentials, JWT secrets, and Cloudinary API keys) are excluded via `.gitignore`; only sanitized `.env.example` templates are committed.
 
 ---
 
