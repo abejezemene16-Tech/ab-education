@@ -7,12 +7,15 @@ const api = axios.create({
   },
 });
 
-// በእያንዳንዱ ጥያቄ ላይ JWT Token ካለ በራሱ ያያይዛል
+// በእያንዳንዱ ጥያቄ ላይ JWT Token ያያይዛል፤ FormData ሲሆን ደግሞ multipart header እንዲሰራ ያደርጋል
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
     }
     return config;
   },

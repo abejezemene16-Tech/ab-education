@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import FileUploadButton from '../../components/FileUploadButton';
 
 export default function InstructorDashboard() {
   const { user } = useAuth();
@@ -25,6 +26,7 @@ export default function InstructorDashboard() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const [modalFeedback, setModalFeedback] = useState({ type: '', text: '' });
 
   // አዲስ ኮርስ መፍጠሪያ ቅጽ State
   const [formData, setFormData] = useState({
@@ -76,10 +78,21 @@ export default function InstructorDashboard() {
     };
   }, [refreshKey]);
 
+  const handleOpenModal = () => {
+    setModalFeedback({ type: '', text: '' });
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalFeedback({ type: '', text: '' });
+    setShowModal(false);
+  };
+
   const handleCreateCourse = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     setFeedback({ type: '', text: '' });
+    setModalFeedback({ type: '', text: '' });
 
     try {
       await api.post('/courses', {
@@ -104,6 +117,7 @@ export default function InstructorDashboard() {
         err.response?.data?.message ||
         err.response?.data?.errors?.[0]?.msg ||
         'Failed to create course.';
+      setModalFeedback({ type: 'error', text: msg });
       setFeedback({ type: 'error', text: msg });
     } finally {
       setSubmitting(false);
@@ -200,7 +214,7 @@ export default function InstructorDashboard() {
             </Link>
             <button
               type="button"
-              onClick={() => setShowModal(true)}
+              onClick={handleOpenModal}
               className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/25 transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
@@ -286,7 +300,7 @@ export default function InstructorDashboard() {
             </p>
             <button
               type="button"
-              onClick={() => setShowModal(true)}
+              onClick={handleOpenModal}
               className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
@@ -410,12 +424,29 @@ export default function InstructorDashboard() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={handleCloseModal}
                   className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              {modalFeedback.text && (
+                <div
+                  className={`mb-4 flex items-center gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
+                    modalFeedback.type === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                  }`}
+                >
+                  {modalFeedback.type === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{modalFeedback.text}</span>
+                </div>
+              )}
 
               <form onSubmit={handleCreateCourse} className="space-y-4">
                 <div>
@@ -529,21 +560,47 @@ export default function InstructorDashboard() {
 
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Thumbnail Image URL (optional)
+                    Thumbnail Banner (Upload or Paste URL)
                   </label>
-                  <input
-                    type="url"
-                    value={formData.thumbnail_url}
-                    onChange={(e) => setFormData({ ...formData, thumbnail_url: e.target.value })}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={formData.thumbnail_url}
+                      onChange={(e) =>
+                        setFormData({ ...formData, thumbnail_url: e.target.value })
+                      }
+                      placeholder="/courses/... or https://res.cloudinary.com/..."
+                      className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <FileUploadButton
+                      endpoint="/upload/thumbnail"
+                      accept="image/*"
+                      label="Upload Banner"
+                      onSuccess={(data) => {
+                        setFormData((prev) => ({ ...prev, thumbnail_url: data.url }));
+                        setModalFeedback({
+                          type: 'success',
+                          text: 'Course banner uploaded to cloud!',
+                        });
+                      }}
+                      onError={(msg) => setModalFeedback({ type: 'error', text: msg })}
+                    />
+                  </div>
+                  {formData.thumbnail_url && (
+                    <div className="mt-2.5 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-h-40 bg-slate-950">
+                      <img
+                        src={formData.thumbnail_url}
+                        alt="Course banner preview"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-3">
                   <button
                     type="button"
-                    onClick={() => setShowModal(false)}
+                    onClick={handleCloseModal}
                     className="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
                   >
                     Cancel

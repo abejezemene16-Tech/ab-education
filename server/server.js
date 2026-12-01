@@ -14,6 +14,7 @@ const exerciseRoutes = require('./routes/exerciseRoutes');
 const quizRoutes = require('./routes/quizRoutes');
 const certRoutes = require('./routes/certRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -80,6 +81,8 @@ app.use('/api/exercises', exerciseRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/certificates', certRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/upload', uploadRoutes);
+
 
 // ሰርቨሩና MySQL ዳታቤዙ መገናኘታቸውን መፈተሻ Route
 app.get('/api/health', async (req, res) => {

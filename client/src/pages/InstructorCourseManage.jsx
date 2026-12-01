@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import api from '../api/axios';
+import FileUploadButton from '../components/FileUploadButton';
 
 const RULE_TYPES = [
   { value: 'html_tag', label: 'HTML Tag exists (e.g. h1, button)' },
@@ -69,6 +70,7 @@ export default function InstructorCourseManage() {
   });
   const [lessonMaterials, setLessonMaterials] = useState([]);
   const [newMaterial, setNewMaterial] = useState({ title: '', file_url: '', file_type: 'pdf' });
+  const [lessonModalFeedback, setLessonModalFeedback] = useState({ type: '', text: '' });
   const [savingLesson, setSavingLesson] = useState(false);
 
   // Exercise መጨመሪያ / ማስተካከያ Modal
@@ -184,6 +186,12 @@ export default function InstructorCourseManage() {
     }
   };
 
+  const closeLessonModal = () => {
+    setLessonModalFeedback({ type: '', text: '' });
+    setNewMaterial({ title: '', file_url: '', file_type: 'pdf' });
+    setLessonModal({ open: false, moduleId: null, lessonId: null });
+  };
+
   const openAddLesson = (moduleId) => {
     setLessonForm({
       title: '',
@@ -193,6 +201,8 @@ export default function InstructorCourseManage() {
       starter_js: '',
     });
     setLessonMaterials([]);
+    setNewMaterial({ title: '', file_url: '', file_type: 'pdf' });
+    setLessonModalFeedback({ type: '', text: '' });
     setLessonModal({ open: true, moduleId, lessonId: null });
   };
 
@@ -208,6 +218,8 @@ export default function InstructorCourseManage() {
         starter_js: l.starter_js || '',
       });
       setLessonMaterials(l.materials || []);
+      setNewMaterial({ title: '', file_url: '', file_type: 'pdf' });
+      setLessonModalFeedback({ type: '', text: '' });
       setLessonModal({ open: true, moduleId, lessonId });
     } catch {
       setFeedback({ type: 'error', text: 'Failed to load lesson details.' });
@@ -228,10 +240,10 @@ export default function InstructorCourseManage() {
         });
         setFeedback({ type: 'success', text: 'Lesson created successfully!' });
       }
-      setLessonModal({ open: false, moduleId: null, lessonId: null });
+      closeLessonModal();
       setRefreshKey((prev) => prev + 1);
     } catch (err) {
-      setFeedback({
+      setLessonModalFeedback({
         type: 'error',
         text: err.response?.data?.message || 'Failed to save lesson.',
       });
@@ -254,12 +266,14 @@ export default function InstructorCourseManage() {
   const handleAddMaterial = async (e) => {
     e.preventDefault();
     if (!newMaterial.title.trim() || !newMaterial.file_url.trim()) return;
+    setLessonModalFeedback({ type: '', text: '' });
     try {
       const res = await api.post(`/lessons/${lessonModal.lessonId}/materials`, newMaterial);
       setLessonMaterials((prev) => [...prev, res.data.material]);
       setNewMaterial({ title: '', file_url: '', file_type: 'pdf' });
+      setLessonModalFeedback({ type: 'success', text: 'Material attached to lesson!' });
     } catch {
-      setFeedback({ type: 'error', text: 'Failed to attach material.' });
+      setLessonModalFeedback({ type: 'error', text: 'Failed to attach material.' });
     }
   };
 
@@ -267,8 +281,9 @@ export default function InstructorCourseManage() {
     try {
       await api.delete(`/lessons/materials/${materialId}`);
       setLessonMaterials((prev) => prev.filter((m) => m.id !== materialId));
+      setLessonModalFeedback({ type: 'success', text: 'Material removed.' });
     } catch {
-      setFeedback({ type: 'error', text: 'Failed to remove material.' });
+      setLessonModalFeedback({ type: 'error', text: 'Failed to remove material.' });
     }
   };
 
@@ -1118,17 +1133,41 @@ export default function InstructorCourseManage() {
 
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Thumbnail Image URL
+                  Thumbnail Banner (Upload or Paste URL)
                 </label>
-                <input
-                  type="text"
-                  value={settingsForm.thumbnail_url}
-                  onChange={(e) =>
-                    setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
-                  }
-                  placeholder="/courses/react.jpg or https://..."
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={settingsForm.thumbnail_url}
+                    onChange={(e) =>
+                      setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
+                    }
+                    placeholder="/courses/react.jpg or https://res.cloudinary.com/..."
+                    className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                  <FileUploadButton
+                    endpoint="/upload/thumbnail"
+                    accept="image/*"
+                    label="Upload Banner"
+                    onSuccess={(data) => {
+                      setSettingsForm((prev) => ({ ...prev, thumbnail_url: data.url }));
+                      setFeedback({
+                        type: 'success',
+                        text: 'Banner uploaded! Click "Save Course Settings" to apply it.',
+                      });
+                    }}
+                    onError={(msg) => setFeedback({ type: 'error', text: msg })}
+                  />
+                </div>
+                {settingsForm.thumbnail_url && (
+                  <div className="mt-3 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-w-sm bg-slate-950">
+                    <img
+                      src={settingsForm.thumbnail_url}
+                      alt="Course banner preview"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1156,12 +1195,38 @@ export default function InstructorCourseManage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
+                  onClick={closeLessonModal}
                   className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              {lessonModalFeedback.text && (
+                <div
+                  className={`flex items-center justify-between gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
+                    lessonModalFeedback.type === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {lessonModalFeedback.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{lessonModalFeedback.text}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLessonModalFeedback({ type: '', text: '' })}
+                    className="cursor-pointer opacity-70 hover:opacity-100"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
 
               <form onSubmit={handleSaveLesson} className="space-y-4">
                 <div>
@@ -1247,7 +1312,7 @@ export default function InstructorCourseManage() {
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setLessonModal({ open: false, moduleId: null, lessonId: null })}
+                    onClick={closeLessonModal}
                     className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
                   >
                     Cancel
@@ -1301,29 +1366,57 @@ export default function InstructorCourseManage() {
                     </div>
                   )}
 
-                  <form onSubmit={handleAddMaterial} className="grid sm:grid-cols-12 gap-2.5">
-                    <input
-                      type="text"
-                      required
-                      value={newMaterial.title}
-                      onChange={(e) => setNewMaterial({ ...newMaterial, title: e.target.value })}
-                      placeholder="Material title (e.g. HTML5 Cheat Sheet)"
-                      className="sm:col-span-4 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    />
-                    <input
-                      type="url"
-                      required
-                      value={newMaterial.file_url}
-                      onChange={(e) => setNewMaterial({ ...newMaterial, file_url: e.target.value })}
-                      placeholder="https://... (PDF or Drive link)"
-                      className="sm:col-span-5 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    />
-                    <button
-                      type="submit"
-                      className="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer transition"
-                    >
-                      + Attach Link
-                    </button>
+                  <form onSubmit={handleAddMaterial} className="space-y-2.5">
+                    <div className="grid sm:grid-cols-12 gap-2.5">
+                      <input
+                        type="text"
+                        required
+                        value={newMaterial.title}
+                        onChange={(e) => setNewMaterial({ ...newMaterial, title: e.target.value })}
+                        placeholder="Material title (e.g. HTML5 Cheat Sheet)"
+                        className="sm:col-span-4 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                      <input
+                        type="url"
+                        required
+                        value={newMaterial.file_url}
+                        onChange={(e) =>
+                          setNewMaterial({ ...newMaterial, file_url: e.target.value })
+                        }
+                        placeholder="https://... or upload PDF/Slides below"
+                        className="sm:col-span-5 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                      <button
+                        type="submit"
+                        className="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer transition"
+                      >
+                        + Attach Material
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <FileUploadButton
+                        endpoint="/upload/material"
+                        accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,image/*"
+                        label="Upload PDF / Slides to Cloud"
+                        onSuccess={(data) => {
+                          setNewMaterial((prev) => ({
+                            ...prev,
+                            file_url: data.url,
+                            file_type: data.file_type || 'pdf',
+                            title: prev.title || data.original_name.replace(/\.[^/.]+$/, ''),
+                          }));
+                          setLessonModalFeedback({
+                            type: 'success',
+                            text: 'File uploaded to cloud! Click "+ Attach Material" to save it to this lesson.',
+                          });
+                        }}
+                        onError={(msg) => setLessonModalFeedback({ type: 'error', text: msg })}
+                      />
+                      <span className="text-[11px] text-slate-500">
+                        Supports PDF, PPTX, DOCX, TXT, or Images (max 10MB)
+                      </span>
+                    </div>
                   </form>
                 </div>
               )}
