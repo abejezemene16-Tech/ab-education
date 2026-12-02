@@ -26,7 +26,6 @@ exports.createModule = async (req, res) => {
     const check = await verifyCourseOwner(course_id, req.user);
     if (check.error) return res.status(check.error).json({ message: check.message });
 
-    // order_index ካልተላከ በራሱ ቀጣዩን ቁጥር ያሰላል (1, 2, 3...)
     let nextOrder = order_index;
     if (!nextOrder) {
       const [maxRows] = await pool.query(
@@ -188,7 +187,6 @@ exports.getLessonById = async (req, res) => {
 
     const lesson = rows[0];
 
-    // ተማሪ ከሆነ በኮርሱ Enroll ማድረጉን ማረጋገጥ
     const isOwnerOrAdmin =
       lesson.instructor_id === req.user.id || req.user.role === 'admin';
 
@@ -204,13 +202,11 @@ exports.getLessonById = async (req, res) => {
       }
     }
 
-    // የትምህርቱን ተጨማሪ ፋይሎች (Materials) ማምጣት
     const [materials] = await pool.query(
       'SELECT * FROM lesson_materials WHERE lesson_id = ? ORDER BY uploaded_at ASC',
       [lessonId]
     );
 
-    // የተማሪውን የዚህ ትምህርት Progress ማምጣት
     const [progressRows] = await pool.query(
       'SELECT is_completed, completed_at FROM lesson_progress WHERE user_id = ? AND lesson_id = ?',
       [req.user.id, lessonId]
@@ -306,6 +302,56 @@ exports.deleteLesson = async (req, res) => {
 // ==========================================
 // 3. LESSON MATERIALS (PDF / Slides / Cheat Sheets)
 // ==========================================
+
+// አንድን የተያያዘ ፋይል በ AB Education Viewer ለመክፈት ማምጣት
+exports.getMaterialById = async (req, res) => {
+  try {
+    const { materialId } = req.params;
+
+    const [rows] = await pool.query(
+      `
+      SELECT
+        mat.*,
+        l.title AS lesson_title,
+        m.title AS module_title,
+        m.course_id,
+        c.title AS course_title,
+        c.instructor_id
+      FROM lesson_materials mat
+      JOIN lessons l ON mat.lesson_id = l.id
+      JOIN course_modules m ON l.module_id = m.id
+      JOIN courses c ON m.course_id = c.id
+      WHERE mat.id = ?
+      `,
+      [materialId]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Study material not found.' });
+    }
+
+    const material = rows[0];
+    const isOwnerOrAdmin =
+      material.instructor_id === req.user.id || req.user.role === 'admin';
+
+    if (!isOwnerOrAdmin) {
+      const [enrollment] = await pool.query(
+        'SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?',
+        [req.user.id, material.course_id]
+      );
+      if (enrollment.length === 0) {
+        return res.status(403).json({
+          message: 'Please enroll in this course to view its study materials.',
+        });
+      }
+    }
+
+    res.json({ material });
+  } catch (error) {
+    console.error('Get material error:', error);
+    res.status(500).json({ message: 'Failed to fetch study material.' });
+  }
+};
 
 exports.addMaterial = async (req, res) => {
   try {

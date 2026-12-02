@@ -294,7 +294,7 @@ export default function LessonViewer() {
             </div>
           )}
 
-          {/* Attached Materials */}
+          {/* Attached Materials — በ AB Education Viewer + Favicon ይከፈታል */}
           {lesson.materials?.length > 0 && (
             <div className="border-t border-slate-200 pt-6 space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -303,16 +303,23 @@ export default function LessonViewer() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {lesson.materials.map((mat) => (
-                  <a
+                  <Link
                     key={mat.id}
-                    href={mat.file_url}
+                    to={`/materials/${mat.id}`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="flex items-center justify-between bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl px-4 py-3 text-sm transition"
                   >
-                    <span className="font-medium text-slate-800 truncate">{mat.title}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-medium text-slate-800 truncate">{mat.title}</span>
+                      {mat.file_type && (
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 shrink-0">
+                          {mat.file_type}
+                        </span>
+                      )}
+                    </div>
                     <ExternalLink className="w-4 h-4 text-blue-600 shrink-0 ml-2" />
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>

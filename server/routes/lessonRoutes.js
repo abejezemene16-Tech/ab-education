@@ -8,7 +8,8 @@ router.post('/modules', verifyToken, checkRole('instructor', 'admin'), lessonCon
 router.put('/modules/:moduleId', verifyToken, checkRole('instructor', 'admin'), lessonController.updateModule);
 router.delete('/modules/:moduleId', verifyToken, checkRole('instructor', 'admin'), lessonController.deleteModule);
 
-// Material deletion (Instructor & Admin)
+// Material routes (View in AB Education Viewer & Delete)
+router.get('/materials/:materialId', verifyToken, lessonController.getMaterialById);
 router.delete(
   '/materials/:materialId',
   verifyToken,
