@@ -18,26 +18,6 @@ import {
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
-const HERO_TRACKS = [
-  'HTML & CSS',
-  'JavaScript',
-  'React',
-  'Python',
-  'Mobile App',
-  'AI & ML',
-  'Git & GitHub',
-  'Database & SQL',
-  'Node.js & Backend',
-];
-
-const TRACK_KEYWORD_MAP = {
-  'AI & ML': 'AI',
-  'Mobile App': 'Mobile',
-  'Git & GitHub': 'Git',
-  'Database & SQL': 'Database',
-  'Node.js & Backend': 'Node.js',
-};
-
 const PLATFORM_FEATURES = [
   {
     title: 'Monaco Live Sandbox',
@@ -152,13 +132,6 @@ export default function Home() {
     scrollToCourses();
   };
 
-  const handleTrackQuickSelect = (trackLabel) => {
-    const keyword = TRACK_KEYWORD_MAP[trackLabel] || trackLabel;
-    setSelectedCategory('all');
-    setSearchQuery(keyword);
-    scrollToCourses();
-  };
-
   const filteredCourses = courses.filter((course) => {
     const matchesCategory =
       selectedCategory === 'all' || String(course.category_id) === String(selectedCategory);
@@ -225,20 +198,6 @@ export default function Home() {
                 through structured lessons, a live code sandbox, auto-graded exercises, timed
                 exams, and QR-verified certificates.
               </p>
-
-              {/* Interactive 9-Course Quick Topic Pills */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {HERO_TRACKS.map((track) => (
-                  <button
-                    key={track}
-                    type="button"
-                    onClick={() => handleTrackQuickSelect(track)}
-                    className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-950/45 hover:bg-blue-600 text-cyan-200 hover:text-white border border-cyan-300/45 hover:border-amber-300 backdrop-blur-xs shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-                  >
-                    {track}
-                  </button>
-                ))}
-              </div>
 
               {/* Course Discovery Search Bar */}
               <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -372,7 +331,7 @@ export default function Home() {
           ========================================== */}
       <section
         id="featured-courses"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-20"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-32"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>

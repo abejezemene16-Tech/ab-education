@@ -3,6 +3,15 @@
 /* Tailwind CSS v4 Class-based Dark Mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Hide native horizontal scrollbar for W3Schools-style Course Track Bar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* ==========================================
    HERO BANNER ANIMATIONS
    ========================================== */

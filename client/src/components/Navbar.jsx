@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from './BrandLogo';
+import CourseTrackBar from './CourseTrackBar';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -89,7 +90,7 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Subtle Brand-Gradient Header */}
+      {/* Subtle Brand-Gradient Header + W3Schools-Style Horizontal Course Track Bar */}
       <nav className="sticky top-0 z-40 bg-linear-to-r from-blue-50/95 via-white/95 to-cyan-50/95 dark:from-slate-950/95 dark:via-blue-950/85 dark:to-slate-900/95 backdrop-blur-md border-b border-blue-200/70 dark:border-blue-900/60 shadow-xs transition-colors print:hidden">
         {/* Top Brand Accent Strip */}
         <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
@@ -199,6 +200,9 @@ export default function Navbar() {
             </div>
           </div>
         </div>
+
+        {/* W3Schools-Style Horizontal Scrollable Course Links Bar */}
+        <CourseTrackBar />
       </nav>
 
       {/* ==========================================
