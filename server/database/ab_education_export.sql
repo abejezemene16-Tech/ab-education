@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 30, 2026 at 10:34 PM
+-- Generation Time: Dec 03, 2026 at 08:19 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -42,15 +42,14 @@ CREATE TABLE `categories` (
 INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `created_at`) VALUES
 (1, 'HTML & CSS', 'html-css', 'Build responsive web pages from scratch', '2026-11-28 06:07:41'),
 (2, 'JavaScript', 'javascript', 'Master modern JavaScript and DOM manipulation', '2026-11-28 06:07:41'),
-(3, 'React & Frontend', 'react-frontend', 'Create dynamic single-page web applications', '2026-11-28 06:07:41'),
 (4, 'Node.js & Backend', 'nodejs-backend', 'Server-side JavaScript, Express.js REST APIs, authentication, and backend architecture.', '2026-11-28 06:07:41'),
-(5, 'Databases & SQL', 'databases-sql', 'Design and query relational databases with MySQL', '2026-11-28 06:07:41'),
 (7, 'Git & GitHub', 'git-github', 'Version control, branching, pull requests, and open-source collaboration workflows.', '2026-11-29 10:59:19'),
 (8, 'AI & Machine Learning', 'ai-machine-learning', 'Build intelligent systems with machine learning, neural networks, and data science.', '2026-11-29 22:27:18'),
 (9, 'Mobile App Development', 'mobile-app-development', 'Design and build cross-platform Android and iOS mobile applications.', '2026-11-29 22:27:18'),
 (10, 'React.js', 'react-js', 'Build modern, component-driven single-page web applications with React 19.', '2026-11-29 22:27:18'),
 (11, 'Python Programming', 'python-programming', 'Learn Python fundamentals, data structures, OOP, and backend automation from scratch.', '2026-11-29 22:27:18'),
-(13, 'Database & SQL', 'database-and-sql', 'Relational database design, normalization, ER modeling, and MySQL queries.', '2026-11-30 20:26:44');
+(13, 'Database & SQL', 'database-and-sql', 'Relational database design, normalization, ER modeling, and MySQL queries.', '2026-11-30 20:26:44'),
+(20, 'C#', 'c', 'It is power full programming languagr', '2026-12-02 22:42:23');
 
 -- --------------------------------------------------------
 
@@ -123,15 +122,15 @@ CREATE TABLE `courses` (
 --
 
 INSERT INTO `courses` (`id`, `category_id`, `instructor_id`, `title`, `slug`, `description`, `objectives`, `thumbnail_url`, `difficulty`, `estimated_duration`, `status`, `created_at`, `updated_at`) VALUES
-(1, 1, 2, 'Modern HTML5 & CSS3 Mastery', 'modern-html5-css3-mastery', 'Learn to build responsive websites from scratch using Flexbox, Grid, and semantic HTML5.', 'Build 5 real-world responsive layouts', '/courses/html-css.jpg', 'Beginner', '6 hours', 'published', '2026-11-28 06:51:23', '2026-11-29 22:27:18'),
-(2, 2, 2, 'JavaScript Basics', 'javascript-basics', 'This course is created for first 2019 batch  summer bootcamp students.', 'Understand basic concept of Javascript.', '/courses/javascript.jpg', 'Advanced', '4 hours', 'published', '2026-11-28 08:10:38', '2026-11-29 22:27:18'),
-(3, 8, 2, 'AI & Machine Learning Fundamentals', 'ai-and-machine-learning-fundamentals', 'Master the core mathematics, algorithms, and practical workflows behind Artificial Intelligence, Supervised & Unsupervised Machine Learning, and Neural Networks.', '- Understand the difference between AI, Machine Learning, and Deep Learning\n- Clean, normalize, and split datasets into training, validation, and test sets\n- Apply Linear Regression, Logistic Classification, Decision Trees, and K-Means Clustering\n- Understand neural network layers, activation functions (ReLU, Sigmoid), and backpropagation\n- Evaluate models using Accuracy, Precision, Recall, F1-Score, and Confusion Matrices', '/courses/ai-ml.jpg', 'Intermediate', '12 hours', 'published', '2026-11-29 22:27:18', '2026-11-29 22:27:18'),
-(4, 9, 2, 'Mobile App Development with React Native', 'mobile-app-development-react-native', 'Learn to design, architect, and deploy fast cross-platform Android and iOS mobile applications using React Native components, mobile navigation, local storage, and REST APIs.', '- Compare Native (Kotlin/Swift) vs Cross-Platform (React Native & Flutter) architectures\n- Build responsive mobile layouts with View, Text, ScrollView, FlatList, and Flexbox\n- Implement Stack, Tab, and Drawer navigation patterns\n- Persist user data locally and consume REST APIs with offline-ready error handling\n- Prepare signed APK/AAB and IPA builds for Google Play and Apple App Store', '/courses/mobile-dev.jpg', 'Intermediate', '10 hours', 'published', '2026-11-29 22:27:18', '2026-11-29 22:27:18'),
-(5, 10, 2, 'React.js Modern Frontend Mastery', 'react-modern-frontend-mastery', 'Build scalable, interactive single-page web applications using React 19 functional components, Hooks (useState, useEffect, useContext, useRef), React Router, and Tailwind CSS.', '- Build reusable, composable UI components using JSX and Props\n- Manage local and shared application state with useState, useContext, and Custom Hooks\n- Handle side effects, API fetching, and cleanup cleanly inside useEffect\n- Implement client-side routing and Role-Based Protected Routes with React Router\n- Optimize component rendering and build production bundles with Vite', '/courses/react.jpg', 'Intermediate', '11 hours', 'published', '2026-11-29 22:27:19', '2026-11-29 22:27:19'),
-(9, 11, 2, 'Python Programming Complete Guide', 'python-programming-complete-guide', 'Go from zero to confident Python developer. Master clean Python syntax, functions, lists & dictionaries, Object-Oriented Programming, file automation, and backend API basics.', '- Write clean, readable Python code using variables, loops, and conditional logic\n- Master built-in data structures: Lists, Tuples, Sets, and Dictionaries\n- Build modular programs with functions, comprehensions, and exception handling\n- Design reusable classes using Object-Oriented Programming (OOP)\n- Read/write files, parse JSON data, and automate workflows with virtual environments', '/courses/python.jpg', 'Beginner', '9 hours', 'published', '2026-11-29 22:33:53', '2026-11-29 22:33:53'),
-(10, 13, 2, 'Database Design & MySQL', 'database-design-and-mysql', 'Learn how to design normalized relational databases, write efficient SQL queries, define primary/foreign keys and indexes, and power real web applications with MySQL.', 'Design ER schemas and 3NF tables, write SELECT, JOIN, GROUP BY, and CRUD queries, and enforce data integrity with constraints.', '/courses/database.jpg', 'Intermediate', '8 hours', 'published', '2026-11-30 20:26:44', '2026-11-30 20:26:44'),
-(16, 7, 2, 'Git and GitHub Mastery', 'git-and-github-mastery', 'Master version control from scratch: initialize repositories, track changes, create branches, resolve merge conflicts, and collaborate on GitHub with clean commit history.', 'Understand Git snapshots and staging, manage branches and merges safely, push/pull with GitHub, and write clear team workflows.', '/courses/git-github.jpg', 'Beginner', '6 hours', 'published', '2026-11-30 20:30:18', '2026-11-30 20:30:18'),
-(18, 4, 2, 'Node.js and Backend Development', 'nodejs-and-backend-development', 'Build scalable backend services using Node.js and Express.js. Cover RESTful API design, middleware, JWT authentication, MySQL integration, and error handling.', 'Build Express REST endpoints, use async/await and middleware cleanly, secure routes with authentication, and connect to MySQL.', '/courses/nodejs-backend.jpg', 'Intermediate', '10 hours', 'published', '2026-11-30 20:30:18', '2026-11-30 20:36:55');
+(1, 1, 2, 'Modern HTML5 & CSS3 Mastery', 'modern-html5-css3-mastery', 'Learn to build responsive websites from scratch using Flexbox, Grid, and semantic HTML5.', 'Build 5 real-world responsive layouts', '/courses/html-css.jpg', 'Beginner', '6 hours', 'published', '2026-11-28 06:51:23', '2026-12-01 01:49:41'),
+(2, 2, 2, 'JavaScript Basics', 'javascript-basics', 'This course is created for first 2019 batch  summer bootcamp students.', 'Understand basic concept of Javascript.', '/courses/javascript.jpg', 'Advanced', '4 hours', 'published', '2026-11-28 08:10:38', '2026-12-01 01:49:37'),
+(3, 8, 2, 'AI & Machine Learning Fundamentals', 'ai-and-machine-learning-fundamentals', 'Master the core mathematics, algorithms, and practical workflows behind Artificial Intelligence, Supervised & Unsupervised Machine Learning, and Neural Networks.', '- Understand the difference between AI, Machine Learning, and Deep Learning\n- Clean, normalize, and split datasets into training, validation, and test sets\n- Apply Linear Regression, Logistic Classification, Decision Trees, and K-Means Clustering\n- Understand neural network layers, activation functions (ReLU, Sigmoid), and backpropagation\n- Evaluate models using Accuracy, Precision, Recall, F1-Score, and Confusion Matrices', '/courses/ai-ml.jpg', 'Intermediate', '12 hours', 'published', '2026-11-29 22:27:18', '2026-12-01 01:49:35'),
+(4, 9, 2, 'Mobile App Development with React Native', 'mobile-app-development-react-native', 'Learn to design, architect, and deploy fast cross-platform Android and iOS mobile applications using React Native components, mobile navigation, local storage, and REST APIs.', '- Compare Native (Kotlin/Swift) vs Cross-Platform (React Native & Flutter) architectures\n- Build responsive mobile layouts with View, Text, ScrollView, FlatList, and Flexbox\n- Implement Stack, Tab, and Drawer navigation patterns\n- Persist user data locally and consume REST APIs with offline-ready error handling\n- Prepare signed APK/AAB and IPA builds for Google Play and Apple App Store', '/courses/mobile-dev.jpg', 'Intermediate', '10 hours', 'published', '2026-11-29 22:27:18', '2026-12-01 01:49:32'),
+(5, 10, 2, 'React.js Modern Frontend Mastery', 'react-modern-frontend-mastery', 'Build scalable, interactive single-page web applications using React 19 functional components, Hooks (useState, useEffect, useContext, useRef), React Router, and Tailwind CSS.', '- Build reusable, composable UI components using JSX and Props\n- Manage local and shared application state with useState, useContext, and Custom Hooks\n- Handle side effects, API fetching, and cleanup cleanly inside useEffect\n- Implement client-side routing and Role-Based Protected Routes with React Router\n- Optimize component rendering and build production bundles with Vite', '/courses/react.jpg', 'Intermediate', '11 hours', 'published', '2026-11-29 22:27:19', '2026-12-01 01:49:43'),
+(9, 11, 2, 'Python Programming Complete Guide', 'python-programming-complete-guide', 'Go from zero to confident Python developer. Master clean Python syntax, functions, lists & dictionaries, Object-Oriented Programming, file automation, and backend API basics.', '- Write clean, readable Python code using variables, loops, and conditional logic\n- Master built-in data structures: Lists, Tuples, Sets, and Dictionaries\n- Build modular programs with functions, comprehensions, and exception handling\n- Design reusable classes using Object-Oriented Programming (OOP)\n- Read/write files, parse JSON data, and automate workflows with virtual environments', '/courses/python.jpg', 'Beginner', '9 hours', 'published', '2026-11-29 22:33:53', '2026-12-01 01:49:45'),
+(10, 13, 2, 'Database Design & MySQL', 'database-design-and-mysql', 'Learn how to design normalized relational databases, write efficient SQL queries, define primary/foreign keys and indexes, and power real web applications with MySQL.', 'Design ER schemas and 3NF tables, write SELECT, JOIN, GROUP BY, and CRUD queries, and enforce data integrity with constraints.', '/courses/database.jpg', 'Intermediate', '8 hours', 'published', '2026-11-30 20:26:44', '2026-12-01 01:49:50'),
+(16, 7, 2, 'Git and GitHub Mastery', 'git-and-github-mastery', 'Master version control from scratch: initialize repositories, track changes, create branches, resolve merge conflicts, and collaborate on GitHub with clean commit history.', 'Understand Git snapshots and staging, manage branches and merges safely, push/pull with GitHub, and write clear team workflows.', '/courses/git-github.jpg', 'Beginner', '6 hours', 'published', '2026-11-30 20:30:18', '2026-12-02 22:41:12'),
+(18, 4, 2, 'Node.js and Backend Development', 'nodejs-and-backend-development', 'Build scalable backend services using Node.js and Express.js. Cover RESTful API design, middleware, JWT authentication, MySQL integration, and error handling.', 'Build Express REST endpoints, use async/await and middleware cleanly, secure routes with authentication, and connect to MySQL.', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796093091/ab-education/courses/jfwynspu09p4yq1o90tv.jpg', 'Intermediate', '10 hours', 'published', '2026-11-30 20:30:18', '2026-12-01 02:44:55');
 
 -- --------------------------------------------------------
 
@@ -242,7 +241,12 @@ INSERT INTO `enrollments` (`id`, `user_id`, `course_id`, `enrolled_at`) VALUES
 (7, 5, 16, '2026-11-30 20:57:00'),
 (8, 5, 5, '2026-11-30 20:57:21'),
 (9, 5, 3, '2026-11-30 20:58:23'),
-(10, 5, 1, '2026-11-30 21:27:15');
+(10, 5, 1, '2026-11-30 21:27:15'),
+(11, 3, 18, '2026-12-02 08:19:17'),
+(12, 6, 16, '2026-12-02 20:47:51'),
+(13, 7, 1, '2026-12-02 22:16:27'),
+(14, 7, 4, '2026-12-02 22:17:46'),
+(15, 3, 10, '2026-12-03 05:18:48');
 
 -- --------------------------------------------------------
 
@@ -339,7 +343,19 @@ INSERT INTO `exercise_submissions` (`id`, `user_id`, `exercise_id`, `submitted_h
 (22, 3, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-28 22:08:44'),
 (23, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> AB Education<h1/>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":true},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 22:21:53'),
 (24, 3, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-28 22:22:48'),
-(25, 2, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-29 00:08:21');
+(25, 2, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-29 00:08:21'),
+(26, 5, 36, '<h2>Git Workflow</h2>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Include an <h2> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"Git Workflow\",\"message\":\"Display the text \\\"Git Workflow\\\"\",\"passed\":true}]', '2026-11-30 22:00:40'),
+(27, 2, 38, '<div></div>', '', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":false}]', '2026-12-02 08:38:24'),
+(28, 2, 38, '<h3>/api</h3>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":true}]', '2026-12-02 08:38:59'),
+(29, 2, 38, '<h3>/api</h3>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":true}]', '2026-12-02 08:39:03'),
+(30, 2, 38, '<div></div>', '', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":false}]', '2026-12-02 08:39:27'),
+(31, 2, 38, '<h3>/api</h3>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":true}]', '2026-12-02 08:39:43'),
+(32, 3, 6, '<nav class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-02 21:57:46'),
+(33, 3, 6, '<na class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-02 21:58:06'),
+(34, 3, 6, '<nav>Courses</nav>\n<a>Sample a</a>', 'nav {\n  display: flex;\n  display:flex;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":true},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":true}]', '2026-12-02 21:58:20'),
+(35, 3, 28, '<p>SELECT</p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:08'),
+(36, 3, 28, '<p>SELECT<p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:20'),
+(37, 3, 28, '<p>SELECT<p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:45');
 
 -- --------------------------------------------------------
 
@@ -365,7 +381,7 @@ CREATE TABLE `lessons` (
 --
 
 INSERT INTO `lessons` (`id`, `module_id`, `title`, `content`, `starter_html`, `starter_css`, `starter_js`, `order_index`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Introduction to Semantic HTML', 'Semantic HTML tags like <header>, <main>, <article>, and <footer> give meaning to your web page structure and improve accessibility.', '<header>\n  <h1>Welcome to AB Education</h1>\n</header>', 'h1 { color: #2563EB; }', NULL, 1, '2026-11-28 07:11:17', '2026-11-28 07:11:17'),
+(1, 1, 'Introduction to Semantic HTML', 'Semantic HTML tags like <header>, <main>, <article>, and <footer> give meaning to your web page structure and improve accessibility.', '<header>\n  <h1>Welcome to AB Education</h1>\n</header>', 'h1 { color: #2563EB; }', '', 1, '2026-11-28 07:11:17', '2026-12-01 02:55:11'),
 (2, 2, 'Variables, Data Types & Console Output', 'JavaScript uses let and const to store data in variables.\n\n- Use const for values that should not be reassigned.\n- Use let for values that change over time.\n- Use console.log() to inspect values and debug your code.\n\nTry changing the values in script.js and click Run Code to see the output in the Console below!', '<h2>JavaScript Variables</h2>\n<p>Check the Console panel below after clicking <strong>Run Code</strong>.</p>', 'h2 { color: #2563EB; }\np { color: #475569; }', 'const platform = \"AB Education\";\nlet score = 100;\n\nconsole.log(\"Welcome to\", platform);\nconsole.log(\"Initial Score:\", score);\n\nscore = score + 25;\nconsole.log(\"Updated Score:\", score);', 1, '2026-11-28 22:30:40', '2026-11-28 22:30:40'),
 (3, 2, 'Conditionals (if/else) & Loops', 'Control flow lets your program make decisions and repeat tasks.\n\n1. if / else statements run different code blocks based on a condition.\n2. for loops repeat an action a specific number of times.\n\nExperiment with the score value in script.js and click Run Code.', '<h2>Control Flow Practice</h2>\n<p>Edit the score variable in <code>script.js</code> and observe the console output.</p>', 'h2 { color: #0f172a; }', 'const score = 85;\n\nif (score >= 70) {\n  console.log(\"Result: Passed!\");\n} else {\n  console.log(\"Result: Keep practicing!\");\n}\n\nfor (let i = 1; i <= 3; i++) {\n  console.log(\"Loop step:\", i);\n}', 2, '2026-11-28 22:30:40', '2026-11-28 22:30:40'),
 (4, 3, 'Functions & Arrow Functions (ES6)', 'Functions are reusable blocks of code that perform a specific task.\n\nYou can write traditional function declarations or modern ES6 arrow functions (=>). Functions accept parameters and return computed results.', '<h2>JavaScript Functions</h2>\n<p>Run the code to see function return values in the Console.</p>', 'h2 { color: #2563EB; }', 'function greet(studentName) {\n  return \"Hello, \" + studentName + \"! Ready to code?\";\n}\n\nconst multiply = (a, b) => a * b;\n\nconsole.log(greet(\"Abeje\"));\nconsole.log(\"6 x 7 =\", multiply(6, 7));', 1, '2026-11-28 22:30:40', '2026-11-28 22:30:40'),
@@ -479,7 +495,11 @@ INSERT INTO `lesson_materials` (`id`, `lesson_id`, `title`, `file_url`, `file_ty
 (2, 5, 'MDN Introduction to DOM Events', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events', 'link', '2026-11-28 22:30:41'),
 (3, 67, 'MySQL Schema & JOIN Reference Note', 'https://dev.mysql.com/doc/', 'note', '2026-11-30 20:26:45'),
 (4, 76, 'Git Essential Commands Cheat Sheet (Note)', 'https://git-scm.com/doc', 'note', '2026-11-30 20:30:19'),
-(5, 79, 'Express & REST API Best Practices Note', 'https://expressjs.com/', 'note', '2026-11-30 20:30:19');
+(5, 79, 'Express & REST API Best Practices Note', 'https://expressjs.com/', 'note', '2026-11-30 20:30:19'),
+(6, 1, '4  class-note-pdf-content-1743879861127', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796094482/ab-education/materials/file_bli8vu.pdf', 'pdf', '2026-12-01 03:08:12'),
+(7, 6, '8  basics-of-html-part-1-class-note-content-1743880892781', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796094695/ab-education/materials/file_f0h9oa.pdf', 'pdf', '2026-12-01 03:11:38'),
+(8, 34, '14 basics-of-css-class-note-content-1743883042843', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796182363/ab-education/materials/file_zrkdmw.pdf', 'pdf', '2026-12-02 03:32:47'),
+(9, 8, '14 basics-of-css-class-note-content-1743883042843', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796182492/ab-education/materials/file_edqmzn.pdf', 'pdf', '2026-12-02 03:34:54');
 
 -- --------------------------------------------------------
 
@@ -510,7 +530,14 @@ INSERT INTO `lesson_progress` (`id`, `user_id`, `lesson_id`, `is_completed`, `co
 (7, 5, 1, 1, '2026-12-01 00:29:23', '2026-11-30 21:29:23'),
 (8, 5, 6, 1, '2026-12-01 00:29:35', '2026-11-30 21:29:35'),
 (9, 5, 7, 1, '2026-12-01 00:29:39', '2026-11-30 21:29:39'),
-(10, 5, 8, 1, '2026-12-01 00:29:45', '2026-11-30 21:29:45');
+(10, 5, 8, 1, '2026-12-01 00:29:45', '2026-11-30 21:29:45'),
+(11, 3, 20, 1, '2026-12-02 10:27:08', '2026-12-02 07:27:08'),
+(12, 3, 85, 1, '2026-12-02 10:27:36', '2026-12-02 07:27:36'),
+(13, 3, 21, 1, '2026-12-02 10:28:28', '2026-12-02 07:28:28'),
+(14, 3, 6, 0, NULL, '2026-12-02 21:54:19'),
+(16, 3, 7, 1, '2026-12-03 00:54:36', '2026-12-02 21:54:36'),
+(17, 7, 7, 1, '2026-12-03 01:17:39', '2026-12-02 22:17:39'),
+(18, 7, 20, 1, '2026-12-03 01:17:51', '2026-12-02 22:17:51');
 
 -- --------------------------------------------------------
 
@@ -812,7 +839,12 @@ INSERT INTO `quiz_answers` (`id`, `attempt_id`, `question_id`, `selected_answer`
 (17, 8, 5, 'True', 1),
 (18, 8, 6, 'addEventListener', 1),
 (19, 9, 7, 'Option 2: display: flex;', 1),
-(20, 10, 8, 'option 1 . HTML', 1);
+(20, 10, 8, 'option 1 . HTML', 1),
+(21, 11, 53, NULL, 0),
+(22, 11, 54, NULL, 0),
+(23, 11, 55, NULL, 0),
+(24, 11, 56, NULL, 0),
+(25, 11, 57, '1', 1);
 
 -- --------------------------------------------------------
 
@@ -844,7 +876,8 @@ INSERT INTO `quiz_attempts` (`id`, `user_id`, `quiz_id`, `score`, `passed`, `sta
 (7, 3, 1, 100.00, 1, '2026-11-29 00:32:06', '2026-11-29 00:32:40'),
 (8, 3, 2, 100.00, 1, '2026-11-29 00:52:31', '2026-11-29 00:53:25'),
 (9, 3, 4, 100.00, 1, '2026-11-29 00:57:57', '2026-11-29 00:58:06'),
-(10, 3, 3, 100.00, 1, '2026-11-29 01:03:38', '2026-11-29 01:03:45');
+(10, 3, 3, 100.00, 1, '2026-11-29 01:03:38', '2026-11-29 01:03:45'),
+(11, 3, 14, 20.00, 0, '2026-12-01 01:01:19', '2026-12-01 01:01:32');
 
 -- --------------------------------------------------------
 
@@ -892,11 +925,13 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `role_id`, `full_name`, `email`, `password_hash`, `avatar_url`, `bio`, `is_active`, `reset_token`, `reset_token_expires`, `created_at`, `updated_at`) VALUES
-(1, 3, 'Abeje Zemen', 'abeje@test.com', '$2b$10$NYbad4GdnB1nm02X2RWmge6V2Jb33gOF6AStLYh0Sbvsjhk9JHUui', NULL, 'At Bahir Dar University , 3rd year IT student building AB Education and I am Full-stack Developer', 1, NULL, NULL, '2026-11-27 22:29:40', '2026-11-28 01:31:37'),
-(2, 2, 'Yirdaw Alemu', 'yirdawarega4@gmail.com', '$2b$10$1M8Ch2Ho8CdV/b09ASaVMuBh5FWTkAlC46purvQJDFfkEPgfPAHFC', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:13:22', '2026-11-28 01:13:22'),
-(3, 3, 'Abeje Zemene', 'abejezemene16@gmail.com', '$2b$10$RKgQJLEUwURs8qWgpePyeuK/7I735cUi5Q.ccDO/iG4EtkpIKW8uW', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:15:06', '2026-11-29 10:47:38'),
-(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$KoHuRSPgmmymV7J4BxaaxuVFCxz4FFeS.jGkb/sjQm3talGv.3OG.', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-11-28 01:43:53'),
-(5, 3, 'Abirham Derso ayele', 'ab234@gmail.com', '$2b$10$88ZNeVcwTPMP11lueWkAteevoZccTjs6eXYAnh5gPN1CHZoBtmHx.', NULL, NULL, 1, NULL, NULL, '2026-11-30 20:56:24', '2026-11-30 20:56:24');
+(1, 3, 'Abeje Zemen', 'abeje@test.com', '$2b$10$NYbad4GdnB1nm02X2RWmge6V2Jb33gOF6AStLYh0Sbvsjhk9JHUui', NULL, 'At Bahir Dar University , 3rd year IT student building AB Education and I am Full-stack Developer', 1, NULL, NULL, '2026-11-27 22:29:40', '2026-12-02 20:58:27'),
+(2, 2, 'Yirdaw Alemu', 'yirdawarega4@gmail.com', '$2b$10$1M8Ch2Ho8CdV/b09ASaVMuBh5FWTkAlC46purvQJDFfkEPgfPAHFC', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:13:22', '2026-12-02 01:56:04'),
+(3, 3, 'Abeje Zemene', 'abejezemene16@gmail.com', '$2b$10$RKgQJLEUwURs8qWgpePyeuK/7I735cUi5Q.ccDO/iG4EtkpIKW8uW', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796088335/ab-education/avatars/iammg8zlpcxdpto5gkdc.jpg', NULL, 1, NULL, NULL, '2026-11-28 01:15:06', '2026-12-01 01:25:41'),
+(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$KoHuRSPgmmymV7J4BxaaxuVFCxz4FFeS.jGkb/sjQm3talGv.3OG.', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796088447/ab-education/avatars/vtp2wyt45q6wawajoxtm.jpg', NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-12-01 01:27:33'),
+(5, 2, 'Abirham Derso ayele', 'ab234@gmail.com', '$2b$10$88ZNeVcwTPMP11lueWkAteevoZccTjs6eXYAnh5gPN1CHZoBtmHx.', NULL, NULL, 1, NULL, NULL, '2026-11-30 20:56:24', '2026-12-02 22:40:26'),
+(6, 3, 'Fikadu', 'fekadufekar430@gmail.com', '$2b$10$wOTUePGVw7gF7cbsbOpaZOegzFIofH4T.WJ807URr5v3PB4947Qd2', NULL, NULL, 1, NULL, NULL, '2026-12-02 20:45:48', '2026-12-03 05:29:10'),
+(7, 3, 'Surafel Abdissa', 'sura234@gmail.com', '$2b$10$wohJ.daaZDm78MAxItISweZW6v/ItScq6OteM1G6JR4To1SBS.5tS', NULL, NULL, 1, NULL, NULL, '2026-12-02 22:15:39', '2026-12-03 05:28:44');
 
 --
 -- Indexes for dumped tables
@@ -1053,7 +1088,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `certificates`
@@ -1071,7 +1106,7 @@ ALTER TABLE `content_reports`
 -- AUTO_INCREMENT for table `courses`
 --
 ALTER TABLE `courses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `course_modules`
@@ -1089,7 +1124,7 @@ ALTER TABLE `course_reviews`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `exercises`
@@ -1101,7 +1136,7 @@ ALTER TABLE `exercises`
 -- AUTO_INCREMENT for table `exercise_submissions`
 --
 ALTER TABLE `exercise_submissions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `lessons`
@@ -1113,13 +1148,13 @@ ALTER TABLE `lessons`
 -- AUTO_INCREMENT for table `lesson_materials`
 --
 ALTER TABLE `lesson_materials`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `lesson_progress`
 --
 ALTER TABLE `lesson_progress`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `questions`
@@ -1137,13 +1172,13 @@ ALTER TABLE `quizzes`
 -- AUTO_INCREMENT for table `quiz_answers`
 --
 ALTER TABLE `quiz_answers`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -1155,7 +1190,7 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Constraints for dumped tables
