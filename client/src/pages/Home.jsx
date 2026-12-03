@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Search,
   Code2,
   Terminal,
   ClipboardList,
@@ -11,16 +10,15 @@ import {
   Users,
   Clock,
   CheckCircle2,
-  Sparkles,
   ShieldCheck,
-  X,
+  LayoutDashboard,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 const PLATFORM_FEATURES = [
   {
-    title: 'Monaco Live Sandbox',
+    title: 'Live Browser Code Sandbox',
     description:
       'Write HTML, CSS, and JavaScript side by side with an instant sandboxed preview and live console.',
     icon: Code2,
@@ -80,8 +78,6 @@ export default function Home() {
   const [courses, setCourses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
@@ -120,28 +116,10 @@ export default function Home() {
     return '/dashboard/student';
   };
 
-  const scrollToCourses = () => {
-    const target = document.getElementById('featured-courses');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleHeroSearch = (e) => {
-    e.preventDefault();
-    scrollToCourses();
-  };
-
   const filteredCourses = courses.filter((course) => {
-    const matchesCategory =
-      selectedCategory === 'all' || String(course.category_id) === String(selectedCategory);
-    const query = searchQuery.trim().toLowerCase();
-    const matchesQuery =
-      !query ||
-      course.title?.toLowerCase().includes(query) ||
-      course.description?.toLowerCase().includes(query) ||
-      course.category_name?.toLowerCase().includes(query);
-    return matchesCategory && matchesQuery;
+    return (
+      selectedCategory === 'all' || String(course.category_id) === String(selectedCategory)
+    );
   });
 
   const featuredCourses = filteredCourses.slice(0, 9);
@@ -150,7 +128,7 @@ export default function Home() {
   return (
     <div className="space-y-16">
       {/* ==========================================
-          HERO SECTION (Crystal-Clear Animated Banner + Ultra-Transparent Brand Glass)
+          HERO SECTION (Minimal, Open, Glassy Semi-Transparent Typography)
           ========================================== */}
       <section className="relative overflow-hidden border-b border-blue-900/30 dark:border-slate-800 bg-slate-950">
         {/* Layer 1: Full-Clarity Animated Background Banner Image */}
@@ -162,95 +140,35 @@ export default function Home() {
           />
         </div>
 
-        {/* Layer 2: Sheer Royal-Blue Brand Gradient Tint (Keeps Student Clear & Text Sharp) */}
+        {/* Layer 2: Soft Bottom-Weighted Brand Tint (Keeps Student Crystal Clear) */}
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-950/60 via-blue-950/35 to-blue-950/20 dark:from-slate-950/75 dark:via-blue-950/45 dark:to-slate-950/35"
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-950/35 via-blue-950/20 to-blue-950/25 dark:from-slate-950/55 dark:via-blue-950/30 dark:to-slate-950/40"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/60 via-transparent to-blue-950/25"
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/15 to-transparent"
           aria-hidden="true"
         />
 
-        {/* Layer 3: Foreground Hero Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Hero Copy inside Ultra-Transparent Glass Container */}
-          <div className="lg:col-span-7 animate-hero-enter">
-            <div className="bg-slate-950/20 dark:bg-slate-950/30 backdrop-blur-[2px] border border-white/25 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-blue-950/30 space-y-5 interactive-panel">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-blue-600/95 via-indigo-600/95 to-cyan-500/95 text-white text-xs font-bold uppercase tracking-wide shadow-md border border-cyan-300/30">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                Interactive Full-Stack &amp; AI Coding Platform
+        {/* Layer 3: Minimal Foreground Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12 lg:min-h-[450px] grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+          {/* Left Hero Copy: Box-Free, Glassy Semi-Transparent Title & Concise Lower Tagline */}
+          <div className="lg:col-span-7 pt-14 sm:pt-24 lg:pt-36 space-y-3 animate-hero-enter">
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.06] text-white/70 drop-shadow-[0_2px_12px_rgba(2,6,23,0.7)]">
+              Learn to Code by{' '}
+              <span className="bg-linear-to-r from-cyan-200/80 via-sky-200/80 to-amber-300/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(2,6,23,0.65)]">
+                Building
               </span>
+            </h1>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-black text-white tracking-tight leading-[1.08] drop-shadow-[0_3px_14px_rgba(2,6,23,0.85)]">
-                Learn to Code by{' '}
-                <span className="bg-linear-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(2,6,23,0.75)]">
-                  Building
-                </span>
-              </h1>
-
-              <p className="text-sm sm:text-base lg:text-lg text-white/95 leading-relaxed font-semibold drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
-                Master{' '}
-                <span className="text-amber-300 font-extrabold">
-                  HTML &amp; CSS, JavaScript, React, Python, Mobile App, AI &amp; ML, Git &amp;
-                  GitHub, Database &amp; SQL, and Node.js Backend
-                </span>{' '}
-                through structured lessons, a live code sandbox, auto-graded exercises, timed
-                exams, and QR-verified certificates.
-              </p>
-
-              {/* Course Discovery Search Bar */}
-              <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <div className="relative flex-1">
-                  <Search className="w-5 h-5 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search HTML, JavaScript, React, Python, Git, SQL, Node.js, AI..."
-                    className="w-full pl-11 pr-10 py-3 border-2 border-cyan-400/90 dark:border-cyan-400/80 ring-2 ring-blue-500/20 bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl text-sm font-medium shadow-lg shadow-blue-950/20 focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-cyan-400/35 transition"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl border-2 border-cyan-300/70 hover:border-amber-300 shadow-lg shadow-blue-950/35 transition-all duration-200 cursor-pointer shrink-0"
-                >
-                  <Search className="w-4 h-4" />
-                  <span>Find Courses</span>
-                </button>
-              </form>
-
-              {/* Primary CTA Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center gap-2 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-700 hover:via-indigo-700 hover:to-cyan-600 hover:-translate-y-0.5 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-blue-950/35 border border-cyan-300/30 transition-all duration-200"
-                >
-                  Explore All {totalCourseCount} Courses
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to={getDashboardPath()}
-                  className="inline-flex items-center gap-2 bg-slate-950/45 hover:bg-slate-950/65 backdrop-blur-xs border border-white/40 hover:border-amber-300 hover:-translate-y-0.5 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition-all duration-200"
-                >
-                  {user ? 'Go to My Dashboard' : 'Create Free Account'}
-                </Link>
-              </div>
-            </div>
+            <p className="max-w-lg text-xs sm:text-sm lg:text-base text-white/80 leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(2,6,23,0.85)]">
+              Master coding through structured lessons, a live code sandbox, auto-graded
+              exercises, timed exams, and QR-verified certificates.
+            </p>
           </div>
 
-          {/* Right Hero Interactive Visual Preview */}
-          <div className="lg:col-span-5 animate-hero-enter-delay">
+          {/* Right Hero Interactive Visual Preview + Compact Dashboard Button Underneath */}
+          <div className="lg:col-span-5 space-y-3 animate-hero-enter-delay">
             <div className="p-0.5 rounded-2xl bg-linear-to-br from-blue-500 via-cyan-400 to-amber-400 shadow-2xl shadow-blue-950/40 interactive-card">
               <div className="bg-slate-950/90 backdrop-blur-md text-slate-100 rounded-[14px] overflow-hidden">
                 <div className="bg-slate-900/90 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
@@ -296,6 +214,18 @@ export default function Home() {
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* Compact Dashboard / Free Account Button Below Live Preview */}
+            <div className="flex justify-end">
+              <Link
+                to={getDashboardPath()}
+                className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-950/60 hover:bg-blue-600 backdrop-blur-xs text-cyan-200 hover:text-white border border-cyan-300/45 hover:border-amber-300 shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
+                <span>{user ? 'Go to My Dashboard' : 'Create Free Account'}</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
             </div>
           </div>
         </div>
@@ -356,12 +286,9 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory('all');
-                setSearchQuery('');
-              }}
+              onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
-                selectedCategory === 'all' && !searchQuery
+                selectedCategory === 'all'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
@@ -374,10 +301,7 @@ export default function Home() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(String(cat.id));
-                    setSearchQuery('');
-                  }}
+                  onClick={() => setSelectedCategory(String(cat.id))}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
                     isSelected
                       ? 'bg-blue-600 text-white shadow-sm'
@@ -401,15 +325,12 @@ export default function Home() {
             <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
             <h3 className="text-base font-bold text-slate-900">No matching courses found</h3>
             <p className="text-sm text-slate-600">
-              Try a different keyword or switch back to all topics.
+              Try switching back to all topics to explore available courses.
             </p>
-            {(searchQuery || selectedCategory !== 'all') && (
+            {selectedCategory !== 'all' && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                }}
+                onClick={() => setSelectedCategory('all')}
                 className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer"
               >
                 Reset Filters

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   BookOpen,
@@ -12,14 +12,42 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 
+const TRACK_SEARCH_MAP = {
+  'html-css': 'HTML',
+  javascript: 'JavaScript',
+  react: 'React',
+  python: 'Python',
+  'mobile-app': 'Mobile',
+  'ai-ml': 'AI',
+  'git-github': 'Git',
+  'database-sql': 'Database',
+  'nodejs-backend': 'Node.js',
+};
+
 export default function Courses() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [courses, setCourses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState('');
+
+  const urlSearch = searchParams.get('search');
+  const urlTrack = searchParams.get('track');
+  const search = urlSearch !== null ? urlSearch : TRACK_SEARCH_MAP[urlTrack] || '';
+
+  const handleSearchChange = (value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('track');
+    if (value) {
+      nextParams.set('search', value);
+    } else {
+      nextParams.delete('search');
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -65,7 +93,7 @@ export default function Courses() {
   const hasActiveFilters = Boolean(search.trim() || selectedCategory || selectedDifficulty);
 
   const handleResetFilters = () => {
-    setSearch('');
+    setSearchParams({}, { replace: true });
     setSelectedCategory('');
     setSelectedDifficulty('');
   };
@@ -109,14 +137,14 @@ export default function Courses() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search HTML, JavaScript, React, Python, Git, SQL, Node.js..."
                 className="w-full pl-10 pr-9 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
               {search && (
                 <button
                   type="button"
-                  onClick={() => setSearch('')}
+                  onClick={() => handleSearchChange('')}
                   aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                 >
