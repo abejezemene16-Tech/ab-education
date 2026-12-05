@@ -302,6 +302,8 @@ npm run build
 - **API Hardening:** Protected with `helmet` HTTP security headers, strict CORS origin allowlisting, JSON body size limits, and `express-rate-limit` brute-force protection.
 - **Secret Hygiene:** Live `.env` files (including database credentials, JWT secrets, and Cloudinary API keys) are excluded via `.gitignore`; only sanitized `.env.example` templates are committed.
 
+![AB Education ER Diagram](./er-diagram.png)
+
 ---
 
 ## Author & License

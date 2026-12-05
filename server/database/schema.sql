@@ -1,5 +1,5 @@
 
--- This is sample comment in data base.
+-- This is sample comment in data base. 
 
 CREATE DATABASE IF NOT EXISTS ab_education
   CHARACTER SET utf8mb4
