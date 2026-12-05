@@ -193,6 +193,7 @@ main a.rounded-2xl:hover {
    ========================================== */
 @media screen {
   :root {
+    --page-bg-light: #e7ebef;
     --brand-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0284c7 100%);
     --brand-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #0369a1 100%);
     --brand-accent-gradient: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #f59e0b 100%);
@@ -204,11 +205,11 @@ main a.rounded-2xl:hover {
   }
 
   body {
-    background-color: #f8fafc;
+    background-color: var(--page-bg-light);
     background-image:
-      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.07) 0px, transparent 45%),
-      radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.04) 0px, transparent 45%),
+      radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.03) 0px, transparent 45%);
     background-attachment: fixed;
   }
 

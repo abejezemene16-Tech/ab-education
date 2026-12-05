@@ -28,7 +28,7 @@ function AppLayout() {
     <div
       className={`${
         isMaterialReader ? 'h-dvh overflow-hidden' : 'min-h-screen'
-      } flex flex-col overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 print:bg-white print:text-slate-900`}
+      } flex flex-col overflow-x-clip bg-transparent text-slate-900 dark:text-slate-100 transition-colors duration-200 print:bg-white print:text-slate-900`}
     >
       <Navbar />
       <main className={`flex-1 ${isMaterialReader ? 'min-h-0 flex flex-col' : ''}`}>

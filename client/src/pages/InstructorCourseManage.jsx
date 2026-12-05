@@ -29,7 +29,7 @@ const RULE_TYPES = [
   { value: 'html_contains', label: 'HTML Code contains' },
   { value: 'css_property', label: 'CSS Property used (e.g. color, display)' },
   { value: 'css_contains', label: 'CSS Code contains (e.g. display: flex)' },
-  { value: 'js_contains', label: 'JS Code contains (e.g. addEventListener)' },
+  { value: 'js_contains',  label: 'JS Code contains (e.g. addEventListener)' },
   { value: 'console_output', label: 'Console Output contains' },
 ];
 
