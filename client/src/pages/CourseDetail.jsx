@@ -203,7 +203,7 @@ export default function CourseDetail() {
           ========================================== */}
       <div className="bg-white border border-slate-200 rounded-3xl shadow-md overflow-hidden interactive-panel">
         {/* Clean Uncropped 16:9 Interactive Banner (Zero Obstruction Over "ONLINE") */}
-        <div className="group relative w-full aspect-video max-h-[460px] overflow-hidden bg-slate-950 flex items-center justify-center">
+        <div className="group relative w-full aspect-video max-h-115 overflow-hidden bg-slate-950 flex items-center justify-center">
           {course.thumbnail_url ? (
             <>
               {/* Subtle Blurred Ambient Fill on Ultra-Wide Screens */}

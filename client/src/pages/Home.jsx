@@ -151,7 +151,7 @@ export default function Home() {
         />
 
         {/* Layer 3: Minimal Foreground Hero Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12 lg:min-h-[450px] grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12lg:min-h-112.5 grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           {/* Left Hero Copy: Box-Free, Glassy Semi-Transparent Title & Concise Lower Tagline */}
           <div className="lg:col-span-7 pt-14 sm:pt-24 lg:pt-36 space-y-3 animate-hero-enter">
             <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.06] text-white/70 drop-shadow-[0_2px_12px_rgba(2,6,23,0.7)]">
