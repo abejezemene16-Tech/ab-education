@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // አፑ ሲከፈት Token ካለ የገባውን ተጠቃሚ መረጃ ከ Backend ያመጣል
   useEffect(() => {
     const loadUser = async () => {
       const token = localStorage.getItem('token');
@@ -37,6 +36,13 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
+  const googleLogin = async (credential, role = 'student') => {
+    const res = await api.post('/auth/google', { credential, role });
+    localStorage.setItem('token', res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
+  };
+
   const register = async (full_name, email, password, role = 'student') => {
     const res = await api.post('/auth/register', {
       full_name,
@@ -44,9 +50,23 @@ export function AuthProvider({ children }) {
       password,
       role,
     });
+    if (res.data.token && res.data.user) {
+      localStorage.setItem('token', res.data.token);
+      setUser(res.data.user);
+    }
+    return res.data;
+  };
+
+  const verifyEmail = async (email, code) => {
+    const res = await api.post('/auth/verify-email', { email, code });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
     return res.data.user;
+  };
+
+  const resendVerification = async (email) => {
+    const res = await api.post('/auth/resend-verification', { email });
+    return res.data;
   };
 
   const logout = () => {
@@ -56,7 +76,17 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, setUser, loading, login, register, logout }}
+      value={{
+        user,
+        setUser,
+        loading,
+        login,
+        googleLogin,
+        register,
+        verifyEmail,
+        resendVerification,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
