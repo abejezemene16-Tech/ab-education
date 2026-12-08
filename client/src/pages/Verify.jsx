@@ -180,7 +180,15 @@ function OfficialSealStamp() {
         >
           AB
         </text>
-        <text x="90" y="117" textAnchor="middle" fill="#facc15" fontSize="7.5" fontWeight="800" letterSpacing="1.6">
+        <text
+          x="90"
+          y="117"
+          textAnchor="middle"
+          fill="#facc15"
+          fontSize="7.5"
+          fontWeight="800"
+          letterSpacing="1.6"
+        >
           ACADEMY
         </text>
       </svg>
@@ -329,13 +337,13 @@ export default function Verify() {
       {/* Valid Graduation Certificate View + Printable A4 Landscape Diploma */}
       {showResult && certificate && (
         <div className="space-y-5 print:space-y-0">
-          {/* Verified Status & Print/Download PDF Actions (በ Print ጊዜ ይደበቃል) */}
-          <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
-            <div className="flex items-center gap-2.5 text-blue-950 dark:text-white">
-              <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-yellow-400 shrink-0" />
+          {/* Verified Status (Soft Green) & Print/Download PDF Actions (በ Print ጊዜ ይደበቃል) */}
+          <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+            <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-200">
+              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
                 <p className="text-sm font-bold">Authentic AB Education Graduation Certificate</p>
-                <p className="text-xs text-slate-600 dark:text-blue-200">
+                <p className="text-xs text-emerald-700 dark:text-emerald-300">
                   Tip: Choose <strong>Save as PDF</strong> (Landscape) + enable{' '}
                   <strong>Background graphics</strong> for crisp full-color export.
                 </p>
@@ -346,7 +354,7 @@ export default function Verify() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 hover:bg-blue-100 dark:hover:bg-slate-800 text-blue-700 dark:text-yellow-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Link Copied!' : 'Copy Verify Link'}
