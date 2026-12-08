@@ -445,7 +445,9 @@ export default function Home() {
           BOTTOM CALL TO ACTION BANNER (Clean Flat Blue + Yellow + White)
           ========================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
         <div className="bg-blue-600 dark:bg-blue-900 border-t-4 border-yellow-400 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm interactive-panel">
+
           <div className="space-y-2 max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Ready to Start Building Real Projects?
