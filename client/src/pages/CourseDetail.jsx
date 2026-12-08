@@ -18,6 +18,8 @@ import {
   X,
   Sparkles,
   GraduationCap,
+  Settings,
+  ShieldCheck,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -190,13 +192,56 @@ export default function CourseDetail() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      <Link
-        to="/courses"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-400 transition"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Courses
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            to="/courses"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-400 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Courses
+          </Link>
+          {user?.role === 'admin' && (
+            <Link
+              to="/dashboard/admin"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-cyan-400 hover:underline"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Admin Control Center
+            </Link>
+          )}
+        </div>
+
+        {isOwnerOrAdmin && (
+          <Link
+            to={`/instructor/courses/${course.id}/manage`}
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            Manage Course Content
+          </Link>
+        )}
+      </div>
+
+      {/* Draft Preview Notice for Admin / Owner */}
+      {course.status === 'draft' && isOwnerOrAdmin && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 px-5 py-3.5 rounded-2xl text-sm">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>
+              <strong>Draft Preview Mode:</strong> This course is currently unpublished. You have
+              full access to inspect its modules, lessons, exercises, and exams.
+            </span>
+          </div>
+          <Link
+            to={`/instructor/courses/${course.id}/manage`}
+            className="inline-flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            Edit / Publish
+          </Link>
+        </div>
+      )}
 
       {/* ==========================================
           HERO CARD: FULL UNCROPPED INTERACTIVE BANNER ABOVE DESCRIPTION
@@ -254,6 +299,11 @@ export default function CourseDetail() {
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-slate-950">
                 {course.difficulty}
               </span>
+              {course.status === 'draft' && (
+                <span className="text-xs font-bold uppercase px-3 py-1 rounded-full bg-rose-500/90 text-white">
+                  Draft
+                </span>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {course.title}
@@ -364,7 +414,9 @@ export default function CourseDetail() {
                   ? 'Lessons Coming Soon'
                   : progress?.completed_lessons > 0
                     ? 'Continue Learning'
-                    : 'Start Learning'}
+                    : isOwnerOrAdmin && !progress?.isEnrolled
+                      ? 'Preview Lessons'
+                      : 'Start Learning'}
               </button>
             ) : (
               <button
@@ -379,6 +431,16 @@ export default function CourseDetail() {
                     ? 'Enroll for Free'
                     : 'Sign In to Enroll'}
               </button>
+            )}
+
+            {isOwnerOrAdmin && (
+              <Link
+                to={`/instructor/courses/${course.id}/manage`}
+                className="w-full inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200 dark:border-slate-700 text-blue-700 dark:text-cyan-300 font-bold text-sm py-2.5 rounded-xl transition"
+              >
+                <Settings className="w-4 h-4" />
+                Manage Modules, Lessons &amp; Exams
+              </Link>
             )}
 
             {message.text && (

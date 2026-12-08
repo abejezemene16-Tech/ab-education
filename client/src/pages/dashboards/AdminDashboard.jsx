@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   Users,
@@ -19,9 +19,15 @@ import {
   X,
   GraduationCap,
   UserCheck,
+  UserPlus,
+  Eye,
+  EyeOff,
+  Check,
+  Settings,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import FileUploadButton from '../../components/FileUploadButton';
 
 const TABS = [
   { id: 'overview', label: 'Analytics', icon: BarChart3 },
@@ -32,8 +38,30 @@ const TABS = [
   { id: 'reports', label: 'Moderation', icon: Flag },
 ];
 
+const INITIAL_USER_FORM = {
+  full_name: '',
+  email: '',
+  password: '',
+  role: 'student',
+  bio: '',
+  is_active: true,
+};
+
+const INITIAL_COURSE_FORM = {
+  title: '',
+  category_id: '',
+  instructor_id: '',
+  difficulty: 'Beginner',
+  status: 'draft',
+  estimated_duration: '',
+  description: '',
+  objectives: '',
+  thumbnail_url: '',
+};
+
 export default function AdminDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -49,12 +77,26 @@ export default function AdminDashboard() {
   const [certificates, setCertificates] = useState([]);
   const [reports, setReports] = useState([]);
 
-  // Filters & Forms
+  // Filters & Category Form
   const [userSearch, setUserSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [certSearch, setCertSearch] = useState('');
   const [newCategory, setNewCategory] = useState({ name: '', description: '' });
   const [creatingCat, setCreatingCat] = useState(false);
+
+  // Add New User Modal
+  const [userModalOpen, setUserModalOpen] = useState(false);
+  const [userForm, setUserForm] = useState({ ...INITIAL_USER_FORM });
+  const [showUserPassword, setShowUserPassword] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [userModalError, setUserModalError] = useState('');
+
+  // Create New Course Modal
+  const [courseModalOpen, setCourseModalOpen] = useState(false);
+  const [courseForm, setCourseForm] = useState({ ...INITIAL_COURSE_FORM });
+  const [openBuilderAfterCreate, setOpenBuilderAfterCreate] = useState(true);
+  const [creatingCourse, setCreatingCourse] = useState(false);
+  const [courseModalError, setCourseModalError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -99,9 +141,75 @@ export default function AdminDashboard() {
 
   const showNotice = (type, text) => setFeedback({ type, text });
 
+  // Strong Password Policy (5-Point Live Checklist)
+  const passwordChecks = [
+    { label: 'At least 8 characters', passed: userForm.password.length >= 8 },
+    { label: 'Uppercase letter (A-Z)', passed: /[A-Z]/.test(userForm.password) },
+    { label: 'Lowercase letter (a-z)', passed: /[a-z]/.test(userForm.password) },
+    { label: 'At least one number (0-9)', passed: /[0-9]/.test(userForm.password) },
+    { label: 'Special character (!@#$...)', passed: /[^A-Za-z0-9]/.test(userForm.password) },
+  ];
+  const isPasswordStrong = passwordChecks.every((rule) => rule.passed);
+
+  // Instructors & Admins eligible for course assignment
+  const assignableInstructors = users.filter(
+    (u) => u.role === 'instructor' || u.role === 'admin'
+  );
+
+  // ==========================================
+  // MODAL OPENERS
+  // ==========================================
+  const openAddUserModal = () => {
+    setUserForm({ ...INITIAL_USER_FORM });
+    setShowUserPassword(false);
+    setUserModalError('');
+    setUserModalOpen(true);
+  };
+
+  const openCreateCourseModal = () => {
+    const defaultCategoryId = categories[0]?.id ? String(categories[0].id) : '';
+    const defaultInstructorId = user?.id
+      ? String(user.id)
+      : assignableInstructors[0]?.id
+        ? String(assignableInstructors[0].id)
+        : '';
+
+    setCourseForm({
+      ...INITIAL_COURSE_FORM,
+      category_id: defaultCategoryId,
+      instructor_id: defaultInstructorId,
+    });
+    setOpenBuilderAfterCreate(true);
+    setCourseModalError('');
+    setCourseModalOpen(true);
+  };
+
   // ==========================================
   // USER HANDLERS
   // ==========================================
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    setUserModalError('');
+
+    if (!isPasswordStrong) {
+      setUserModalError('Please satisfy all 5 password strength requirements.');
+      return;
+    }
+
+    setCreatingUser(true);
+    try {
+      const res = await api.post('/admin/users', userForm);
+      setUserModalOpen(false);
+      setActiveTab('users');
+      showNotice('success', res.data.message || 'User account created successfully!');
+      setRefreshKey((k) => k + 1);
+    } catch (err) {
+      setUserModalError(err.response?.data?.message || 'Failed to create user account.');
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
   const handleRoleChange = async (targetUser, nextRole) => {
     if (targetUser.role === nextRole) return;
     try {
@@ -147,6 +255,46 @@ export default function AdminDashboard() {
   // ==========================================
   // COURSE HANDLERS
   // ==========================================
+  const handleCreateCourse = async (e) => {
+    e.preventDefault();
+    setCourseModalError('');
+
+    if (!courseForm.category_id) {
+      setCourseModalError('Please select a category (create one in Categories tab if empty).');
+      return;
+    }
+
+    setCreatingCourse(true);
+    try {
+      const payload = {
+        ...courseForm,
+        category_id: Number(courseForm.category_id),
+        instructor_id: courseForm.instructor_id ? Number(courseForm.instructor_id) : undefined,
+      };
+
+      const res = await api.post('/courses', payload);
+      const createdCourse = res.data.course;
+
+      setCourseModalOpen(false);
+      showNotice('success', `Course "${createdCourse.title}" created successfully!`);
+      setRefreshKey((k) => k + 1);
+
+      if (openBuilderAfterCreate && createdCourse?.id) {
+        navigate(`/instructor/courses/${createdCourse.id}/manage`);
+      } else {
+        setActiveTab('courses');
+      }
+    } catch (err) {
+      setCourseModalError(
+        err.response?.data?.message ||
+          err.response?.data?.errors?.[0]?.msg ||
+          'Failed to create course.'
+      );
+    } finally {
+      setCreatingCourse(false);
+    }
+  };
+
   const handleToggleCourseStatus = async (course) => {
     const nextStatus = course.status === 'published' ? 'draft' : 'published';
     try {
@@ -309,8 +457,8 @@ export default function AdminDashboard() {
       {/* Header Banner */}
       <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-cyan-50/85 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
         <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
+        <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex-1 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
               Admin Control Center
@@ -320,16 +468,35 @@ export default function AdminDashboard() {
               <span className="brand-text-gradient">{user?.full_name}</span>
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Manage users, roles, courses, categories, certificates, and content moderation.
+              Create &amp; manage users, courses, modules, lessons, exams, categories, and reports.
             </p>
           </div>
-          <Link
-            to="/profile"
-            className="inline-flex items-center gap-2 bg-white dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-blue-800 dark:text-cyan-300 font-bold text-sm px-4 py-2.5 rounded-xl shadow-xs hover:-translate-y-0.5 transition self-start sm:self-auto"
-          >
-            <UserCog className="w-4 h-4" />
-            Edit Profile
-          </Link>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={openAddUserModal}
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm hover:-translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              Add New User
+            </button>
+            <button
+              type="button"
+              onClick={openCreateCourseModal}
+              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm hover:-translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Create New Course
+            </button>
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-blue-800 dark:text-cyan-300 font-bold text-xs px-3 py-2 rounded-xl shadow-xs hover:-translate-y-0.5 transition whitespace-nowrap"
+            >
+              <UserCog className="w-3.5 h-3.5" />
+              Edit Profile
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -562,16 +729,26 @@ export default function AdminDashboard() {
                     className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
-                <select
-                  value={roleFilter}
-                  onChange={(e) => setRoleFilter(e.target.value)}
-                  className="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                >
-                  <option value="all">All Roles ({users.length})</option>
-                  <option value="student">Students</option>
-                  <option value="instructor">Instructors</option>
-                  <option value="admin">Admins</option>
-                </select>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <select
+                    value={roleFilter}
+                    onChange={(e) => setRoleFilter(e.target.value)}
+                    className="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  >
+                    <option value="all">All Roles ({users.length})</option>
+                    <option value="student">Students</option>
+                    <option value="instructor">Instructors</option>
+                    <option value="admin">Admins</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={openAddUserModal}
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-xs transition cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Add New User
+                  </button>
+                </div>
               </div>
 
               <div className="overflow-x-auto">
@@ -660,20 +837,28 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 3: COURSE MODERATION
+              TAB 3: COURSE MODERATION & MANAGEMENT
               ========================================== */}
           {activeTab === 'courses' && (
             <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
               <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-              <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base font-extrabold text-slate-900">
                   All Platform Courses ({courses.length})
                 </h2>
+                <button
+                  type="button"
+                  onClick={openCreateCourseModal}
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create New Course
+                </button>
               </div>
 
               {courses.length === 0 ? (
                 <div className="p-10 text-center text-sm text-slate-500">
-                  No courses created yet.
+                  No courses created yet. Click &quot;Create New Course&quot; to add one.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -682,7 +867,7 @@ export default function AdminDashboard() {
                       <tr>
                         <th className="px-5 py-3.5">Course</th>
                         <th className="px-5 py-3.5">Instructor</th>
-                        <th className="px-5 py-3.5">Metrics</th>
+                        <th className="px-5 py-3.5">Content &amp; Students</th>
                         <th className="px-5 py-3.5">Status</th>
                         <th className="px-5 py-3.5 text-right">Actions</th>
                       </tr>
@@ -703,7 +888,9 @@ export default function AdminDashboard() {
                             {c.instructor_name}
                           </td>
                           <td className="px-5 py-3.5 text-xs text-slate-600">
-                            {c.lesson_count} lessons • {c.student_count} students
+                            {c.module_count ?? 0} modules • {c.lesson_count} lessons •{' '}
+                            {c.exercise_count ?? 0} labs • {c.quiz_count ?? 0} exams •{' '}
+                            {c.student_count} students
                           </td>
                           <td className="px-5 py-3.5">
                             <span
@@ -716,7 +903,21 @@ export default function AdminDashboard() {
                               {c.status}
                             </span>
                           </td>
-                          <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                          <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <Link
+                              to={`/courses/${c.id}`}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg transition"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              View
+                            </Link>
+                            <Link
+                              to={`/instructor/courses/${c.id}/manage`}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
+                            >
+                              <Settings className="w-3.5 h-3.5" />
+                              Manage
+                            </Link>
                             <button
                               type="button"
                               onClick={() => handleToggleCourseStatus(c)}
@@ -724,12 +925,6 @@ export default function AdminDashboard() {
                             >
                               {c.status === 'published' ? 'Unpublish' : 'Publish'}
                             </button>
-                            <Link
-                              to={`/instructor/courses/${c.id}/manage`}
-                              className="text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
-                            >
-                              Manage
-                            </Link>
                             <button
                               type="button"
                               onClick={() => handleDeleteCourse(c)}
@@ -996,6 +1191,422 @@ export default function AdminDashboard() {
             </div>
           )}
         </>
+      )}
+
+      {/* ==========================================
+          MODAL 1: ADD NEW USER (STUDENT / INSTRUCTOR / ADMIN)
+          ========================================== */}
+      {userModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                    Admin User Creation
+                  </span>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    Add New User Account
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUserModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {userModalError && (
+                <div className="flex items-center gap-2 text-xs font-medium bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-3.5 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{userModalError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleCreateUser} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    value={userForm.full_name}
+                    onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
+                    placeholder="e.g. Selamawit Tadesse"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={userForm.email}
+                      onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
+                      placeholder="user@abeducation.com"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Account Role *
+                    </label>
+                    <select
+                      value={userForm.role}
+                      onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="student">Student</option>
+                      <option value="instructor">Instructor</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Password (Strong Policy) *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showUserPassword ? 'text' : 'password'}
+                      required
+                      value={userForm.password}
+                      onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                      placeholder="Create a strong password..."
+                      className="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowUserPassword((prev) => !prev)}
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showUserPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                    {passwordChecks.map((rule) => (
+                      <div
+                        key={rule.label}
+                        className={`flex items-center gap-1.5 text-[11px] font-medium ${
+                          rule.passed
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        <Check
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            rule.passed ? 'opacity-100' : 'opacity-30'
+                          }`}
+                        />
+                        <span>{rule.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Short Bio (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={userForm.bio}
+                    onChange={(e) => setUserForm({ ...userForm, bio: e.target.value })}
+                    placeholder="Instructor specialty or student note..."
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={userForm.is_active}
+                    onChange={(e) => setUserForm({ ...userForm, is_active: e.target.checked })}
+                    className="w-4 h-4 accent-blue-600 rounded"
+                  />
+                  Account is active &amp; email pre-verified immediately
+                </label>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setUserModalOpen(false)}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creatingUser || !isPasswordStrong}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    {creatingUser ? 'Creating...' : 'Create User'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================
+          MODAL 2: CREATE NEW COURSE (ADMIN SUPERPOWER)
+          ========================================== */}
+      {courseModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                    Admin Course Creation
+                  </span>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    Create New Course
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCourseModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {courseModalError && (
+                <div className="flex items-center gap-2 text-xs font-medium bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-3.5 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{courseModalError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleCreateCourse} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Course Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={3}
+                    value={courseForm.title}
+                    onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
+                    placeholder="e.g. Modern Node.js & REST APIs"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Category *
+                    </label>
+                    <select
+                      required
+                      value={courseForm.category_id}
+                      onChange={(e) =>
+                        setCourseForm({ ...courseForm, category_id: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      {categories.length === 0 && <option value="">No categories available</option>}
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Assign Instructor *
+                    </label>
+                    <select
+                      value={courseForm.instructor_id}
+                      onChange={(e) =>
+                        setCourseForm({ ...courseForm, instructor_id: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      {assignableInstructors.map((inst) => (
+                        <option key={inst.id} value={inst.id}>
+                          {inst.full_name} ({inst.role})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Difficulty
+                    </label>
+                    <select
+                      value={courseForm.difficulty}
+                      onChange={(e) =>
+                        setCourseForm({ ...courseForm, difficulty: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Status
+                    </label>
+                    <select
+                      value={courseForm.status}
+                      onChange={(e) => setCourseForm({ ...courseForm, status: e.target.value })}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="published">Published</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Duration
+                    </label>
+                    <input
+                      type="text"
+                      value={courseForm.estimated_duration}
+                      onChange={(e) =>
+                        setCourseForm({ ...courseForm, estimated_duration: e.target.value })
+                      }
+                      placeholder="e.g. 6 Weeks"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Course Description * (min 10 chars)
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    minLength={10}
+                    value={courseForm.description}
+                    onChange={(e) =>
+                      setCourseForm({ ...courseForm, description: e.target.value })
+                    }
+                    placeholder="Describe what learners will build and master in this course..."
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Learning Objectives (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={courseForm.objectives}
+                    onChange={(e) => setCourseForm({ ...courseForm, objectives: e.target.value })}
+                    placeholder="• Understand core concepts&#10;• Build interactive projects"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Course Banner (Upload or Paste URL)
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={courseForm.thumbnail_url}
+                      onChange={(e) =>
+                        setCourseForm({ ...courseForm, thumbnail_url: e.target.value })
+                      }
+                      placeholder="/courses/javascript.jpg or https://..."
+                      className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <FileUploadButton
+                      endpoint="/upload/thumbnail"
+                      accept="image/*"
+                      label="Upload Banner"
+                      onSuccess={(data) => {
+                        setCourseForm((prev) => ({ ...prev, thumbnail_url: data.url }));
+                        setCourseModalError('');
+                      }}
+                      onError={(msg) => setCourseModalError(msg)}
+                    />
+                  </div>
+                  {courseForm.thumbnail_url && (
+                    <div className="mt-2.5 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-w-xs bg-slate-950">
+                      <img
+                        src={courseForm.thumbnail_url}
+                        alt="Course banner preview"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={openBuilderAfterCreate}
+                    onChange={(e) => setOpenBuilderAfterCreate(e.target.checked)}
+                    className="w-4 h-4 accent-blue-600 rounded"
+                  />
+                  Immediately open Course Builder to add Modules, Lessons, Exercises &amp; Quizzes
+                </label>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setCourseModalOpen(false)}
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creatingCourse}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {creatingCourse
+                      ? 'Creating...'
+                      : openBuilderAfterCreate
+                        ? 'Create & Build Content'
+                        : 'Create Course'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

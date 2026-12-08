@@ -6,8 +6,15 @@ const { verifyToken, checkRole } = require('../middleware/authMiddleware');
 
 const courseValidation = [
   body('category_id').isInt({ min: 1 }).withMessage('Valid category is required.'),
+  body('instructor_id')
+    .optional({ nullable: true, checkFalsy: true })
+    .isInt({ min: 1 })
+    .withMessage('Valid instructor ID is required.'),
   body('title').trim().isLength({ min: 3, max: 200 }).withMessage('Title must be 3-200 characters.'),
-  body('description').trim().isLength({ min: 10 }).withMessage('Description must be at least 10 characters.'),
+  body('description')
+    .trim()
+    .isLength({ min: 10 })
+    .withMessage('Description must be at least 10 characters.'),
   body('difficulty')
     .optional()
     .isIn(['Beginner', 'Intermediate', 'Advanced'])
@@ -21,7 +28,7 @@ const courseValidation = [
 // Public Catalog
 router.get('/', courseController.getAllCourses);
 
-// Instructor/Admin own courses (MUST be before /:id)
+// Instructor/Admin courses (MUST be before /:id)
 router.get(
   '/my-courses',
   verifyToken,
@@ -29,7 +36,7 @@ router.get(
   courseController.getMyCourses
 );
 
-// Single course detail (by id or slug)
+// Single course detail (by id or slug — works for Draft & Published)
 router.get('/:id', courseController.getCourseById);
 
 // Create, Update, Delete (Instructor & Admin only)

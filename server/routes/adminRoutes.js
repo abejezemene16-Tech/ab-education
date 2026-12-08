@@ -14,6 +14,7 @@ router.get('/stats', adminController.getDashboardStats);
 
 // User & Role Management
 router.get('/users', adminController.getAllUsers);
+router.post('/users', adminController.createUser);
 router.patch('/users/:id', adminController.updateUser);
 router.delete('/users/:id', adminController.deleteUser);
 

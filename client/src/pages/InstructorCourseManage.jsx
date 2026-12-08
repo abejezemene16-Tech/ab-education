@@ -18,8 +18,11 @@ import {
   ListChecks,
   Clock,
   Sparkles,
+  Eye,
+  ShieldCheck,
 } from 'lucide-react';
 import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 import FileUploadButton from '../components/FileUploadButton';
 
 const RULE_TYPES = [
@@ -29,7 +32,7 @@ const RULE_TYPES = [
   { value: 'html_contains', label: 'HTML Code contains' },
   { value: 'css_property', label: 'CSS Property used (e.g. color, display)' },
   { value: 'css_contains', label: 'CSS Code contains (e.g. display: flex)' },
-  { value: 'js_contains',  label: 'JS Code contains (e.g. addEventListener)' },
+  { value: 'js_contains', label: 'JS Code contains (e.g. addEventListener)' },
   { value: 'console_output', label: 'Console Output contains' },
 ];
 
@@ -45,8 +48,14 @@ const INITIAL_QUESTION_FORM = {
 
 export default function InstructorCourseManage() {
   const { courseId } = useParams();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const backPath = isAdmin ? '/dashboard/admin' : '/dashboard/instructor';
+  const backLabel = isAdmin ? 'Back to Admin Control Center' : 'Back to Instructor Studio';
+
   const [course, setCourse] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [instructors, setInstructors] = useState([]);
   const [exercises, setExercises] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -112,11 +121,16 @@ export default function InstructorCourseManage() {
 
     const loadCourse = async () => {
       try {
-        const [courseRes, catRes, exRes, quizRes] = await Promise.all([
+        const usersPromise = isAdmin
+          ? api.get('/admin/users').catch(() => ({ data: { users: [] } }))
+          : Promise.resolve({ data: { users: [] } });
+
+        const [courseRes, catRes, exRes, quizRes, usersRes] = await Promise.all([
           api.get(`/courses/${courseId}`),
           api.get('/categories'),
           api.get(`/exercises/course/${courseId}`),
           api.get(`/quizzes/course/${courseId}`),
+          usersPromise,
         ]);
         if (!isMounted) return;
 
@@ -125,8 +139,14 @@ export default function InstructorCourseManage() {
         setCategories(catRes.data.categories || []);
         setExercises(exRes.data.exercises || []);
         setQuizzes(quizRes.data.quizzes || []);
+        setInstructors(
+          (usersRes.data.users || []).filter(
+            (u) => u.role === 'instructor' || u.role === 'admin'
+          )
+        );
         setSettingsForm({
           category_id: String(c.category_id),
+          instructor_id: String(c.instructor_id),
           title: c.title || '',
           description: c.description || '',
           objectives: c.objectives || '',
@@ -149,7 +169,7 @@ export default function InstructorCourseManage() {
     return () => {
       isMounted = false;
     };
-  }, [courseId, refreshKey]);
+  }, [courseId, refreshKey, isAdmin]);
 
   const allCourseLessons = course?.modules?.flatMap((m) => m.lessons || []) || [];
 
@@ -565,10 +585,14 @@ export default function InstructorCourseManage() {
     e.preventDefault();
     setSavingSettings(true);
     try {
-      await api.put(`/courses/${courseId}`, {
+      const payload = {
         ...settingsForm,
         category_id: Number(settingsForm.category_id),
-      });
+      };
+      if (isAdmin && settingsForm.instructor_id) {
+        payload.instructor_id = Number(settingsForm.instructor_id);
+      }
+      await api.put(`/courses/${courseId}`, payload);
       setFeedback({ type: 'success', text: 'Course settings updated!' });
       setRefreshKey((prev) => prev + 1);
     } catch (err) {
@@ -594,10 +618,10 @@ export default function InstructorCourseManage() {
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-slate-600 mb-4">Course not found.</p>
         <Link
-          to="/dashboard/instructor"
+          to={backPath}
           className="text-blue-600 dark:text-cyan-400 font-semibold hover:underline"
         >
-          Back to Instructor Dashboard
+          {backLabel}
         </Link>
       </div>
     );
@@ -610,18 +634,31 @@ export default function InstructorCourseManage() {
         <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
         <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2">
-            <Link
-              to="/dashboard/instructor"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-cyan-400 hover:underline"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Instructor Studio
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to={backPath}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-cyan-400 hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                {backLabel}
+              </Link>
+              <Link
+                to={`/courses/${course.id}`}
+                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Preview Course
+              </Link>
+            </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
-                <Sparkles className="w-3 h-3 text-amber-500" />
-                Course Builder
+                {isAdmin ? (
+                  <ShieldCheck className="w-3 h-3 text-amber-500" />
+                ) : (
+                  <Sparkles className="w-3 h-3 text-amber-500" />
+                )}
+                {isAdmin ? 'Admin Course Manager' : 'Course Builder'}
               </span>
               <span
                 className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
@@ -632,6 +669,11 @@ export default function InstructorCourseManage() {
               >
                 {course.status}
               </span>
+              {course.instructor_name && (
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-300">
+                  Instructor: <strong>{course.instructor_name}</strong>
+                </span>
+              )}
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -804,6 +846,13 @@ export default function InstructorCourseManage() {
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
+                            <Link
+                              to={`/courses/${course.id}/lessons/${lesson.id}`}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg transition"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              View
+                            </Link>
                             <button
                               type="button"
                               onClick={() => openEditLesson(lesson.id, mod.id)}
@@ -1075,6 +1124,27 @@ export default function InstructorCourseManage() {
                 </select>
               </div>
 
+              {isAdmin && instructors.length > 0 && (
+                <div className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Assigned Instructor (Admin Only)
+                  </label>
+                  <select
+                    value={settingsForm.instructor_id}
+                    onChange={(e) =>
+                      setSettingsForm({ ...settingsForm, instructor_id: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  >
+                    {instructors.map((inst) => (
+                      <option key={inst.id} value={inst.id}>
+                        {inst.full_name} ({inst.role})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Difficulty</label>
                 <select
@@ -1142,7 +1212,7 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
                     }
-                    placeholder="/courses/react.jpg or https://res.cloudinary.com/..."
+                    placeholder="/courses/react.jpg or [https://res.cloudinary.com/](https://res.cloudinary.com/)..."
                     className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <FileUploadButton
@@ -1342,7 +1412,6 @@ export default function InstructorCourseManage() {
                           key={mat.id}
                           className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
                         >
-
                           <Link
                             to={`/materials/${mat.id}`}
                             target="_blank"
@@ -1356,7 +1425,6 @@ export default function InstructorCourseManage() {
                             </span>
                           </Link>
 
-
                           <button
                             type="button"
                             onClick={() => handleDeleteMaterial(mat.id)}
@@ -1368,8 +1436,6 @@ export default function InstructorCourseManage() {
                       ))}
                     </div>
                   )}
-
-
 
                   <form onSubmit={handleAddMaterial} className="space-y-2.5">
                     <div className="grid sm:grid-cols-12 gap-2.5">

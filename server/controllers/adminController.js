@@ -1,3 +1,9 @@
+let bcrypt;
+try {
+  bcrypt = require('bcryptjs');
+} catch {
+  bcrypt = require('bcrypt');
+}
 const pool = require('../config/db');
 
 // ከ Category ስም ንጹህ URL slug መፍጠሪያ (ለምሳሌ: "Node.js & Express" -> "nodejs-express")
@@ -9,6 +15,18 @@ const slugify = (text) =>
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
+
+// Strong Password Policy (5-Point Check)
+const isStrongPassword = (password) => {
+  if (typeof password !== 'string') return false;
+  return (
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+};
 
 // ==========================================
 // 1. PLATFORM OVERVIEW STATISTICS & ANALYTICS
@@ -102,6 +120,7 @@ exports.getAllUsers = async (req, res) => {
         u.full_name,
         u.email,
         u.is_active,
+        u.email_verified,
         u.created_at,
         r.name AS role,
         (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS enrolled_courses,
@@ -115,6 +134,7 @@ exports.getAllUsers = async (req, res) => {
       users: users.map((u) => ({
         ...u,
         is_active: Boolean(u.is_active),
+        email_verified: Boolean(u.email_verified),
         enrolled_courses: Number(u.enrolled_courses) || 0,
         created_courses: Number(u.created_courses) || 0,
       })),
@@ -122,6 +142,99 @@ exports.getAllUsers = async (req, res) => {
   } catch (error) {
     console.error('Admin get users error:', error);
     res.status(500).json({ message: 'Failed to load users.' });
+  }
+};
+
+// አዲስ ተጠቃሚ መፍጠር (Student / Instructor / Admin) — በ Admin Dashboard
+exports.createUser = async (req, res) => {
+  try {
+    const {
+      full_name,
+      email,
+      password,
+      role = 'student',
+      bio = '',
+      is_active = true,
+    } = req.body;
+
+    if (!full_name || full_name.trim().length < 2) {
+      return res.status(400).json({ message: 'Full name must be at least 2 characters.' });
+    }
+
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Please provide a valid email address.' });
+    }
+
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({
+        message:
+          'Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.',
+      });
+    }
+
+    const validRoles = ['student', 'instructor', 'admin'];
+    if (!validRoles.includes(role)) {
+      return res.status(400).json({ message: 'Role must be student, instructor, or admin.' });
+    }
+
+    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [cleanEmail]);
+    if (existing.length > 0) {
+      return res.status(409).json({ message: 'A user with this email already exists.' });
+    }
+
+    const [roleRows] = await pool.query('SELECT id FROM roles WHERE name = ?', [role]);
+    if (roleRows.length === 0) {
+      return res.status(400).json({ message: 'Selected role was not found in the database.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const activeFlag = is_active === false ? 0 : 1;
+
+    const [result] = await pool.query(
+      `
+      INSERT INTO users (role_id, full_name, email, password_hash, bio, is_active, email_verified)
+      VALUES (?, ?, ?, ?, ?, ?, 1)
+      `,
+      [roleRows[0].id, full_name.trim(), cleanEmail, passwordHash, bio.trim() || null, activeFlag]
+    );
+
+    const [createdRows] = await pool.query(
+      `
+      SELECT
+        u.id,
+        u.full_name,
+        u.email,
+        u.is_active,
+        u.email_verified,
+        u.created_at,
+        r.name AS role
+      FROM users u
+      JOIN roles r ON u.role_id = r.id
+      WHERE u.id = ?
+      `,
+      [result.insertId]
+    );
+
+    const createdUser = createdRows[0];
+
+    res.status(201).json({
+      message: `${role.charAt(0).toUpperCase() + role.slice(1)} account created successfully!`,
+      user: {
+        ...createdUser,
+        is_active: Boolean(createdUser.is_active),
+        email_verified: Boolean(createdUser.email_verified),
+        enrolled_courses: 0,
+        created_courses: 0,
+      },
+    });
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'A user with this email already exists.' });
+    }
+    console.error('Admin create user error:', error);
+    res.status(500).json({ message: 'Failed to create user.' });
   }
 };
 
@@ -212,18 +325,25 @@ exports.getAllCourses = async (req, res) => {
     const [courses] = await pool.query(`
       SELECT
         c.id,
+        c.category_id,
+        c.instructor_id,
         c.title,
         c.slug,
+        c.thumbnail_url,
         c.difficulty,
+        c.estimated_duration,
         c.status,
         c.created_at,
         cat.name AS category_name,
         u.full_name AS instructor_name,
         (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS student_count,
+        (SELECT COUNT(*) FROM course_modules m WHERE m.course_id = c.id) AS module_count,
         (SELECT COUNT(*)
          FROM lessons l
          JOIN course_modules m ON l.module_id = m.id
-         WHERE m.course_id = c.id) AS lesson_count
+         WHERE m.course_id = c.id) AS lesson_count,
+        (SELECT COUNT(*) FROM exercises ex WHERE ex.course_id = c.id) AS exercise_count,
+        (SELECT COUNT(*) FROM quizzes q WHERE q.course_id = c.id) AS quiz_count
       FROM courses c
       JOIN categories cat ON c.category_id = cat.id
       JOIN users u ON c.instructor_id = u.id
@@ -234,7 +354,10 @@ exports.getAllCourses = async (req, res) => {
       courses: courses.map((c) => ({
         ...c,
         student_count: Number(c.student_count) || 0,
+        module_count: Number(c.module_count) || 0,
         lesson_count: Number(c.lesson_count) || 0,
+        exercise_count: Number(c.exercise_count) || 0,
+        quiz_count: Number(c.quiz_count) || 0,
       })),
     });
   } catch (error) {
