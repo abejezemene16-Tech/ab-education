@@ -159,46 +159,38 @@ export default function InstructorDashboard() {
       label: 'Created Courses',
       value: courses.length,
       icon: Layers,
-      iconBg: 'bg-linear-to-br from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/25',
-      cardTint:
-        'bg-linear-to-br from-blue-50/85 via-white to-cyan-50/40 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900',
-      topBar: 'from-blue-600 to-cyan-400',
+      iconBg: 'bg-blue-600 text-white',
+      topBar: 'bg-blue-600',
     },
     {
       label: 'Enrolled Students',
       value: totalStudents,
       icon: Users,
-      iconBg:
-        'bg-linear-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25',
-      cardTint:
-        'bg-linear-to-br from-amber-50/75 via-white to-blue-50/35 dark:from-slate-900 dark:via-amber-950/25 dark:to-slate-900',
-      topBar: 'from-amber-500 to-yellow-400',
+      iconBg: 'bg-yellow-400 text-slate-950',
+      topBar: 'bg-yellow-400',
     },
     {
       label: 'Total Lessons',
       value: totalLessons,
       icon: BookOpen,
-      iconBg:
-        'bg-linear-to-br from-indigo-600 to-blue-500 text-white shadow-sm shadow-indigo-500/25',
-      cardTint:
-        'bg-linear-to-br from-indigo-50/80 via-white to-cyan-50/40 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900',
-      topBar: 'from-indigo-600 to-cyan-400',
+      iconBg: 'bg-blue-600 text-white',
+      topBar: 'bg-blue-600',
     },
   ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-amber-50/60 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-yellow-400" />
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300 border border-blue-200 dark:border-blue-800">
+              <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
               Instructor Studio
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
-              Hello, <span className="brand-text-gradient">{user?.full_name}</span>
+              Hello, <span className="text-blue-600 dark:text-yellow-400">{user?.full_name}</span>
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
               Build courses, organize modules &amp; lessons, and publish to students.
@@ -207,7 +199,7 @@ export default function InstructorDashboard() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/profile"
-              className="inline-flex items-center gap-2 bg-white dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-blue-800 dark:text-cyan-300 font-bold text-sm px-4 py-2.5 rounded-xl shadow-xs hover:-translate-y-0.5 transition"
+              className="inline-flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-yellow-300 font-bold text-sm px-4 py-2.5 rounded-xl transition"
             >
               <UserCog className="w-4 h-4" />
               Profile
@@ -215,7 +207,7 @@ export default function InstructorDashboard() {
             <button
               type="button"
               onClick={handleOpenModal}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/25 transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               New Course
@@ -229,15 +221,15 @@ export default function InstructorDashboard() {
         <div
           className={`flex items-center justify-between gap-2 text-sm px-4 py-3 rounded-xl border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-              : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+              ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+              : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -251,16 +243,16 @@ export default function InstructorDashboard() {
         </div>
       )}
 
-      {/* Interactive Floating KPI Cards */}
+      {/* Flat KPI Cards */}
       <div className="grid sm:grid-cols-3 gap-6">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className={`relative overflow-hidden border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm p-6 flex items-center gap-4 dash-float-card ${item.cardTint}`}
+              className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-6 flex items-center gap-4 dash-float-card"
             >
-              <div className={`absolute top-0 inset-x-0 h-1 bg-linear-to-r ${item.topBar}`} />
+              <div className={`absolute top-0 inset-x-0 h-1 ${item.topBar}`} />
               <div
                 className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}
               >
@@ -280,11 +272,11 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Instructor Courses List */}
-      <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-        <div className="px-6 py-4 border-b border-slate-200 bg-linear-to-r from-blue-50/60 via-white to-cyan-50/50 dark:from-slate-900 dark:via-blue-950/35 dark:to-slate-900 flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div className="h-1 w-full bg-blue-600" />
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-slate-800 flex items-center justify-between">
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">My Courses</h2>
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+          <span className="text-xs font-bold px-3 py-1 rounded-full bg-yellow-400 text-slate-950">
             {courses.length} total
           </span>
         </div>
@@ -293,15 +285,17 @@ export default function InstructorDashboard() {
           <div className="p-10 text-center text-sm text-slate-500">Loading your courses...</div>
         ) : courses.length === 0 ? (
           <div className="p-10 text-center">
-            <Layers className="w-10 h-10 text-blue-500 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-900">No courses created yet</h3>
+            <Layers className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              No courses created yet
+            </h3>
             <p className="text-sm text-slate-600 mt-1 mb-5">
               Click &quot;New Course&quot; to build your first interactive course on AB Education.
             </p>
             <button
               type="button"
               onClick={handleOpenModal}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               Create First Course
@@ -312,14 +306,14 @@ export default function InstructorDashboard() {
             {courses.map((course) => (
               <div
                 key={course.id}
-                className="p-5 rounded-2xl border border-blue-100 dark:border-slate-800 bg-linear-to-r from-white via-white to-blue-50/45 dark:from-slate-900/95 dark:via-slate-900 dark:to-blue-950/30 flex flex-col lg:flex-row lg:items-center justify-between gap-5 dash-float-card"
+                className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-5 dash-float-card"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0">
                   {course.thumbnail_url && (
                     <img
                       src={course.thumbnail_url}
                       alt={course.title}
-                      className="w-full sm:w-36 aspect-video object-cover rounded-xl border border-blue-200/70 dark:border-slate-700 shrink-0 shadow-xs"
+                      className="w-full sm:w-36 aspect-video object-cover rounded-xl border border-slate-200 dark:border-slate-700 shrink-0"
                     />
                   )}
                   <div className="space-y-1.5 min-w-0">
@@ -327,16 +321,16 @@ export default function InstructorDashboard() {
                       <span
                         className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                           course.status === 'published'
-                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                            ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                            : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
                         }`}
                       >
                         {course.status}
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-yellow-300">
                         {course.category_name}
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-yellow-200 dark:border-slate-700">
                         {course.difficulty}
                       </span>
                     </div>
@@ -352,7 +346,7 @@ export default function InstructorDashboard() {
                       <span>•</span>
                       <span>{course.lesson_count || 0} Lessons</span>
                       <span>•</span>
-                      <span className="text-blue-700 dark:text-cyan-400 font-bold">
+                      <span className="text-blue-700 dark:text-yellow-400 font-bold">
                         {course.student_count || 0} Students
                       </span>
                       {course.estimated_duration && (
@@ -368,7 +362,7 @@ export default function InstructorDashboard() {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     to={`/instructor/courses/${course.id}/manage`}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition"
                   >
                     <Settings className="w-3.5 h-3.5" />
                     Manage Curriculum
@@ -377,16 +371,16 @@ export default function InstructorDashboard() {
                   <button
                     type="button"
                     onClick={() => handleToggleStatus(course)}
-                    className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-yellow-50 dark:hover:bg-slate-700 text-blue-700 dark:text-yellow-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     {course.status === 'published' ? (
                       <>
-                        <FileEdit className="w-3.5 h-3.5 text-amber-500" />
+                        <FileEdit className="w-3.5 h-3.5 text-yellow-500" />
                         Set Draft
                       </>
                     ) : (
                       <>
-                        <Globe className="w-3.5 h-3.5 text-emerald-500" />
+                        <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400" />
                         Publish
                       </>
                     )}
@@ -395,7 +389,7 @@ export default function InstructorDashboard() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCourse(course.id, course.title)}
-                    className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs font-bold px-3 py-2.5 rounded-xl transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 border border-slate-200 dark:border-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Delete
@@ -409,9 +403,9 @@ export default function InstructorDashboard() {
 
       {/* Create Course Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8">
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -435,14 +429,14 @@ export default function InstructorDashboard() {
                 <div
                   className={`mb-4 flex items-center gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
                     modalFeedback.type === 'success'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                      ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                      : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
                   }`}
                 >
                   {modalFeedback.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
                   )}
                   <span>{modalFeedback.text}</span>
                 </div>
@@ -587,7 +581,7 @@ export default function InstructorDashboard() {
                     />
                   </div>
                   {formData.thumbnail_url && (
-                    <div className="mt-2.5 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-h-40 bg-slate-950">
+                    <div className="mt-2.5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video max-h-40 bg-slate-950">
                       <img
                         src={formData.thumbnail_url}
                         alt="Course banner preview"
@@ -608,7 +602,7 @@ export default function InstructorDashboard() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl shadow-sm transition cursor-pointer"
+                    className="px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl transition cursor-pointer"
                   >
                     {submitting ? 'Creating...' : 'Create Course'}
                   </button>

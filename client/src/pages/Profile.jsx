@@ -104,17 +104,17 @@ export default function Profile() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       {/* Header Summary Card */}
-      <div className="rounded-2xl border border-blue-200/80 dark:border-slate-800 bg-linear-to-br from-blue-50/90 via-white to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/50 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-yellow-400" />
         <div className="p-6 flex flex-col sm:flex-row items-center gap-5">
           {avatarUrl ? (
             <img
               src={avatarUrl}
               alt={user?.full_name}
-              className="w-20 h-20 rounded-full object-cover border-2 border-blue-600 dark:border-cyan-400 shadow-sm"
+              className="w-20 h-20 rounded-full object-cover border-2 border-blue-600 dark:border-yellow-400"
             />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-linear-to-br from-blue-600 to-cyan-500 text-white font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-20 h-20 rounded-full bg-blue-600 text-white font-bold text-2xl flex items-center justify-center shrink-0 border-2 border-yellow-400">
               {initials}
             </div>
           )}
@@ -123,7 +123,7 @@ export default function Profile() {
               <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
                 {user?.full_name}
               </h1>
-              <span className="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+              <span className="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-yellow-400 text-slate-950">
                 {user?.role}
               </span>
             </div>
@@ -136,10 +136,12 @@ export default function Profile() {
       </div>
 
       {/* 1. Profile Information Form */}
-      <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1 w-full bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-400" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1 w-full bg-blue-600" />
         <div className="p-6 sm:p-8">
-          <h2 className="text-lg font-extrabold text-slate-900 mb-1">Profile Information</h2>
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-1">
+            Profile Information
+          </h2>
           <p className="text-sm text-slate-600 mb-6">
             Update your display name, bio, or upload a profile picture directly.
           </p>
@@ -148,14 +150,14 @@ export default function Profile() {
             <div
               className={`mb-5 flex items-center gap-2 text-sm px-4 py-3 rounded-xl border ${
                 profileMsg.type === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                  ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                  : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
               }`}
             >
               {profileMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
               )}
               <span>{profileMsg.text}</span>
             </div>
@@ -241,7 +243,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={profileLoading}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-60 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               {profileLoading ? 'Saving...' : 'Save Changes'}
@@ -251,10 +253,12 @@ export default function Profile() {
       </div>
 
       {/* 2. Change Password Form */}
-      <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1 w-full bg-linear-to-r from-indigo-600 via-cyan-500 to-amber-400" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1 w-full bg-yellow-400" />
         <div className="p-6 sm:p-8">
-          <h2 className="text-lg font-extrabold text-slate-900 mb-1">Change Password</h2>
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-1">
+            Change Password
+          </h2>
           <p className="text-sm text-slate-600 mb-6">
             Keep your account secure with a strong password (minimum 6 characters).
           </p>
@@ -263,14 +267,14 @@ export default function Profile() {
             <div
               className={`mb-5 flex items-center gap-2 text-sm px-4 py-3 rounded-xl border ${
                 passMsg.type === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                  ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                  : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
               }`}
             >
               {passMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
               )}
               <span>{passMsg.text}</span>
             </div>
@@ -347,7 +351,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={passLoading}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-60 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer"
             >
               <Lock className="w-4 h-4" />
               {passLoading ? 'Updating...' : 'Update Password'}

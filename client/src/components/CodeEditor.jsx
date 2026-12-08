@@ -3,9 +3,9 @@ import Editor from '@monaco-editor/react';
 import { Play, RotateCcw, Terminal, Code2, Eye, Trash2 } from 'lucide-react';
 
 const TAB_CONFIG = [
-  { id: 'html', label: 'index.html', language: 'html', badgeColor: 'text-orange-400' },
-  { id: 'css', label: 'styles.css', language: 'css', badgeColor: 'text-sky-400' },
-  { id: 'js', label: 'script.js', language: 'javascript', badgeColor: 'text-amber-300' },
+  { id: 'html', label: 'index.html', language: 'html', badgeColor: 'text-yellow-400' },
+  { id: 'css', label: 'styles.css', language: 'css', badgeColor: 'text-blue-400' },
+  { id: 'js', label: 'script.js', language: 'javascript', badgeColor: 'text-yellow-300' },
 ];
 
 // HTML + CSS + JS አንድ ላይ አጣምሮ ለ Sandboxed iframe የሚሆን ሙሉ ገጽ ይገነባል
@@ -221,19 +221,19 @@ export default function CodeEditor({
   const currentCode = activeTab === 'html' ? html : activeTab === 'css' ? css : js;
 
   return (
-    <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
+    <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
       {/* Top Toolbar */}
-      <div className="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-blue-950 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-blue-900">
         <div className="flex items-center gap-2">
-          <Code2 className="w-4 h-4 text-amber-400" />
-          <span className="text-xs sm:text-sm font-semibold tracking-tight">{title}</span>
+          <Code2 className="w-4 h-4 text-yellow-400" />
+          <span className="text-xs sm:text-sm font-bold tracking-tight">{title}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-100 hover:text-white bg-blue-900 hover:bg-blue-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -241,7 +241,7 @@ export default function CodeEditor({
           <button
             type="button"
             onClick={handleRun}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             Run Code
@@ -250,7 +250,7 @@ export default function CodeEditor({
       </div>
 
       {/* Split Layout: Editor (Left) + Live Preview (Right) */}
-      <div className="grid lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+      <div className="grid lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
         {/* Editor Pane */}
         <div className="flex flex-col bg-[#1e1e1e]">
           {/* Language Tabs */}
@@ -264,7 +264,7 @@ export default function CodeEditor({
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-3.5 py-2 text-xs font-mono font-semibold rounded-t-lg transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#1e1e1e] text-white border-t-2 border-blue-500'
+                      ? 'bg-[#1e1e1e] text-white border-t-2 border-yellow-400'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                   }`}
                 >
@@ -299,12 +299,14 @@ export default function CodeEditor({
 
         {/* Live Preview & Console Pane */}
         <div className="flex flex-col bg-white">
-          <div className="bg-slate-100 border-b border-slate-200 px-4 py-2 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <Eye className="w-3.5 h-3.5 text-blue-600" />
+          <div className="bg-blue-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-bold text-blue-950 dark:text-white">
+              <Eye className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400" />
               <span>Live Output Preview</span>
             </div>
-            <span className="text-[11px] font-mono text-slate-500">sandbox=&quot;allow-scripts&quot;</span>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              sandbox=&quot;allow-scripts&quot;
+            </span>
           </div>
 
           {/* Sandboxed Iframe */}
@@ -320,17 +322,17 @@ export default function CodeEditor({
           </div>
 
           {/* Console Output Panel */}
-          <div className="border-t border-slate-200 bg-slate-950 text-slate-200">
-            <div className="px-3.5 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-300">
-                <Terminal className="w-3.5 h-3.5 text-amber-400" />
+          <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-200">
+            <div className="px-3.5 py-1.5 bg-blue-950 border-b border-blue-900 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-white">
+                <Terminal className="w-3.5 h-3.5 text-yellow-400" />
                 <span>Console ({logs.length})</span>
               </div>
               {logs.length > 0 && (
                 <button
                   type="button"
                   onClick={clearConsole}
-                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] text-blue-200 hover:text-yellow-400 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   Clear
@@ -346,12 +348,12 @@ export default function CodeEditor({
                 logs.map((item) => (
                   <div
                     key={item.id}
-                  className={`whitespace-pre-wrap wrap-break-word ${
-                        item.level === 'error'
-                        ? 'text-rose-400'
+                    className={`whitespace-pre-wrap wrap-break-word ${
+                      item.level === 'error'
+                        ? 'text-yellow-400 font-bold'
                         : item.level === 'warn'
-                          ? 'text-amber-300'
-                          : 'text-emerald-300'
+                          ? 'text-yellow-300'
+                          : 'text-white'
                     }`}
                   >
                     <span className="opacity-50 mr-1.5">&gt;</span>

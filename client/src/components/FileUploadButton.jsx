@@ -50,7 +50,7 @@ export default function FileUploadButton({
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
-        className={`inline-flex items-center justify-center gap-1.5 bg-blue-50 dark:bg-blue-950/70 hover:bg-blue-100 dark:hover:bg-blue-900/70 border border-blue-200 dark:border-cyan-500/40 text-blue-700 dark:text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl disabled:opacity-60 transition cursor-pointer shrink-0 ${className}`}
+        className={`inline-flex items-center justify-center gap-1.5 bg-blue-50 dark:bg-blue-950 hover:bg-blue-100 dark:hover:bg-blue-900 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-yellow-300 text-xs font-bold px-3.5 py-2.5 rounded-xl disabled:opacity-60 transition cursor-pointer shrink-0 ${className}`}
       >
         {uploading ? (
           <>

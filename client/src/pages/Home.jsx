@@ -22,32 +22,28 @@ const PLATFORM_FEATURES = [
     description:
       'Write HTML, CSS, and JavaScript side by side with an instant sandboxed preview and live console.',
     icon: Code2,
-    color:
-      'text-white bg-linear-to-br from-blue-600 to-cyan-500 shadow-sm shadow-blue-500/20',
+    iconBox: 'bg-blue-600 text-white',
   },
   {
     title: 'Auto-Graded Exercises',
     description:
       'Practice real coding challenges with instant rule verification, syntax error detection, and guided hints.',
     icon: Terminal,
-    color:
-      'text-white bg-linear-to-br from-indigo-600 to-blue-500 shadow-sm shadow-indigo-500/20',
+    iconBox: 'bg-yellow-400 text-slate-950',
   },
   {
     title: 'Timed Quizzes & Exams',
     description:
       'Test your mastery with multiple-choice, true/false, and short-answer exams with immediate score review.',
     icon: ClipboardList,
-    color:
-      'text-white bg-linear-to-br from-cyan-600 to-blue-600 shadow-sm shadow-cyan-500/20',
+    iconBox: 'bg-blue-600 text-white',
   },
   {
     title: 'QR-Verified Certificates',
     description:
       'Earn downloadable PDF certificates with unique verification IDs and scannable QR codes.',
     icon: Award,
-    color:
-      'text-white bg-linear-to-br from-amber-500 to-orange-500 shadow-sm shadow-amber-500/20',
+    iconBox: 'bg-yellow-400 text-slate-950',
   },
 ];
 
@@ -128,91 +124,91 @@ export default function Home() {
   return (
     <div className="space-y-16">
       {/* ==========================================
-          HERO SECTION (Minimal, Open, Glassy Semi-Transparent Typography)
+          HERO SECTION
+          - Mobile (< md): Clean Flat Blue Hero (Banner image hidden)
+          - Tablet & Desktop (md+): Hero Banner Image visible with clean flat tint
           ========================================== */}
-      <section className="relative overflow-hidden border-b border-blue-900/30 dark:border-slate-800 bg-slate-950">
-        {/* Layer 1: Full-Clarity Animated Background Banner Image */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <section className="relative overflow-hidden border-b-4 border-yellow-400 bg-blue-700 dark:bg-slate-950">
+        {/* Layer 1: Hero Banner Image — HIDDEN on Mobile, shown only on Tablet (md) and above */}
+        <div
+          className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden"
+          aria-hidden="true"
+        >
           <img
             src="/hero-banner.jpg"
             alt=""
-            className="w-full h-full object-cover object-center opacity-95 dark:opacity-85 animate-hero-banner select-none"
+            className="w-full h-full object-cover object-center opacity-90 dark:opacity-80 animate-hero-banner select-none"
           />
         </div>
 
-        {/* Layer 2: Soft Bottom-Weighted Brand Tint (Keeps Student Crystal Clear) */}
+        {/* Layer 2: Clean Flat Blue Overlay (Only for Tablet & Desktop over Banner Image) */}
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-slate-950/35 via-blue-950/20 to-blue-950/25 dark:from-slate-950/55 dark:via-blue-950/30 dark:to-slate-950/40"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/15 to-transparent"
+          className="hidden md:block pointer-events-none absolute inset-0 bg-blue-950/60 dark:bg-slate-950/70"
           aria-hidden="true"
         />
 
-        {/* Layer 3: Minimal Foreground Hero Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12lg:min-h-112.5 grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-          {/* Left Hero Copy: Box-Free, Glassy Semi-Transparent Title & Concise Lower Tagline */}
-          <div className="lg:col-span-7 pt-14 sm:pt-24 lg:pt-36 space-y-3 animate-hero-enter">
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.06] text-white/70 drop-shadow-[0_2px_12px_rgba(2,6,23,0.7)]">
-              Learn to Code by{' '}
-              <span className="bg-linear-to-r from-cyan-200/80 via-sky-200/80 to-amber-300/85 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(2,6,23,0.65)]">
-                Building
-              </span>
+        {/* Layer 3: Foreground Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:pt-16 md:pb-12 lg:min-h-110 grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+          {/* Left Hero Copy */}
+          <div className="lg:col-span-7 md:pt-16 lg:pt-28 space-y-4 animate-hero-enter">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-yellow-400 text-slate-950">
+              Interactive Coding Academy
+            </span>
+
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white">
+              Learn to Code by <span className="text-yellow-400">Building</span>
             </h1>
 
-            <p className="max-w-lg text-xs sm:text-sm lg:text-base text-white/80 leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(2,6,23,0.85)]">
+            <p className="max-w-lg text-sm sm:text-base text-blue-50 leading-relaxed font-medium">
               Master coding through structured lessons, a live code sandbox, auto-graded
               exercises, timed exams, and QR-verified certificates.
             </p>
           </div>
 
-          {/* Right Hero Interactive Visual Preview + Compact Dashboard Button Underneath */}
+          {/* Right Hero Interactive Visual Preview + Compact Action Button */}
           <div className="lg:col-span-5 space-y-3 animate-hero-enter-delay">
-            <div className="p-0.5 rounded-2xl bg-linear-to-br from-blue-500 via-cyan-400 to-amber-400 shadow-2xl shadow-blue-950/40 interactive-card">
-              <div className="bg-slate-950/90 backdrop-blur-md text-slate-100 rounded-[14px] overflow-hidden">
-                <div className="bg-slate-900/90 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span className="ml-2 text-xs font-mono text-slate-400">
-                      sandbox — index.html
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
-                    Live Preview
+            <div className="rounded-2xl border-2 border-yellow-400 bg-slate-950 text-slate-100 shadow-xl overflow-hidden interactive-card">
+              <div className="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/40" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                  <span className="ml-2 text-xs font-mono text-slate-300">
+                    sandbox — index.html
                   </span>
                 </div>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
+                  Live Preview
+                </span>
+              </div>
 
-                <pre className="p-5 text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto text-slate-200">
-                  <code>
-                    <span className="text-sky-400">&lt;h1</span>{' '}
-                    <span className="text-amber-300">class</span>=
-                    <span className="text-emerald-300">&quot;title&quot;</span>
-                    <span className="text-sky-400">&gt;</span>
-                    {'\n  '}Welcome to AB Education
-                    {'\n'}
-                    <span className="text-sky-400">&lt;/h1&gt;</span>
-                    {'\n\n'}
-                    <span className="text-sky-400">&lt;script&gt;</span>
-                    {'\n  '}console.<span className="text-amber-300">log</span>(
-                    <span className="text-emerald-300">&quot;Ready to build!&quot;</span>);
-                    {'\n'}
-                    <span className="text-sky-400">&lt;/script&gt;</span>
-                  </code>
-                </pre>
+              <pre className="p-5 text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto text-white">
+                <code>
+                  <span className="text-blue-400">&lt;h1</span>{' '}
+                  <span className="text-yellow-300">class</span>=
+                  <span className="text-white">&quot;title&quot;</span>
+                  <span className="text-blue-400">&gt;</span>
+                  {'\n  '}Welcome to AB Education
+                  {'\n'}
+                  <span className="text-blue-400">&lt;/h1&gt;</span>
+                  {'\n\n'}
+                  <span className="text-blue-400">&lt;script&gt;</span>
+                  {'\n  '}console.<span className="text-yellow-300">log</span>(
+                  <span className="text-white">&quot;Ready to build!&quot;</span>);
+                  {'\n'}
+                  <span className="text-blue-400">&lt;/script&gt;</span>
+                </code>
+              </pre>
 
-                <div className="bg-slate-900/95 border-t border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
-                    <CheckCircle2 className="w-4 h-4" />
-                    3 / 3 Auto-Checks Passed
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-amber-300 font-medium">
-                    <ShieldCheck className="w-4 h-4" />
-                    QR Certificate Ready
-                  </span>
-                </div>
+              <div className="bg-slate-900 border-t border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 text-white font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-yellow-400" />
+                  3 / 3 Auto-Checks Passed
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-yellow-400 font-semibold">
+                  <ShieldCheck className="w-4 h-4" />
+                  QR Certificate Ready
+                </span>
               </div>
             </div>
 
@@ -220,11 +216,11 @@ export default function Home() {
             <div className="flex justify-end">
               <Link
                 to={getDashboardPath()}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-950/60 hover:bg-blue-600 backdrop-blur-xs text-cyan-200 hover:text-white border border-cyan-300/45 hover:border-amber-300 shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-sm hover:-translate-y-0.5 transition-all duration-200"
               >
-                <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
+                <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>{user ? 'Go to My Dashboard' : 'Create Free Account'}</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -241,10 +237,10 @@ export default function Home() {
             return (
               <div
                 key={feat.title}
-                className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3 interactive-card"
+                className="bg-white border border-slate-200 rounded-2xl shadow-xs p-6 space-y-3 interactive-card"
               >
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.color}`}
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.iconBox}`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
@@ -265,7 +261,7 @@ export default function Home() {
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-cyan-400">
+            <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-yellow-400">
               Start Learning Today
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
@@ -274,7 +270,7 @@ export default function Home() {
           </div>
           <Link
             to="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-cyan-400 hover:underline self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-yellow-400 hover:underline self-start sm:self-auto"
           >
             View All {totalCourseCount} Courses
             <ArrowRight className="w-4 h-4" />
@@ -287,10 +283,10 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-600 hover:text-blue-600'
               }`}
             >
               All Topics
@@ -302,10 +298,10 @@ export default function Home() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(String(cat.id))}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-600 hover:text-blue-600'
                   }`}
                 >
                   {cat.name}
@@ -322,7 +318,7 @@ export default function Home() {
           </div>
         ) : featuredCourses.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
-            <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
+            <BookOpen className="w-10 h-10 text-blue-600 mx-auto" />
             <h3 className="text-base font-bold text-slate-900">No matching courses found</h3>
             <p className="text-sm text-slate-600">
               Try switching back to all topics to explore available courses.
@@ -331,7 +327,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -343,13 +339,13 @@ export default function Home() {
               <Link
                 key={course.id}
                 to={`/courses/${course.id}`}
-                className="group bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col interactive-card"
+                className="group bg-white border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden flex flex-col interactive-card"
               >
-                {/* Brand Top Accent Strip */}
-                <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+                {/* Flat Brand Top Strip */}
+                <div className="h-1 w-full bg-blue-600 group-hover:bg-yellow-400 transition-colors" />
 
-                {/* Full 16:9 Uncropped Interactive Banner Image above Description */}
-                <div className="aspect-video w-full bg-slate-950 overflow-hidden relative border-b border-slate-200 dark:border-slate-800">
+                {/* Full 16:9 Uncropped Course Banner */}
+                <div className="aspect-video w-full bg-blue-900 overflow-hidden relative border-b border-slate-200 dark:border-slate-800">
                   {course.thumbnail_url ? (
                     <img
                       src={course.thumbnail_url}
@@ -357,11 +353,11 @@ export default function Home() {
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
                   ) : (
-                    <div className="w-full h-full bg-linear-to-br from-blue-600 via-indigo-600 to-cyan-500 p-6 flex flex-col justify-between text-white">
-                      <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-full self-start">
+                    <div className="w-full h-full bg-blue-700 p-6 flex flex-col justify-between text-white">
+                      <span className="text-[11px] font-bold uppercase tracking-wider bg-yellow-400 text-slate-950 px-2.5 py-1 rounded-full self-start">
                         {course.category_name}
                       </span>
-                      <Code2 className="w-10 h-10 text-amber-300/90" />
+                      <Code2 className="w-10 h-10 text-yellow-400" />
                     </div>
                   )}
                 </div>
@@ -369,15 +365,15 @@ export default function Home() {
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase text-blue-600 dark:text-cyan-400">
+                      <span className="text-xs font-bold uppercase text-blue-600 dark:text-yellow-400">
                         {course.category_name}
                       </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
                         {course.difficulty}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition line-clamp-2">
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 dark:group-hover:text-yellow-400 transition line-clamp-2">
                       {course.title}
                     </h3>
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -388,11 +384,11 @@ export default function Home() {
                   <div className="border-t border-slate-100 pt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1 font-medium">
-                        <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                        <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400" />
                         {course.lesson_count || 0}
                       </span>
                       <span className="inline-flex items-center gap-1 font-medium">
-                        <Users className="w-3.5 h-3.5 text-amber-500" />
+                        <Users className="w-3.5 h-3.5 text-yellow-500" />
                         {course.student_count || 0}
                       </span>
                       {course.estimated_duration && (
@@ -403,8 +399,8 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* Prominent Elevated Start Button */}
-                    <span className="inline-flex items-center gap-1.5 bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md shadow-blue-600/25 group-hover:shadow-lg group-hover:scale-105 transition-all duration-300 shrink-0">
+                    {/* Clean Flat Blue Start Button */}
+                    <span className="inline-flex items-center gap-1.5 bg-blue-600 group-hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors shrink-0">
                       Start
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
@@ -421,7 +417,7 @@ export default function Home() {
           ========================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-cyan-400">
+          <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-yellow-400">
             Simple Workflow
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -433,9 +429,9 @@ export default function Home() {
           {LEARNING_STEPS.map((item) => (
             <div
               key={item.step}
-              className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-3 interactive-card"
+              className="bg-white border border-slate-200 rounded-2xl shadow-xs p-6 space-y-3 interactive-card"
             >
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-linear-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white font-mono text-sm font-bold shadow-xs">
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white font-mono text-sm font-bold border-b-2 border-yellow-400">
                 {item.step}
               </span>
               <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
@@ -446,12 +442,11 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          BOTTOM CALL TO ACTION BANNER
+          BOTTOM CALL TO ACTION BANNER (Clean Flat Blue + Yellow + White)
           ========================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden bg-linear-to-r from-blue-700 via-indigo-700 to-cyan-600 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg shadow-blue-900/15 interactive-panel">
-          <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-amber-400/20 blur-2xl" />
-          <div className="relative space-y-2 max-w-2xl">
+        <div className="bg-blue-600 dark:bg-blue-900 border-t-4 border-yellow-400 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm interactive-panel">
+          <div className="space-y-2 max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Ready to Start Building Real Projects?
             </h2>
@@ -460,19 +455,19 @@ export default function Home() {
               skills with scannable QR certificates.
             </p>
           </div>
-          <div className="relative flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to={getDashboardPath()}
-              className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-amber-50 hover:-translate-y-0.5 font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition-all duration-200"
+              className="inline-flex items-center gap-2 bg-yellow-400 text-slate-950 hover:bg-yellow-300 font-bold text-sm px-6 py-3 rounded-xl transition"
             >
               {user ? 'Open Dashboard' : 'Get Started Free'}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/verify"
-              className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 hover:-translate-y-0.5 border border-white/30 text-white font-semibold text-sm px-5 py-3 rounded-xl transition-all duration-200"
+              className="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-blue-700 font-bold text-sm px-5 py-3 rounded-xl transition"
             >
-              <ShieldCheck className="w-4 h-4 text-amber-300" />
+              <ShieldCheck className="w-4 h-4 text-blue-600" />
               Verify a Certificate
             </Link>
           </div>

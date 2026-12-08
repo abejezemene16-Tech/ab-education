@@ -13,53 +13,28 @@
 }
 
 /* ==========================================
-   HERO BANNER ANIMATIONS
+   HERO BANNER ANIMATIONS (Tablet & Desktop)
    ========================================== */
 @keyframes heroKenBurns {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+    transform: scale(1.06) translate3d(-1%, -0.8%, 0);
   }
   100% {
-    transform: scale(1.03) translate3d(1%, -0.5%, 0);
+    transform: scale(1.02) translate3d(0.8%, -0.4%, 0);
   }
 }
 
 @keyframes heroFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* Admin & Instructor Smooth Up-and-Down Hover Float */
-@keyframes dashFloatY {
-  0% {
-    transform: translateY(-4px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes dashPanelFloatY {
-  0% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-  100% {
-    transform: translateY(-2px);
   }
 }
 
@@ -69,106 +44,84 @@
 }
 
 .animate-hero-enter {
-  animation: heroFadeUp 0.7s ease-out both;
+  animation: heroFadeUp 0.6s ease-out both;
 }
 
 .animate-hero-enter-delay {
-  animation: heroFadeUp 0.85s ease-out 0.15s both;
+  animation: heroFadeUp 0.75s ease-out 0.12s both;
 }
 
 /* ==========================================
-   SMOOTH INTERACTIVE CONTAINER HOVER
+   CLEAN FLAT INTERACTIVE HOVER EFFECTS
    ========================================== */
 .interactive-card {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
-  will-change: transform;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .interactive-card:hover {
-  transform: translateY(-7px) scale(1.018);
-  box-shadow:
-    0 20px 35px -12px rgba(37, 99, 235, 0.22),
-    0 8px 18px -8px rgba(6, 182, 212, 0.18);
-  border-color: rgba(59, 130, 246, 0.6);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
+  border-color: #2563eb;
 }
 
 .interactive-card:active {
-  transform: translateY(-2px) scale(0.995);
+  transform: translateY(-1px);
 }
 
 .interactive-panel {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .interactive-panel:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 16px 30px -12px rgba(37, 99, 235, 0.16),
-    0 6px 14px -8px rgba(6, 182, 212, 0.12);
-  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.45);
 }
 
-/* Admin & Instructor Interactive Floating Cards (Up & Down on Hover) */
 .dash-float-card {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
-  will-change: transform;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .dash-float-card:hover {
-  animation: dashFloatY 1.8s ease-in-out infinite;
-  box-shadow:
-    0 20px 36px -12px rgba(37, 99, 235, 0.24),
-    0 8px 18px -8px rgba(6, 182, 212, 0.2);
-  border-color: rgba(37, 99, 235, 0.55);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
+  border-color: #2563eb;
 }
 
-/* Admin & Instructor Large Panels (Gentle Up & Down Float, Pauses When Typing) */
 .dash-float-panel {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
-  will-change: transform;
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .dash-float-panel:hover:not(:focus-within) {
-  animation: dashPanelFloatY 2.4s ease-in-out infinite;
-  box-shadow:
-    0 18px 34px -12px rgba(37, 99, 235, 0.18),
-    0 8px 16px -8px rgba(6, 182, 212, 0.14);
-  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.4);
 }
 
-/* በሁሉም ገጾች ያሉ Clickable ካርዶች */
 main a.rounded-2xl {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 main a.rounded-2xl:hover {
-  transform: translateY(-6px) scale(1.015);
-  box-shadow:
-    0 18px 32px -12px rgba(37, 99, 235, 0.22),
-    0 8px 16px -8px rgba(6, 182, 212, 0.16);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-banner,
   .animate-hero-enter,
-  .animate-hero-enter-delay,
-  .dash-float-card:hover,
-  .dash-float-panel:hover:not(:focus-within) {
+  .animate-hero-enter-delay {
     animation: none;
   }
 
@@ -181,22 +134,23 @@ main a.rounded-2xl:hover {
   }
 
   .interactive-card:hover,
-  .interactive-panel:hover,
+  .dash-float-card:hover,
   main a.rounded-2xl:hover {
     transform: none;
   }
 }
 
 /* ==========================================
-   AB EDUCATION BRAND GRADIENT SYSTEM
-   Royal Blue (#2563EB) + Indigo (#4F46E5) + Cyan (#06B6D4) + Gold (#F59E0B)
+   AB EDUCATION FLAT 3-COLOR BRAND SYSTEM
+   Blue (#2563EB) + Yellow (#FACC15) + Crisp White Containers on Soft Off-White (#E7EBEF)
    ========================================== */
 @media screen {
   :root {
     --page-bg-light: #e7ebef;
-    --brand-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0284c7 100%);
-    --brand-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #0369a1 100%);
-    --brand-accent-gradient: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #f59e0b 100%);
+    --brand-blue: #2563eb;
+    --brand-blue-hover: #1d4ed8;
+    --brand-yellow: #facc15;
+    --brand-white: #ffffff;
   }
 
   html,
@@ -206,40 +160,26 @@ main a.rounded-2xl:hover {
 
   body {
     background-color: var(--page-bg-light);
-    background-image:
-      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.04) 0px, transparent 45%),
-      radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.03) 0px, transparent 45%);
-    background-attachment: fixed;
-  }
-
-  .bg-blue-600 {
-    background-image: var(--brand-gradient);
-    background-color: #2563eb;
-  }
-
-  .hover\:bg-blue-700:hover {
-    background-image: var(--brand-gradient-hover);
-    background-color: #1d4ed8;
+    background-image: none;
   }
 
   .brand-gradient {
-    background-image: var(--brand-gradient);
+    background-color: var(--brand-blue);
+    background-image: none;
   }
 
   .brand-gradient-hover:hover {
-    background-image: var(--brand-gradient-hover);
+    background-color: var(--brand-blue-hover);
+    background-image: none;
   }
 
   .brand-text-gradient {
-    background-image: linear-gradient(90deg, #2563eb 0%, #4f46e5 50%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    background-image: none;
+    color: var(--brand-blue);
   }
 
   /* ==========================================
-     DARK MODE THEME
+     CLEAN FLAT DARK MODE THEME
      ========================================== */
   html.dark {
     color-scheme: dark;
@@ -247,33 +187,26 @@ main a.rounded-2xl:hover {
 
   html.dark body {
     background-color: #020617;
-    background-image:
-      radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.16) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.11) 0px, transparent 48%),
-      radial-gradient(at 80% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 45%);
-    background-attachment: fixed;
-    color: #f1f5f9;
+    background-image: none;
+    color: #f8fafc;
   }
 
   html.dark .brand-text-gradient {
-    background-image: linear-gradient(90deg, #60a5fa 0%, #38bdf8 55%, #fbbf24 100%);
+    background-image: none;
+    color: #facc15;
   }
 
   html.dark .interactive-card:hover,
   html.dark .dash-float-card:hover,
   html.dark main a.rounded-2xl:hover {
-    box-shadow:
-      0 22px 38px -12px rgba(6, 182, 212, 0.28),
-      0 10px 22px -8px rgba(37, 99, 235, 0.34);
-    border-color: rgba(56, 189, 248, 0.6);
+    box-shadow: 0 12px 26px -10px rgba(37, 99, 235, 0.35);
+    border-color: #facc15;
   }
 
   html.dark .interactive-panel:hover,
   html.dark .dash-float-panel:hover:not(:focus-within) {
-    box-shadow:
-      0 18px 34px -12px rgba(6, 182, 212, 0.22),
-      0 8px 18px -8px rgba(37, 99, 235, 0.28);
-    border-color: rgba(56, 189, 248, 0.48);
+    box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.25);
+    border-color: rgba(250, 204, 21, 0.45);
   }
 
   html.dark .bg-white:not([class*="dark:bg-"]) {
@@ -281,7 +214,7 @@ main a.rounded-2xl:hover {
   }
 
   html.dark .bg-slate-50:not([class*="dark:bg-"]) {
-    background-color: rgba(15, 23, 42, 0.72);
+    background-color: #111c33;
   }
 
   html.dark .bg-slate-100:not([class*="dark:bg-"]) {

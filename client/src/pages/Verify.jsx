@@ -35,26 +35,26 @@ function CornerOrnament({ position }) {
       <path
         d="M4 76 L4 14 Q4 4 14 4 L76 4"
         fill="none"
-        stroke="#1d4ed8"
+        stroke="#2563eb"
         strokeWidth="3.5"
         strokeLinecap="round"
       />
       <path
         d="M12 66 L12 20 Q12 12 20 12 L66 12"
         fill="none"
-        stroke="#d97706"
+        stroke="#eab308"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
         d="M12 28 C20 28 28 20 28 12"
         fill="none"
-        stroke="#0284c7"
+        stroke="#2563eb"
         strokeWidth="1.8"
       />
-      <circle cx="19" cy="19" r="3.2" fill="#f59e0b" />
-      <circle cx="34" cy="12" r="2" fill="#1d4ed8" />
-      <circle cx="12" cy="34" r="2" fill="#1d4ed8" />
+      <circle cx="19" cy="19" r="3.2" fill="#facc15" />
+      <circle cx="34" cy="12" r="2" fill="#2563eb" />
+      <circle cx="12" cy="34" r="2" fill="#2563eb" />
     </svg>
   );
 }
@@ -84,7 +84,7 @@ function CeoSignatureSvg() {
       <path
         d="M28 53 C78 46, 140 44, 204 47"
         fill="none"
-        stroke="#0284c7"
+        stroke="#2563eb"
         strokeWidth="1.4"
         strokeLinecap="round"
         opacity="0.85"
@@ -126,29 +126,11 @@ function OfficialSealStamp() {
       <svg
         viewBox="0 0 180 180"
         aria-label="AB Education Official Seal"
-        className="w-28 h-28 sm:w-32 sm:h-32 print:w-24 print:h-24 drop-shadow-xs"
+        className="w-28 h-28 sm:w-32 sm:h-32 print:w-24 print:h-24"
       >
         <defs>
-          <linearGradient id="sealGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f59e0b" />
-            <stop offset="50%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#b45309" />
-          </linearGradient>
-          <linearGradient id="sealBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1d4ed8" />
-            <stop offset="55%" stopColor="#3730a3" />
-            <stop offset="100%" stopColor="#0284c7" />
-          </linearGradient>
-          <path
-            id="sealTopArc"
-            d="M 28,90 A 62,62 0 1,1 152,90"
-            fill="none"
-          />
-          <path
-            id="sealBottomArc"
-            d="M 152,90 A 62,62 0 1,1 28,90"
-            fill="none"
-          />
+          <path id="sealTopArc" d="M 28,90 A 62,62 0 1,1 152,90" fill="none" />
+          <path id="sealBottomArc" d="M 152,90 A 62,62 0 1,1 28,90" fill="none" />
         </defs>
 
         <circle
@@ -156,66 +138,34 @@ function OfficialSealStamp() {
           cy="90"
           r="84"
           fill="#fefce8"
-          fillOpacity="0.85"
-          stroke="url(#sealGoldGrad)"
+          stroke="#eab308"
           strokeWidth="3.5"
           strokeDasharray="6 3"
         />
-        <circle
-          cx="90"
-          cy="90"
-          r="77"
-          fill="none"
-          stroke="url(#sealBlueGrad)"
-          strokeWidth="3"
-        />
-        <circle
-          cx="90"
-          cy="90"
-          r="50"
-          fill="url(#sealBlueGrad)"
-          stroke="url(#sealGoldGrad)"
-          strokeWidth="2.5"
-        />
+        <circle cx="90" cy="90" r="77" fill="none" stroke="#2563eb" strokeWidth="3" />
+        <circle cx="90" cy="90" r="50" fill="#2563eb" stroke="#facc15" strokeWidth="2.5" />
         <circle
           cx="90"
           cy="90"
           r="44"
           fill="none"
-          stroke="#fde68a"
+          stroke="#facc15"
           strokeWidth="1"
           strokeDasharray="3 2"
         />
 
-        <text
-          fill="#1e3a8a"
-          fontSize="11.5"
-          fontWeight="800"
-          letterSpacing="2.2"
-        >
+        <text fill="#1e3a8a" fontSize="11.5" fontWeight="800" letterSpacing="2.2">
           <textPath href="#sealTopArc" startOffset="50%" textAnchor="middle">
             ★ AB EDUCATION ★
           </textPath>
         </text>
-        <text
-          fill="#b45309"
-          fontSize="9.5"
-          fontWeight="800"
-          letterSpacing="1.8"
-        >
+        <text fill="#a16207" fontSize="9.5" fontWeight="800" letterSpacing="1.8">
           <textPath href="#sealBottomArc" startOffset="50%" textAnchor="middle">
             OFFICIAL SEAL • VERIFIED
           </textPath>
         </text>
 
-        <text
-          x="90"
-          y="78"
-          textAnchor="middle"
-          fill="#fde047"
-          fontSize="11"
-          fontWeight="700"
-        >
+        <text x="90" y="78" textAnchor="middle" fill="#facc15" fontSize="11" fontWeight="700">
           ★ ★ ★
         </text>
         <text
@@ -230,15 +180,7 @@ function OfficialSealStamp() {
         >
           AB
         </text>
-        <text
-          x="90"
-          y="117"
-          textAnchor="middle"
-          fill="#bae6fd"
-          fontSize="7.5"
-          fontWeight="800"
-          letterSpacing="1.6"
-        >
+        <text x="90" y="117" textAnchor="middle" fill="#facc15" fontSize="7.5" fontWeight="800" letterSpacing="1.6">
           ACADEMY
         </text>
       </svg>
@@ -317,65 +259,68 @@ export default function Verify() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 print:max-w-none print:w-full print:p-0 print:m-0 print:space-y-0">
       {/* Search & Header Section (በ Print / PDF ጊዜ ይደበቃል) */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5 print:hidden interactive-panel">
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-6 h-6" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden print:hidden interactive-panel">
+        <div className="h-1.5 w-full bg-yellow-400" />
+        <div className="p-6 sm:p-8 space-y-5">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-yellow-400" />
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-yellow-400">
+                Official Credential Verification
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+                Verify AB Education Certificate
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                Enter a unique certificate ID (e.g.{' '}
+                <code className="font-mono">AB-2026-XXXXXXXX</code>) or scan the QR code on a
+                certificate to confirm its authenticity.
+              </p>
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wide text-blue-600 dark:text-cyan-400">
-              Official Credential Verification
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
-              Verify AB Education Certificate
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Enter a unique certificate ID (e.g.{' '}
-              <code className="font-mono">AB-2026-XXXXXXXX</code>) or scan the QR code on a
-              certificate to confirm its authenticity.
-            </p>
-          </div>
-        </div>
 
-        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-            <input
-              type="text"
-              required
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Enter certificate code (e.g. AB-2026-A1B2C3D4)"
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-          </div>
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            Verify Code
-          </button>
-        </form>
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-blue-600 dark:text-yellow-400 absolute left-3.5 top-3.5" />
+              <input
+                type="text"
+                required
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Enter certificate code (e.g. AB-2026-A1B2C3D4)"
+                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition cursor-pointer shrink-0"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Verify Code
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Loading State */}
       {isLoading && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500 print:hidden">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center text-sm text-slate-500 print:hidden">
           Verifying certificate authenticity...
         </div>
       )}
 
       {/* Not Found / Invalid Code */}
       {showResult && !certificate && (
-        <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl p-8 text-center space-y-3 print:hidden">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400">
+        <div className="bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 rounded-2xl p-8 text-center space-y-3 print:hidden">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-yellow-400 text-slate-950">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-rose-900 dark:text-rose-200">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             Certificate Not Found
           </h2>
-          <p className="text-sm text-rose-700 dark:text-rose-300 max-w-md mx-auto">
+          <p className="text-sm text-slate-700 dark:text-yellow-200 max-w-md mx-auto">
             {errorMessage}
           </p>
         </div>
@@ -385,12 +330,12 @@ export default function Verify() {
       {showResult && certificate && (
         <div className="space-y-5 print:space-y-0">
           {/* Verified Status & Print/Download PDF Actions (በ Print ጊዜ ይደበቃል) */}
-          <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
-            <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-200">
-              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+            <div className="flex items-center gap-2.5 text-blue-950 dark:text-white">
+              <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-yellow-400 shrink-0" />
               <div>
                 <p className="text-sm font-bold">Authentic AB Education Graduation Certificate</p>
-                <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs text-slate-600 dark:text-blue-200">
                   Tip: Choose <strong>Save as PDF</strong> (Landscape) + enable{' '}
                   <strong>Background graphics</strong> for crisp full-color export.
                 </p>
@@ -401,7 +346,7 @@ export default function Verify() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 hover:bg-blue-100 dark:hover:bg-slate-800 text-blue-700 dark:text-yellow-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Link Copied!' : 'Copy Verify Link'}
@@ -409,7 +354,7 @@ export default function Verify() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/25 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Download / Save as PDF
@@ -418,23 +363,23 @@ export default function Verify() {
           </div>
 
           {/* ==========================================
-              OFFICIAL GRADUATION DIPLOMA SHEET (Exact A4 Landscape Frame)
+              OFFICIAL GRADUATION DIPLOMA SHEET (Flat 3-Color A4 Landscape Frame)
               ========================================== */}
           <div className="certificate-print-wrapper">
-            <div className="certificate-print-sheet relative rounded-2xl p-2 sm:p-3 bg-linear-to-br from-blue-900 via-indigo-800 to-cyan-700 shadow-2xl print:rounded-none print:p-2.5 print:flex print:flex-col">
-              {/* Inner Gold Metallic Frame */}
-              <div className="rounded-xl p-1 sm:p-1.5 bg-linear-to-r from-amber-500 via-yellow-300 to-amber-500 print:rounded-none print:flex-1 print:flex print:flex-col">
-                {/* Diploma Ivory Paper Surface */}
-                <div className="relative overflow-hidden rounded-lg bg-[#fffdf8] dark:bg-[#fffdf8] border-2 border-blue-900/80 dark:border-blue-900/80 px-6 py-8 sm:px-12 sm:py-10 print:rounded-none print:px-9 print:py-6 print:flex-1 print:flex print:flex-col print:justify-between">
+            <div className="certificate-print-sheet relative rounded-2xl p-2 sm:p-3 bg-blue-800 shadow-lg print:rounded-none print:p-2.5 print:flex print:flex-col">
+              {/* Inner Solid Yellow Brand Frame */}
+              <div className="rounded-xl p-1 sm:p-1.5 bg-yellow-400 print:rounded-none print:flex-1 print:flex print:flex-col">
+                {/* Diploma Clean White Paper Surface */}
+                <div className="relative overflow-hidden rounded-lg bg-white dark:bg-white border-2 border-blue-800 dark:border-blue-800 px-6 py-8 sm:px-12 sm:py-10 print:rounded-none print:px-9 print:py-6 print:flex-1 print:flex print:flex-col print:justify-between">
                   {/* 4 Ornamental Academic Corner Flourishes */}
                   <CornerOrnament position="top-left" />
                   <CornerOrnament position="top-right" />
                   <CornerOrnament position="bottom-left" />
                   <CornerOrnament position="bottom-right" />
 
-                  {/* Subtle Royal Blue & Gold Top/Bottom Hairline Accents */}
-                  <div className="pointer-events-none absolute top-0 inset-x-12 h-1 bg-linear-to-r from-transparent via-blue-600 to-transparent opacity-60" />
-                  <div className="pointer-events-none absolute bottom-0 inset-x-12 h-1 bg-linear-to-r from-transparent via-amber-500 to-transparent opacity-70" />
+                  {/* Solid Top & Bottom Hairline Accents */}
+                  <div className="pointer-events-none absolute top-0 inset-x-12 h-1 bg-blue-600" />
+                  <div className="pointer-events-none absolute bottom-0 inset-x-12 h-1 bg-yellow-400" />
 
                   {/* Faint Center Academy Watermark */}
                   <div
@@ -452,7 +397,7 @@ export default function Verify() {
                   <div className="relative z-10 text-center space-y-5 sm:space-y-6 print:space-y-0 print:flex-1 print:flex print:flex-col print:justify-between">
                     {/* Top Branding: Official AB Education Logo & Academy Title */}
                     <div className="flex flex-col items-center gap-1.5">
-                      <div className="w-16 h-16 sm:w-18 sm:h-18 print:w-14 print:h-14 rounded-full p-1 bg-linear-to-tr from-blue-700 via-cyan-400 to-amber-400 shadow-md">
+                      <div className="w-16 h-16 sm:w-18 sm:h-18 print:w-14 print:h-14 rounded-full p-1 bg-blue-600 border-2 border-yellow-400">
                         <img
                           src="/logo.png"
                           alt="AB Education Official Logo"
@@ -462,20 +407,20 @@ export default function Verify() {
 
                       <div>
                         <p className="text-lg sm:text-xl print:text-lg font-black tracking-[0.18em] uppercase text-blue-950 dark:text-blue-950">
-                          <span className="text-blue-700 dark:text-blue-700">AB</span> EDUCATION
+                          <span className="text-blue-600 dark:text-blue-600">AB</span> EDUCATION
                         </p>
                         <p className="text-[10px] sm:text-xs print:text-[10px] font-bold uppercase tracking-[0.26em] text-slate-500 dark:text-slate-500">
                           Interactive Technology &amp; Programming Academy
                         </p>
                       </div>
 
-                      {/* Prestigious Diploma Ribbon Badge */}
-                      <div className="inline-flex items-center gap-2 px-5 py-1.5 print:py-1 rounded-full bg-linear-to-r from-blue-900 via-indigo-800 to-blue-900 text-amber-300 border border-amber-400/70 shadow-xs mt-1">
-                        <GraduationCap className="w-4 h-4 text-amber-300" />
+                      {/* Prestigious Solid Blue Diploma Ribbon Badge */}
+                      <div className="inline-flex items-center gap-2 px-5 py-1.5 print:py-1 rounded-full bg-blue-800 text-yellow-400 border border-yellow-400 mt-1">
+                        <GraduationCap className="w-4 h-4 text-yellow-400" />
                         <span className="text-[11px] sm:text-xs print:text-[11px] font-extrabold uppercase tracking-[0.22em]">
                           Certificate of Graduation &amp; Completion
                         </span>
-                        <Award className="w-4 h-4 text-amber-300" />
+                        <Award className="w-4 h-4 text-yellow-400" />
                       </div>
                     </div>
 
@@ -488,7 +433,7 @@ export default function Verify() {
                         This official diploma is proudly awarded to
                       </p>
 
-                      <div className="inline-block px-6 pb-1.5 border-b-2 border-amber-500/80">
+                      <div className="inline-block px-6 pb-1.5 border-b-2 border-yellow-400">
                         <h2
                           className="text-3xl sm:text-5xl print:text-4xl font-bold text-slate-900 dark:text-slate-900 tracking-tight"
                           style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
@@ -503,7 +448,7 @@ export default function Verify() {
                       </p>
 
                       <h3
-                        className="text-xl sm:text-3xl print:text-2xl font-extrabold text-blue-800 dark:text-blue-800 tracking-tight"
+                        className="text-xl sm:text-3xl print:text-2xl font-extrabold text-blue-700 dark:text-blue-700 tracking-tight"
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
                       >
                         {certificate.course_title}
@@ -515,7 +460,7 @@ export default function Verify() {
                           <BookOpen className="w-3.5 h-3.5 text-blue-600" />
                           {certificate.category_name}
                         </span>
-                        <span className="bg-amber-50 dark:bg-amber-50 text-amber-800 dark:text-amber-800 border border-amber-300 dark:border-amber-300 px-3 py-1 rounded-full">
+                        <span className="bg-yellow-100 dark:bg-yellow-100 text-blue-950 dark:text-blue-950 border border-yellow-400 dark:border-yellow-400 px-3 py-1 rounded-full">
                           {certificate.difficulty} Honors Track
                         </span>
                         <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-700 border border-slate-200 dark:border-slate-200 px-3 py-1 rounded-full">
@@ -530,7 +475,7 @@ export default function Verify() {
                     </div>
 
                     {/* Official Signatures, Organization Stamp (ማህተም) & QR Verification Footer */}
-                    <div className="border-t border-amber-300/70 pt-5 print:pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-5 print:gap-3 items-center">
+                    <div className="border-t border-yellow-400 pt-5 print:pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-5 print:gap-3 items-center">
                       {/* 1. CEO Signature */}
                       <div className="text-center space-y-1">
                         <CeoSignatureSvg />
@@ -562,7 +507,7 @@ export default function Verify() {
 
                       {/* 4. Official QR Verification Code & ID */}
                       <div className="flex flex-col items-center justify-center gap-1">
-                        <div className="p-1.5 bg-white dark:bg-white border-2 border-blue-900/20 rounded-xl shadow-xs">
+                        <div className="p-1.5 bg-white dark:bg-white border-2 border-blue-800/30 rounded-xl">
                           <QRCodeSVG value={verifyUrl} size={74} level="M" />
                         </div>
                         <p className="text-[10px] print:text-[9px] font-mono font-extrabold text-blue-800 dark:text-blue-800 bg-blue-50 dark:bg-blue-50 border border-blue-200 dark:border-blue-200 px-2 py-0.5 rounded-md">
@@ -582,7 +527,7 @@ export default function Verify() {
           <div className="text-center print:hidden">
             <Link
               to={`/courses/${certificate.course_id}`}
-              className="text-xs font-semibold text-blue-600 dark:text-cyan-400 hover:underline"
+              className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline"
             >
               View Course Details →
             </Link>

@@ -127,7 +127,7 @@ export default function MaterialViewer() {
   if (loading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-3 text-sm text-slate-500">
-        <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+        <Loader2 className="w-6 h-6 animate-spin text-blue-600 dark:text-yellow-400" />
         <span>Loading study material...</span>
       </div>
     );
@@ -136,7 +136,7 @@ export default function MaterialViewer() {
   if (error || !material) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center px-4 text-center space-y-4">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 text-red-600">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-yellow-700 dark:text-yellow-400">
           <AlertCircle className="w-6 h-6" />
         </div>
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">Material Unavailable</h2>
@@ -145,7 +145,7 @@ export default function MaterialViewer() {
         </p>
         <Link
           to="/courses"
-          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition"
+          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition"
         >
           Browse Courses
         </Link>
@@ -177,12 +177,12 @@ export default function MaterialViewer() {
     >
       {/* Compact Edge-to-Edge Reader Toolbar */}
       <div className="shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-        <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="h-1 w-full bg-yellow-400" />
         <div className="px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Link
               to={`/courses/${material.course_id}/lessons/${material.lesson_id}`}
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-2.5 py-1.5 rounded-lg transition shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Back to Lesson</span>
@@ -194,11 +194,11 @@ export default function MaterialViewer() {
               <h1 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
                 {material.title}
               </h1>
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300 shrink-0">
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-yellow-400 text-slate-950 shrink-0">
                 {material.file_type || kind}
               </span>
               <span className="hidden xl:inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 truncate">
-                • <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <BookOpen className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-yellow-400" />
                 {material.course_title}
               </span>
             </div>
@@ -209,7 +209,7 @@ export default function MaterialViewer() {
               <button
                 type="button"
                 onClick={() => setUseGoogleViewer((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
                 title="Switch preview engine if the document doesn't render"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export default function MaterialViewer() {
             <button
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
               title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Full Screen Reader'}
             >
               {isFullscreen ? (
@@ -242,7 +242,7 @@ export default function MaterialViewer() {
               type="button"
               disabled={downloading}
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer"
             >
               {downloading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -274,7 +274,7 @@ export default function MaterialViewer() {
           />
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-4">
-            <FileText className="w-12 h-12 text-blue-600" />
+            <FileText className="w-12 h-12 text-blue-600 dark:text-yellow-400" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">{material.title}</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
               Preview is not available for this file format directly in the browser. Click below to

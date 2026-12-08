@@ -397,75 +397,60 @@ export default function AdminDashboard() {
       label: 'Total Students',
       value: stats?.total_students ?? '—',
       icon: GraduationCap,
-      iconBg: 'bg-linear-to-br from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/25',
-      cardTint:
-        'bg-linear-to-br from-blue-50/80 via-white to-white dark:from-slate-900 dark:via-blue-950/35 dark:to-slate-900',
-      topBar: 'from-blue-600 to-cyan-400',
+      iconBg: 'bg-blue-600 text-white',
+      topBar: 'bg-blue-600',
     },
     {
       label: 'Instructors',
       value: stats?.total_instructors ?? '—',
       icon: UserCheck,
-      iconBg:
-        'bg-linear-to-br from-indigo-600 to-blue-500 text-white shadow-sm shadow-indigo-500/25',
-      cardTint:
-        'bg-linear-to-br from-indigo-50/80 via-white to-white dark:from-slate-900 dark:via-indigo-950/35 dark:to-slate-900',
-      topBar: 'from-indigo-600 to-blue-400',
+      iconBg: 'bg-yellow-400 text-slate-950',
+      topBar: 'bg-yellow-400',
     },
     {
       label: 'Total Courses',
       value: stats?.total_courses ?? '—',
       icon: Layers,
-      iconBg:
-        'bg-linear-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25',
-      cardTint:
-        'bg-linear-to-br from-amber-50/75 via-white to-white dark:from-slate-900 dark:via-amber-950/25 dark:to-slate-900',
-      topBar: 'from-amber-500 to-yellow-400',
+      iconBg: 'bg-blue-600 text-white',
+      topBar: 'bg-blue-600',
     },
     {
       label: 'Total Lessons',
       value: stats?.total_lessons ?? '—',
       icon: BookOpen,
-      iconBg: 'bg-linear-to-br from-cyan-600 to-blue-600 text-white shadow-sm shadow-cyan-500/25',
-      cardTint:
-        'bg-linear-to-br from-cyan-50/80 via-white to-white dark:from-slate-900 dark:via-cyan-950/30 dark:to-slate-900',
-      topBar: 'from-cyan-500 to-blue-500',
+      iconBg: 'bg-yellow-400 text-slate-950',
+      topBar: 'bg-yellow-400',
     },
     {
       label: 'Certificates Issued',
       value: stats?.total_certificates ?? '—',
       icon: Award,
-      iconBg:
-        'bg-linear-to-br from-emerald-600 to-cyan-600 text-white shadow-sm shadow-emerald-500/25',
-      cardTint:
-        'bg-linear-to-br from-emerald-50/75 via-white to-white dark:from-slate-900 dark:via-emerald-950/25 dark:to-slate-900',
-      topBar: 'from-emerald-500 to-cyan-400',
+      iconBg: 'bg-blue-600 text-white',
+      topBar: 'bg-blue-600',
     },
     {
       label: 'Pending Reports',
       value: stats?.pending_reports ?? '—',
       icon: Flag,
-      iconBg: 'bg-linear-to-br from-rose-600 to-amber-500 text-white shadow-sm shadow-rose-500/25',
-      cardTint:
-        'bg-linear-to-br from-rose-50/70 via-white to-white dark:from-slate-900 dark:via-rose-950/25 dark:to-slate-900',
-      topBar: 'from-rose-500 to-amber-400',
+      iconBg: 'bg-yellow-400 text-slate-950',
+      topBar: 'bg-yellow-400',
     },
   ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-cyan-50/85 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-yellow-400" />
         <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300 border border-blue-200 dark:border-blue-800">
+              <ShieldCheck className="w-3.5 h-3.5 text-yellow-500" />
               Admin Control Center
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
               Platform Administration —{' '}
-              <span className="brand-text-gradient">{user?.full_name}</span>
+              <span className="text-blue-600 dark:text-yellow-400">{user?.full_name}</span>
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
               Create &amp; manage users, courses, modules, lessons, exams, categories, and reports.
@@ -476,7 +461,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={openAddUserModal}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm hover:-translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Add New User
@@ -484,14 +469,14 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={openCreateCourseModal}
-              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm hover:-translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               Create New Course
             </button>
             <Link
               to="/profile"
-              className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-blue-800 dark:text-cyan-300 font-bold text-xs px-3 py-2 rounded-xl shadow-xs hover:-translate-y-0.5 transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-yellow-300 font-bold text-xs px-3 py-2 rounded-xl transition whitespace-nowrap"
             >
               <UserCog className="w-3.5 h-3.5" />
               Edit Profile
@@ -505,15 +490,15 @@ export default function AdminDashboard() {
         <div
           className={`flex items-center justify-between gap-2 text-sm px-4 py-3 rounded-xl border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+              ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+              : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 dark:border-yellow-500 text-slate-900 dark:text-yellow-200'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -527,16 +512,16 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Interactive Floating KPI Grid */}
+      {/* Flat KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {kpiCards.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className={`relative overflow-hidden border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm p-4 flex flex-col gap-3 dash-float-card ${item.cardTint}`}
+              className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-4 flex flex-col gap-3 dash-float-card"
             >
-              <div className={`absolute top-0 inset-x-0 h-1 bg-linear-to-r ${item.topBar}`} />
+              <div className={`absolute top-0 inset-x-0 h-1 ${item.topBar}`} />
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center mt-1 ${item.iconBg}`}
               >
@@ -556,7 +541,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-linear-to-r from-blue-50/75 via-white to-cyan-50/75 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900 border border-blue-200/70 dark:border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1.5 shadow-sm dash-float-panel">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1.5 shadow-xs dash-float-panel">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -568,20 +553,16 @@ export default function AdminDashboard() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl transition cursor-pointer ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25 -translate-y-0.5'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-white/90 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {badge !== null && (
-                <span
-                  className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
-                    isActive ? 'bg-amber-400 text-slate-950' : 'bg-rose-600 text-white'
-                  }`}
-                >
+                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">
                   {badge}
                 </span>
               )}
@@ -602,19 +583,19 @@ export default function AdminDashboard() {
           {activeTab === 'overview' && (
             <div className="grid lg:grid-cols-12 gap-6">
               {/* Category Distribution Chart */}
-              <div className="lg:col-span-7 bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-                <div className="h-1 w-full bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-400" />
+              <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+                <div className="h-1 w-full bg-blue-600" />
                 <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-extrabold text-slate-900">
+                      <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                         Enrollments &amp; Courses by Category
                       </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
                         Real-time distribution across active platform categories
                       </p>
                     </div>
-                    <span className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 flex items-center justify-center">
+                    <span className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
                       <BarChart3 className="w-5 h-5" />
                     </span>
                   </div>
@@ -631,7 +612,7 @@ export default function AdminDashboard() {
                         return (
                           <div
                             key={item.id}
-                            className="p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/45 border border-slate-200/70 dark:border-slate-800 space-y-1.5 dash-float-card"
+                            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 dash-float-card"
                           >
                             <div className="flex items-center justify-between text-xs font-semibold gap-2">
                               <span className="text-slate-800 dark:text-slate-100">
@@ -639,14 +620,14 @@ export default function AdminDashboard() {
                               </span>
                               <span className="text-slate-500 shrink-0">
                                 {item.course_count} courses •{' '}
-                                <strong className="text-blue-600 dark:text-cyan-400">
+                                <strong className="text-blue-600 dark:text-yellow-400">
                                   {item.enrollment_count} enrollments
                                 </strong>
                               </span>
                             </div>
-                            <div className="w-full h-2.5 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-400 rounded-full transition-all duration-300"
+                                className="h-full bg-blue-600 dark:bg-yellow-400 rounded-full transition-all duration-300"
                                 style={{ width: `${item.enrollment_count > 0 ? widthPct : 0}%` }}
                               />
                             </div>
@@ -659,14 +640,14 @@ export default function AdminDashboard() {
               </div>
 
               {/* Platform Health Summary */}
-              <div className="lg:col-span-5 bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-                <div className="h-1 w-full bg-linear-to-r from-indigo-600 via-cyan-500 to-amber-400" />
+              <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+                <div className="h-1 w-full bg-yellow-400" />
                 <div className="p-6 space-y-4">
-                  <h2 className="text-base font-extrabold text-slate-900">
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     Platform Health Summary
                   </h2>
                   <div className="space-y-2.5 text-sm">
-                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50/55 dark:bg-slate-800/50 border border-blue-100 dark:border-slate-800 dash-float-card">
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50/70 dark:bg-slate-800/60 border border-blue-100 dark:border-slate-700 dash-float-card">
                       <span className="text-slate-600 dark:text-slate-300">
                         Total Registered Accounts
                       </span>
@@ -674,35 +655,35 @@ export default function AdminDashboard() {
                         {stats?.total_users || 0}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-50/55 dark:bg-slate-800/50 border border-emerald-100 dark:border-slate-800 dash-float-card">
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50/70 dark:bg-slate-800/60 border border-blue-100 dark:border-slate-700 dash-float-card">
                       <span className="text-slate-600 dark:text-slate-300">Active Accounts</span>
-                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-extrabold text-blue-600 dark:text-yellow-400">
                         {stats?.active_users || 0}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50/55 dark:bg-slate-800/50 border border-amber-100 dark:border-slate-800 dash-float-card">
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-yellow-50/70 dark:bg-slate-800/60 border border-yellow-200 dark:border-slate-700 dash-float-card">
                       <span className="text-slate-600 dark:text-slate-300">
                         Published / Draft Courses
                       </span>
                       <span className="font-extrabold text-slate-900 dark:text-white">
-                        <span className="text-emerald-600 dark:text-emerald-400">
+                        <span className="text-blue-600 dark:text-blue-400">
                           {stats?.published_courses || 0}
                         </span>{' '}
                         /{' '}
-                        <span className="text-amber-600 dark:text-amber-400">
+                        <span className="text-yellow-600 dark:text-yellow-400">
                           {stats?.draft_courses || 0}
                         </span>
                       </span>
                     </div>
-                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-cyan-50/55 dark:bg-slate-800/50 border border-cyan-100 dark:border-slate-800 dash-float-card">
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50/70 dark:bg-slate-800/60 border border-blue-100 dark:border-slate-700 dash-float-card">
                       <span className="text-slate-600 dark:text-slate-300">Total Enrollments</span>
-                      <span className="font-extrabold text-blue-600 dark:text-cyan-400">
+                      <span className="font-extrabold text-blue-600 dark:text-yellow-400">
                         {stats?.total_enrollments || 0}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-rose-50/55 dark:bg-slate-800/50 border border-rose-100 dark:border-slate-800 dash-float-card">
+                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-yellow-50/70 dark:bg-slate-800/60 border border-yellow-200 dark:border-slate-700 dash-float-card">
                       <span className="text-slate-600 dark:text-slate-300">Moderation Queue</span>
-                      <span className="font-extrabold text-rose-600 dark:text-rose-400">
+                      <span className="font-extrabold text-slate-900 dark:text-yellow-300">
                         {stats?.pending_reports || 0} pending / {stats?.total_reports || 0} total
                       </span>
                     </div>
@@ -716,11 +697,11 @@ export default function AdminDashboard() {
               TAB 2: USERS & ROLES MANAGEMENT
               ========================================== */}
           {activeTab === 'users' && (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-              <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-              <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+              <div className="h-1 w-full bg-blue-600" />
+              <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-3" />
+                  <Search className="w-4 h-4 text-blue-600 dark:text-yellow-400 absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={userSearch}
@@ -743,7 +724,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={openAddUserModal}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-xs transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <UserPlus className="w-4 h-4" />
                     Add New User
@@ -753,7 +734,7 @@ export default function AdminDashboard() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-linear-to-r from-blue-50/80 via-slate-50 to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900 text-xs uppercase text-blue-900/75 dark:text-cyan-300 border-b border-slate-200">
+                  <thead className="bg-blue-50 dark:bg-slate-800 text-xs uppercase text-blue-900 dark:text-yellow-300 border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="px-5 py-3.5">User</th>
                       <th className="px-5 py-3.5">Role</th>
@@ -768,13 +749,13 @@ export default function AdminDashboard() {
                       return (
                         <tr
                           key={item.id}
-                          className="hover:bg-blue-50/45 dark:hover:bg-blue-950/25 transition-colors"
+                          className="hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition-colors"
                         >
                           <td className="px-5 py-3.5">
                             <p className="font-semibold text-slate-900">
                               {item.full_name}{' '}
                               {isSelf && (
-                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-cyan-300 ml-1">
+                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-yellow-400 text-slate-950 ml-1">
                                   You
                                 </span>
                               )}
@@ -800,10 +781,10 @@ export default function AdminDashboard() {
                           </td>
                           <td className="px-5 py-3.5">
                             <span
-                              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                              className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                                 item.is_active
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                                  ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                                  : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
                               }`}
                             >
                               {item.is_active ? 'Active' : 'Suspended'}
@@ -814,7 +795,7 @@ export default function AdminDashboard() {
                               type="button"
                               disabled={isSelf}
                               onClick={() => handleToggleActive(item)}
-                              className="text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-300 hover:bg-yellow-100 dark:hover:bg-slate-800 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               {item.is_active ? 'Suspend' : 'Activate'}
                             </button>
@@ -822,7 +803,7 @@ export default function AdminDashboard() {
                               type="button"
                               disabled={isSelf}
                               onClick={() => handleDeleteUser(item)}
-                              className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -840,16 +821,16 @@ export default function AdminDashboard() {
               TAB 3: COURSE MODERATION & MANAGEMENT
               ========================================== */}
           {activeTab === 'courses' && (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-              <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-              <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-extrabold text-slate-900">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+              <div className="h-1 w-full bg-blue-600" />
+              <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   All Platform Courses ({courses.length})
                 </h2>
                 <button
                   type="button"
                   onClick={openCreateCourseModal}
-                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Create New Course
@@ -863,7 +844,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-linear-to-r from-blue-50/80 via-slate-50 to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900 text-xs uppercase text-blue-900/75 dark:text-cyan-300 border-b border-slate-200">
+                    <thead className="bg-blue-50 dark:bg-slate-800 text-xs uppercase text-blue-900 dark:text-yellow-300 border-b border-slate-200 dark:border-slate-700">
                       <tr>
                         <th className="px-5 py-3.5">Course</th>
                         <th className="px-5 py-3.5">Instructor</th>
@@ -876,7 +857,7 @@ export default function AdminDashboard() {
                       {courses.map((c) => (
                         <tr
                           key={c.id}
-                          className="hover:bg-blue-50/45 dark:hover:bg-blue-950/25 transition-colors"
+                          className="hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition-colors"
                         >
                           <td className="px-5 py-3.5">
                             <p className="font-semibold text-slate-900">{c.title}</p>
@@ -894,10 +875,10 @@ export default function AdminDashboard() {
                           </td>
                           <td className="px-5 py-3.5">
                             <span
-                              className={`text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full ${
+                              className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                                 c.status === 'published'
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                                  ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                                  : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
                               }`}
                             >
                               {c.status}
@@ -906,14 +887,14 @@ export default function AdminDashboard() {
                           <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <Link
                               to={`/courses/${c.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               View
                             </Link>
                             <Link
                               to={`/instructor/courses/${c.id}/manage`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
                             >
                               <Settings className="w-3.5 h-3.5" />
                               Manage
@@ -921,14 +902,14 @@ export default function AdminDashboard() {
                             <button
                               type="button"
                               onClick={() => handleToggleCourseStatus(c)}
-                              className="text-xs font-semibold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-300 hover:bg-yellow-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               {c.status === 'published' ? 'Unpublish' : 'Publish'}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteCourse(c)}
-                              className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -949,11 +930,13 @@ export default function AdminDashboard() {
             <div className="grid lg:grid-cols-12 gap-6 items-start">
               <form
                 onSubmit={handleCreateCategory}
-                className="lg:col-span-4 bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
+                className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel"
               >
-                <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+                <div className="h-1 w-full bg-yellow-400" />
                 <div className="p-6 space-y-4">
-                  <h2 className="text-base font-extrabold text-slate-900">Add New Category</h2>
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Add New Category
+                  </h2>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Category Name *
@@ -984,7 +967,7 @@ export default function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={creatingCat}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     {creatingCat ? 'Creating...' : 'Create Category'}
@@ -992,10 +975,10 @@ export default function AdminDashboard() {
                 </div>
               </form>
 
-              <div className="lg:col-span-8 bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-                <div className="h-1 w-full bg-linear-to-r from-indigo-600 via-blue-500 to-cyan-400" />
-                <div className="px-6 py-4 border-b border-slate-200">
-                  <h2 className="text-base font-extrabold text-slate-900">
+              <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+                <div className="h-1 w-full bg-blue-600" />
+                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     Existing Categories ({categories.length})
                   </h2>
                 </div>
@@ -1003,7 +986,7 @@ export default function AdminDashboard() {
                   {categories.map((cat) => (
                     <div
                       key={cat.id}
-                      className="px-5 py-4 rounded-xl border border-blue-100 dark:border-slate-800 bg-linear-to-r from-blue-50/40 via-white to-cyan-50/35 dark:from-slate-900 dark:via-blue-950/25 dark:to-slate-900 flex items-center justify-between gap-4 dash-float-card"
+                      className="px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-4 dash-float-card"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1011,7 +994,7 @@ export default function AdminDashboard() {
                             {cat.name}
                           </span>
                           <span className="text-[11px] font-mono text-slate-500">/{cat.slug}</span>
-                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
                             {cat.course_count} courses
                           </span>
                         </div>
@@ -1024,7 +1007,7 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => handleDeleteCategory(cat)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -1040,14 +1023,14 @@ export default function AdminDashboard() {
               TAB 5: CERTIFICATES REGISTRY
               ========================================== */}
           {activeTab === 'certificates' && (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-              <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
-              <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="text-base font-extrabold text-slate-900">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+              <div className="h-1 w-full bg-blue-600" />
+              <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   Issued Certificates ({certificates.length})
                 </h2>
                 <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-blue-600 dark:text-cyan-400 absolute left-3.5 top-2.5" />
+                  <Search className="w-4 h-4 text-blue-600 dark:text-yellow-400 absolute left-3.5 top-2.5" />
                   <input
                     type="text"
                     value={certSearch}
@@ -1065,7 +1048,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-linear-to-r from-blue-50/80 via-slate-50 to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/40 dark:to-slate-900 text-xs uppercase text-blue-900/75 dark:text-cyan-300 border-b border-slate-200">
+                    <thead className="bg-blue-50 dark:bg-slate-800 text-xs uppercase text-blue-900 dark:text-yellow-300 border-b border-slate-200 dark:border-slate-700">
                       <tr>
                         <th className="px-5 py-3.5">Code</th>
                         <th className="px-5 py-3.5">Student</th>
@@ -1078,9 +1061,9 @@ export default function AdminDashboard() {
                       {filteredCertificates.map((cert) => (
                         <tr
                           key={cert.id}
-                          className="hover:bg-blue-50/45 dark:hover:bg-blue-950/25 transition-colors"
+                          className="hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition-colors"
                         >
-                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-blue-600 dark:text-cyan-400">
+                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-blue-600 dark:text-yellow-400">
                             {cert.certificate_code}
                           </td>
                           <td className="px-5 py-3.5">
@@ -1096,7 +1079,7 @@ export default function AdminDashboard() {
                           <td className="px-5 py-3.5 text-right">
                             <Link
                               to={`/verify/${cert.certificate_code}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline"
                             >
                               View QR
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1115,18 +1098,18 @@ export default function AdminDashboard() {
               TAB 6: CONTENT MODERATION REPORTS
               ========================================== */}
           {activeTab === 'reports' && (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-              <div className="h-1 w-full bg-linear-to-r from-rose-500 via-amber-400 to-blue-600" />
-              <div className="px-6 py-4 border-b border-slate-200">
-                <h2 className="text-base font-extrabold text-slate-900">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+              <div className="h-1 w-full bg-yellow-400" />
+              <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   Reported Learning Content ({reports.length})
                 </h2>
               </div>
 
               {reports.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-                  <p className="text-sm font-semibold text-slate-900">All clear!</p>
+                  <CheckCircle2 className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">All clear!</p>
                   <p className="text-xs text-slate-500">
                     There are currently no reported content items awaiting moderation.
                   </p>
@@ -1136,20 +1119,20 @@ export default function AdminDashboard() {
                   {reports.map((rep) => (
                     <div
                       key={rep.id}
-                      className="px-5 py-4 rounded-xl border border-blue-100 dark:border-slate-800 bg-linear-to-r from-slate-50/70 via-white to-blue-50/35 dark:from-slate-900 dark:via-blue-950/20 dark:to-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 dash-float-card"
+                      className="px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 dash-float-card"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                          <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                             {rep.target_type} #{rep.target_id}
                           </span>
                           <span
                             className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${
                               rep.status === 'pending'
-                                ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                                ? 'bg-yellow-400 text-slate-950'
                                 : rep.status === 'resolved'
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                                  ? 'bg-blue-600 text-white'
+                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                             }`}
                           >
                             {rep.status}
@@ -1169,7 +1152,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleUpdateReport(rep.id, 'resolved')}
-                            className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+                            className="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg transition cursor-pointer"
                           >
                             Resolve
                           </button>
@@ -1178,7 +1161,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleUpdateReport(rep.id, 'dismissed')}
-                            className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+                            className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-yellow-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
                           >
                             Dismiss
                           </button>
@@ -1197,13 +1180,13 @@ export default function AdminDashboard() {
           MODAL 1: ADD NEW USER (STUDENT / INSTRUCTOR / ADMIN)
           ========================================== */}
       {userModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-yellow-400">
                     Admin User Creation
                   </span>
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1220,8 +1203,8 @@ export default function AdminDashboard() {
               </div>
 
               {userModalError && (
-                <div className="flex items-center gap-2 text-xs font-medium bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-3.5 py-2.5 rounded-xl">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="flex items-center gap-2 text-xs font-medium bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 text-slate-900 dark:text-yellow-200 px-3.5 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
                   <span>{userModalError}</span>
                 </div>
               )}
@@ -1300,13 +1283,13 @@ export default function AdminDashboard() {
                     </button>
                   </div>
 
-                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                     {passwordChecks.map((rule) => (
                       <div
                         key={rule.label}
                         className={`flex items-center gap-1.5 text-[11px] font-medium ${
                           rule.passed
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-blue-600 dark:text-yellow-400 font-semibold'
                             : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
@@ -1355,7 +1338,7 @@ export default function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={creatingUser || !isPasswordStrong}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <UserPlus className="w-4 h-4" />
                     {creatingUser ? 'Creating...' : 'Create User'}
@@ -1371,13 +1354,13 @@ export default function AdminDashboard() {
           MODAL 2: CREATE NEW COURSE (ADMIN SUPERPOWER)
           ========================================== */}
       {courseModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-yellow-400">
                     Admin Course Creation
                   </span>
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1394,8 +1377,8 @@ export default function AdminDashboard() {
               </div>
 
               {courseModalError && (
-                <div className="flex items-center gap-2 text-xs font-medium bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-3.5 py-2.5 rounded-xl">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="flex items-center gap-2 text-xs font-medium bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 text-slate-900 dark:text-yellow-200 px-3.5 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
                   <span>{courseModalError}</span>
                 </div>
               )}
@@ -1562,7 +1545,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   {courseForm.thumbnail_url && (
-                    <div className="mt-2.5 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-w-xs bg-slate-950">
+                    <div className="mt-2.5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video max-w-xs bg-slate-950">
                       <img
                         src={courseForm.thumbnail_url}
                         alt="Course banner preview"
@@ -1593,7 +1576,7 @@ export default function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={creatingCourse}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     {creatingCourse

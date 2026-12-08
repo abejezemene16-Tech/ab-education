@@ -107,8 +107,8 @@ export default function Login() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div className="h-1.5 w-full bg-blue-600" />
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div className="h-1.5 w-full bg-yellow-400" />
         <div className="p-8">
           <div className="text-center mb-6">
             <Link to="/" className="inline-block mb-3 hover:opacity-95 transition">
@@ -125,15 +125,15 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="mb-4 flex items-center gap-2 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-4 py-3 rounded-xl">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="mb-4 flex items-center gap-2 text-sm text-slate-900 dark:text-yellow-200 bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 px-4 py-3 rounded-xl">
+              <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
               <span>{error}</span>
             </div>
           )}
 
           {notice && (
-            <div className="mb-4 flex items-center gap-2 text-sm text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-4 py-3 rounded-xl">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="mb-4 flex items-center gap-2 text-sm text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 px-4 py-3 rounded-xl">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
               <span>{notice}</span>
             </div>
           )}
@@ -170,7 +170,7 @@ export default function Login() {
                   type="button"
                   disabled={resending}
                   onClick={handleResendCode}
-                  className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-yellow-400 hover:underline cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
                   {resending ? 'Sending...' : 'Resend Code'}
@@ -183,7 +183,7 @@ export default function Login() {
                     setError('');
                     setNotice('');
                   }}
-                  className="font-semibold text-slate-500 hover:text-slate-700 cursor-pointer"
+                  className="font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
                   Back to Sign In
                 </button>

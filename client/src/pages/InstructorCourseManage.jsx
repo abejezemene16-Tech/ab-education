@@ -619,7 +619,7 @@ export default function InstructorCourseManage() {
         <p className="text-slate-600 mb-4">Course not found.</p>
         <Link
           to={backPath}
-          className="text-blue-600 dark:text-cyan-400 font-semibold hover:underline"
+          className="text-blue-600 dark:text-yellow-400 font-semibold hover:underline"
         >
           {backLabel}
         </Link>
@@ -630,21 +630,21 @@ export default function InstructorCourseManage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Top Brand Header Container */}
-      <div className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-linear-to-br from-blue-50/90 via-white to-cyan-50/80 dark:from-slate-900 dark:via-blue-950/60 dark:to-slate-900 shadow-sm overflow-hidden dash-float-panel">
-        <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden dash-float-panel">
+        <div className="h-1.5 w-full bg-yellow-400" />
         <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to={backPath}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-cyan-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 {backLabel}
               </Link>
               <Link
                 to={`/courses/${course.id}`}
-                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-yellow-400 hover:underline"
               >
                 <Eye className="w-3.5 h-3.5" />
                 Preview Course
@@ -652,19 +652,19 @@ export default function InstructorCourseManage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600/10 dark:bg-cyan-400/15 text-blue-700 dark:text-cyan-300 border border-blue-200/80 dark:border-cyan-500/30">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300 border border-blue-200 dark:border-blue-800">
                 {isAdmin ? (
-                  <ShieldCheck className="w-3 h-3 text-amber-500" />
+                  <ShieldCheck className="w-3 h-3 text-yellow-500" />
                 ) : (
-                  <Sparkles className="w-3 h-3 text-amber-500" />
+                  <Sparkles className="w-3 h-3 text-yellow-500" />
                 )}
                 {isAdmin ? 'Admin Course Manager' : 'Course Builder'}
               </span>
               <span
                 className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
                   course.status === 'published'
-                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                    ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                    : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
                 }`}
               >
                 {course.status}
@@ -682,14 +682,14 @@ export default function InstructorCourseManage() {
           </div>
 
           {/* 4 Navigation Tabs */}
-          <div className="inline-flex flex-wrap bg-white/90 dark:bg-slate-900/90 border border-blue-200/80 dark:border-slate-800 rounded-xl p-1.5 self-start lg:self-center gap-1 shadow-xs">
+          <div className="inline-flex flex-wrap bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 self-start lg:self-center gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('curriculum')}
-              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition cursor-pointer ${
                 activeTab === 'curriculum'
-                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
               }`}
             >
               Curriculum
@@ -697,10 +697,10 @@ export default function InstructorCourseManage() {
             <button
               type="button"
               onClick={() => setActiveTab('exercises')}
-              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition cursor-pointer ${
                 activeTab === 'exercises'
-                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
               }`}
             >
               Exercises ({exercises.length})
@@ -708,10 +708,10 @@ export default function InstructorCourseManage() {
             <button
               type="button"
               onClick={() => setActiveTab('quizzes')}
-              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition cursor-pointer ${
                 activeTab === 'quizzes'
-                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
               }`}
             >
               Quizzes ({quizzes.length})
@@ -719,10 +719,10 @@ export default function InstructorCourseManage() {
             <button
               type="button"
               onClick={() => setActiveTab('settings')}
-              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 py-2 text-sm font-bold rounded-lg transition cursor-pointer ${
                 activeTab === 'settings'
-                  ? 'bg-blue-600 text-white shadow-sm -translate-y-0.5'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
               }`}
             >
               Settings
@@ -736,15 +736,15 @@ export default function InstructorCourseManage() {
         <div
           className={`flex items-center justify-between gap-2 text-sm px-4 py-3 rounded-xl border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-              : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+              ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+              : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -763,9 +763,9 @@ export default function InstructorCourseManage() {
         <div className="space-y-6">
           <form
             onSubmit={handleAddModule}
-            className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel"
           >
-            <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+            <div className="h-1 w-full bg-blue-600" />
             <div className="p-5 flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
@@ -777,7 +777,7 @@ export default function InstructorCourseManage() {
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Add Module
@@ -786,7 +786,7 @@ export default function InstructorCourseManage() {
           </form>
 
           {course.modules?.length === 0 ? (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dash-float-panel">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dash-float-panel">
               No modules yet. Add your first module above to start adding lessons.
             </div>
           ) : (
@@ -794,16 +794,16 @@ export default function InstructorCourseManage() {
               {course.modules.map((mod, mIdx) => (
                 <div
                   key={mod.id}
-                  className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel"
                 >
-                  <div className="h-1 w-full bg-linear-to-r from-blue-600 via-indigo-500 to-cyan-400" />
-                  <div className="px-6 py-4 bg-linear-to-r from-blue-50/75 via-slate-50 to-cyan-50/60 dark:from-slate-900 dark:via-blue-950/35 dark:to-slate-900 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div className="h-1 w-full bg-blue-600" />
+                  <div className="px-6 py-4 bg-blue-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-600 to-cyan-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                      <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center border-b-2 border-yellow-400">
                         {mIdx + 1}
                       </span>
                       <h3 className="font-extrabold text-slate-900 dark:text-white">{mod.title}</h3>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100/70 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">
                         {mod.lessons?.length || 0} lessons
                       </span>
                     </div>
@@ -812,7 +812,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => openAddLesson(mod.id)}
-                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Lesson
@@ -820,7 +820,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteModule(mod.id, mod.title)}
-                        className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-yellow-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -837,10 +837,10 @@ export default function InstructorCourseManage() {
                       {mod.lessons.map((lesson, lIdx) => (
                         <div
                           key={lesson.id}
-                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-blue-50/45 dark:hover:bg-blue-950/25 transition-colors"
+                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <FileText className="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0" />
+                            <FileText className="w-4 h-4 text-blue-600 dark:text-yellow-400 shrink-0" />
                             <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                               {mIdx + 1}.{lIdx + 1} {lesson.title}
                             </span>
@@ -848,7 +848,7 @@ export default function InstructorCourseManage() {
                           <div className="flex items-center gap-2 shrink-0">
                             <Link
                               to={`/courses/${course.id}/lessons/${lesson.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               View
@@ -856,14 +856,14 @@ export default function InstructorCourseManage() {
                             <button
                               type="button"
                               onClick={() => openEditLesson(lesson.id, mod.id)}
-                              className="text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Edit / Materials
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                              className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -882,11 +882,11 @@ export default function InstructorCourseManage() {
       {/* TAB 2: INTERACTIVE EXERCISES BUILDER */}
       {activeTab === 'exercises' && (
         <div className="space-y-5">
-          <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-            <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+            <div className="h-1 w-full bg-yellow-400" />
             <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   Coding Practice Exercises
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
@@ -896,7 +896,7 @@ export default function InstructorCourseManage() {
               <button
                 type="button"
                 onClick={openAddExercise}
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 New Exercise
@@ -905,9 +905,11 @@ export default function InstructorCourseManage() {
           </div>
 
           {exercises.length === 0 ? (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
-              <Terminal className="w-10 h-10 text-blue-500 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900">No exercises created yet</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
+              <Terminal className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                No exercises created yet
+              </h3>
               <p className="text-sm text-slate-600">
                 Add interactive coding exercises so students can practice and get automated
                 feedback.
@@ -918,18 +920,18 @@ export default function InstructorCourseManage() {
               {exercises.map((ex) => (
                 <div
                   key={ex.id}
-                  className="p-5 rounded-2xl border border-blue-200/70 dark:border-slate-800 bg-linear-to-r from-white via-white to-blue-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
+                  className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100/90 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                      <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                         {ex.exercise_type}
                       </span>
                       <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {ex.validation_rules?.length || 0} auto-check rules
                       </span>
                       {ex.lesson_title && (
-                        <span className="text-xs text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full font-semibold">
+                        <span className="text-xs text-blue-900 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-400/20 px-2.5 py-0.5 rounded-full font-bold">
                           Lesson: {ex.lesson_title}
                         </span>
                       )}
@@ -943,7 +945,7 @@ export default function InstructorCourseManage() {
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/exercises/${ex.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 bg-yellow-400 hover:bg-yellow-300 px-3.5 py-2 rounded-xl transition"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       Preview
@@ -951,7 +953,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openEditExercise(ex)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3.5 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3.5 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -959,7 +961,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteExercise(ex.id, ex.title)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -975,11 +977,11 @@ export default function InstructorCourseManage() {
       {/* TAB 3: QUIZZES & ASSESSMENTS BUILDER */}
       {activeTab === 'quizzes' && (
         <div className="space-y-5">
-          <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel">
-            <div className="h-1 w-full bg-linear-to-r from-indigo-600 via-cyan-500 to-amber-400" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+            <div className="h-1 w-full bg-blue-600" />
             <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   Quizzes &amp; Assessments
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
@@ -990,7 +992,7 @@ export default function InstructorCourseManage() {
               <button
                 type="button"
                 onClick={openAddQuiz}
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 New Quiz
@@ -999,9 +1001,11 @@ export default function InstructorCourseManage() {
           </div>
 
           {quizzes.length === 0 ? (
-            <div className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
-              <ClipboardList className="w-10 h-10 text-blue-500 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900">No quizzes created yet</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
+              <ClipboardList className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                No quizzes created yet
+              </h3>
               <p className="text-sm text-slate-600">
                 Create a quiz so students can assess their mastery and qualify for certificates.
               </p>
@@ -1011,17 +1015,17 @@ export default function InstructorCourseManage() {
               {quizzes.map((q) => (
                 <div
                   key={q.id}
-                  className="p-5 rounded-2xl border border-blue-200/70 dark:border-slate-800 bg-linear-to-r from-white via-white to-cyan-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
+                  className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 dash-float-card"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                         {q.question_count} Questions
                       </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
                         Pass: {q.passing_score}%
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/75 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
                         <Clock className="w-3 h-3" />
                         {q.time_limit_minutes ? `${q.time_limit_minutes} min` : 'Untimed'}
                       </span>
@@ -1038,21 +1042,21 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openManageQuestions(q)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition cursor-pointer"
                     >
                       <ListChecks className="w-3.5 h-3.5" />
                       Manage Questions
                     </button>
                     <Link
                       to={`/quizzes/${q.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 bg-yellow-400 hover:bg-yellow-300 px-3.5 py-2 rounded-xl transition"
                     >
                       Preview
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEditQuiz(q)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -1060,7 +1064,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteQuiz(q.id, q.title)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -1077,11 +1081,13 @@ export default function InstructorCourseManage() {
       {activeTab === 'settings' && settingsForm && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-white border border-blue-200/70 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden dash-float-panel"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel"
         >
-          <div className="h-1 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+          <div className="h-1 w-full bg-yellow-400" />
           <div className="p-6 sm:p-8 space-y-5">
-            <h2 className="text-lg font-extrabold text-slate-900">Edit Course Details</h2>
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              Edit Course Details
+            </h2>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -1212,7 +1218,7 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
                     }
-                    placeholder="/courses/react.jpg or [https://res.cloudinary.com/](https://res.cloudinary.com/)..."
+                    placeholder="/courses/react.jpg or https://res.cloudinary.com/..."
                     className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <FileUploadButton
@@ -1230,7 +1236,7 @@ export default function InstructorCourseManage() {
                   />
                 </div>
                 {settingsForm.thumbnail_url && (
-                  <div className="mt-3 rounded-xl overflow-hidden border border-blue-200/80 dark:border-slate-700 aspect-video max-w-sm bg-slate-950">
+                  <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video max-w-sm bg-slate-950">
                     <img
                       src={settingsForm.thumbnail_url}
                       alt="Course banner preview"
@@ -1244,7 +1250,7 @@ export default function InstructorCourseManage() {
             <button
               type="submit"
               disabled={savingSettings}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
               {savingSettings ? 'Saving...' : 'Save Course Settings'}
@@ -1255,9 +1261,9 @@ export default function InstructorCourseManage() {
 
       {/* LESSON CREATE / EDIT MODAL */}
       {lessonModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1276,15 +1282,15 @@ export default function InstructorCourseManage() {
                 <div
                   className={`flex items-center justify-between gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
                     lessonModalFeedback.type === 'success'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                      ? 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                      : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {lessonModalFeedback.type === 'success' ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-yellow-400" />
                     ) : (
-                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
                     )}
                     <span>{lessonModalFeedback.text}</span>
                   </div>
@@ -1329,7 +1335,7 @@ export default function InstructorCourseManage() {
 
                 <div className="border-t border-slate-200 pt-4 space-y-3">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                    <Code2 className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                    <Code2 className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
                     <span>Starter Code Examples (Optional — loads in Try-it-Yourself Sandbox)</span>
                   </div>
 
@@ -1390,7 +1396,7 @@ export default function InstructorCourseManage() {
                   <button
                     type="submit"
                     disabled={savingLesson}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     {savingLesson ? 'Saving...' : 'Save Lesson'}
@@ -1400,8 +1406,8 @@ export default function InstructorCourseManage() {
 
               {lessonModal.lessonId && (
                 <div className="border-t border-slate-200 pt-5 space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <Paperclip className="w-4 h-4 text-amber-500" />
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                    <Paperclip className="w-4 h-4 text-yellow-500" />
                     <span>Attached Materials (PDFs, Slides, Cheat Sheets)</span>
                   </div>
 
@@ -1416,7 +1422,7 @@ export default function InstructorCourseManage() {
                             to={`/materials/${mat.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-blue-600 dark:text-cyan-400 font-medium hover:underline"
+                            className="inline-flex items-center gap-2 text-blue-600 dark:text-yellow-400 font-medium hover:underline"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             {mat.title}
@@ -1428,7 +1434,7 @@ export default function InstructorCourseManage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteMaterial(mat.id)}
-                            className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                            className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-yellow-400 hover:underline cursor-pointer"
                           >
                             Remove
                           </button>
@@ -1498,9 +1504,9 @@ export default function InstructorCourseManage() {
 
       {/* EXERCISE CREATE / EDIT MODAL */}
       {exerciseModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1630,13 +1636,13 @@ export default function InstructorCourseManage() {
 
                 <div className="border-t border-slate-200 pt-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">
                       Automated Validation Rules *
                     </span>
                     <button
                       type="button"
                       onClick={addRuleRow}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-2.5 py-1 rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add Rule
@@ -1683,7 +1689,7 @@ export default function InstructorCourseManage() {
                             <button
                               type="button"
                               onClick={() => removeRuleRow(idx)}
-                              className="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg cursor-pointer"
+                              className="text-slate-500 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer"
                               title="Remove rule"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1706,7 +1712,7 @@ export default function InstructorCourseManage() {
                   <button
                     type="submit"
                     disabled={savingExercise}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     {savingExercise ? 'Saving...' : 'Save Exercise'}
@@ -1720,9 +1726,9 @@ export default function InstructorCourseManage() {
 
       {/* QUIZ CREATE / EDIT MODAL */}
       {quizModal.open && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1809,7 +1815,7 @@ export default function InstructorCourseManage() {
                   <button
                     type="submit"
                     disabled={savingQuiz}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     {savingQuiz ? 'Saving...' : 'Save Quiz'}
@@ -1823,13 +1829,13 @@ export default function InstructorCourseManage() {
 
       {/* QUIZ QUESTIONS MANAGER MODAL */}
       {questionsModal.open && questionsModal.quiz && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="h-1.5 w-full bg-linear-to-r from-blue-600 via-cyan-500 to-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="h-1.5 w-full bg-yellow-400" />
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex items-center justify-between border-b border-slate-200 pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase text-blue-600 dark:text-cyan-400">
+                  <span className="text-xs font-bold uppercase text-blue-600 dark:text-yellow-400">
                     Manage Quiz Questions
                   </span>
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1847,7 +1853,7 @@ export default function InstructorCourseManage() {
 
               {/* Existing Questions List */}
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Existing Questions ({quizQuestions.length})
                 </h3>
                 {quizQuestions.length === 0 ? (
@@ -1859,26 +1865,26 @@ export default function InstructorCourseManage() {
                     {quizQuestions.map((item, idx) => (
                       <div
                         key={item.id}
-                        className="bg-slate-50 border border-blue-100 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3 hover:border-blue-300 dark:hover:border-cyan-500/50 transition"
+                        className="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3 hover:border-blue-600 dark:hover:border-yellow-400 transition"
                       >
                         <div className="space-y-1 text-xs">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-slate-900 dark:text-white">
                               {idx + 1}. {item.question_text}
                             </span>
-                            <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-cyan-300">
+                            <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                               {item.question_type}
                             </span>
                             <span className="text-slate-500">({item.points} pt)</span>
                           </div>
-                          <p className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          <p className="text-blue-700 dark:text-yellow-400 font-semibold">
                             Correct Answer: {item.correct_answer}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteQuestion(item.id)}
-                          className="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg cursor-pointer shrink-0"
+                          className="text-slate-500 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer shrink-0"
                           title="Delete question"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1894,7 +1900,9 @@ export default function InstructorCourseManage() {
                 onSubmit={handleAddQuestion}
                 className="border-t border-slate-200 pt-5 space-y-4"
               >
-                <h3 className="text-sm font-bold text-slate-900">Add New Question</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Add New Question
+                </h3>
 
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
@@ -1958,7 +1966,7 @@ export default function InstructorCourseManage() {
                           onChange={() =>
                             setQuestionForm((prev) => ({ ...prev, correct_answer: opt }))
                           }
-                          className="accent-emerald-600 w-4 h-4 shrink-0 cursor-pointer"
+                          className="accent-blue-600 w-4 h-4 shrink-0 cursor-pointer"
                           title="Mark as correct answer"
                         />
                         <input
@@ -1993,7 +2001,7 @@ export default function InstructorCourseManage() {
                             onChange={() =>
                               setQuestionForm((prev) => ({ ...prev, correct_answer: val }))
                             }
-                            className="accent-emerald-600 w-4 h-4"
+                            className="accent-blue-600 w-4 h-4"
                           />
                           {val}
                         </label>
@@ -2031,7 +2039,7 @@ export default function InstructorCourseManage() {
                   <button
                     type="submit"
                     disabled={savingQuestion}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     {savingQuestion ? 'Adding...' : 'Add Question'}
