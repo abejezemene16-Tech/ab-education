@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 03, 2026 at 08:19 AM
+-- Generation Time: Dec 12, 2026 at 03:32 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -70,7 +70,7 @@ CREATE TABLE `certificates` (
 --
 
 INSERT INTO `certificates` (`id`, `user_id`, `course_id`, `certificate_code`, `issued_at`) VALUES
-(1, 3, 1, 'AB-2026-5E281AEB', '2026-11-29 01:05:08');
+(2, 23, 16, 'AB-2026-B9758CA1', '2026-12-11 23:23:36');
 
 -- --------------------------------------------------------
 
@@ -129,8 +129,8 @@ INSERT INTO `courses` (`id`, `category_id`, `instructor_id`, `title`, `slug`, `d
 (5, 10, 2, 'React.js Modern Frontend Mastery', 'react-modern-frontend-mastery', 'Build scalable, interactive single-page web applications using React 19 functional components, Hooks (useState, useEffect, useContext, useRef), React Router, and Tailwind CSS.', '- Build reusable, composable UI components using JSX and Props\n- Manage local and shared application state with useState, useContext, and Custom Hooks\n- Handle side effects, API fetching, and cleanup cleanly inside useEffect\n- Implement client-side routing and Role-Based Protected Routes with React Router\n- Optimize component rendering and build production bundles with Vite', '/courses/react.jpg', 'Intermediate', '11 hours', 'published', '2026-11-29 22:27:19', '2026-12-01 01:49:43'),
 (9, 11, 2, 'Python Programming Complete Guide', 'python-programming-complete-guide', 'Go from zero to confident Python developer. Master clean Python syntax, functions, lists & dictionaries, Object-Oriented Programming, file automation, and backend API basics.', '- Write clean, readable Python code using variables, loops, and conditional logic\n- Master built-in data structures: Lists, Tuples, Sets, and Dictionaries\n- Build modular programs with functions, comprehensions, and exception handling\n- Design reusable classes using Object-Oriented Programming (OOP)\n- Read/write files, parse JSON data, and automate workflows with virtual environments', '/courses/python.jpg', 'Beginner', '9 hours', 'published', '2026-11-29 22:33:53', '2026-12-01 01:49:45'),
 (10, 13, 2, 'Database Design & MySQL', 'database-design-and-mysql', 'Learn how to design normalized relational databases, write efficient SQL queries, define primary/foreign keys and indexes, and power real web applications with MySQL.', 'Design ER schemas and 3NF tables, write SELECT, JOIN, GROUP BY, and CRUD queries, and enforce data integrity with constraints.', '/courses/database.jpg', 'Intermediate', '8 hours', 'published', '2026-11-30 20:26:44', '2026-12-01 01:49:50'),
-(16, 7, 2, 'Git and GitHub Mastery', 'git-and-github-mastery', 'Master version control from scratch: initialize repositories, track changes, create branches, resolve merge conflicts, and collaborate on GitHub with clean commit history.', 'Understand Git snapshots and staging, manage branches and merges safely, push/pull with GitHub, and write clear team workflows.', '/courses/git-github.jpg', 'Beginner', '6 hours', 'published', '2026-11-30 20:30:18', '2026-12-02 22:41:12'),
-(18, 4, 2, 'Node.js and Backend Development', 'nodejs-and-backend-development', 'Build scalable backend services using Node.js and Express.js. Cover RESTful API design, middleware, JWT authentication, MySQL integration, and error handling.', 'Build Express REST endpoints, use async/await and middleware cleanly, secure routes with authentication, and connect to MySQL.', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796093091/ab-education/courses/jfwynspu09p4yq1o90tv.jpg', 'Intermediate', '10 hours', 'published', '2026-11-30 20:30:18', '2026-12-01 02:44:55');
+(16, 7, 2, 'Git and GitHub Mastery', 'git-and-github-mastery', 'Master version control from scratch: initialize repositories, track changes, create branches, resolve merge conflicts, and collaborate on GitHub with clean commit history.', 'Understand Git snapshots and staging, manage branches and merges safely, push/pull with GitHub, and write clear team workflows.', '/courses/git-github.jpg', 'Beginner', '6 hours', 'published', '2026-11-30 20:30:18', '2026-12-08 01:11:23'),
+(18, 4, 2, 'Node.js and Backend Development', 'nodejs-and-backend-development', 'Build scalable backend services using Node.js and Express.js. Cover RESTful API design, middleware, JWT authentication, MySQL integration, and error handling.', 'Build Express REST endpoints, use async/await and middleware cleanly, secure routes with authentication, and connect to MySQL.', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796093091/ab-education/courses/jfwynspu09p4yq1o90tv.jpg', 'Intermediate', '10 hours', 'published', '2026-11-30 20:30:18', '2026-12-03 19:45:40');
 
 -- --------------------------------------------------------
 
@@ -233,20 +233,20 @@ CREATE TABLE `enrollments` (
 
 INSERT INTO `enrollments` (`id`, `user_id`, `course_id`, `enrolled_at`) VALUES
 (1, 1, 1, '2026-11-28 07:14:54'),
-(2, 3, 1, '2026-11-28 08:28:48'),
-(3, 3, 2, '2026-11-28 08:31:32'),
-(4, 3, 5, '2026-11-29 22:34:51'),
-(5, 3, 4, '2026-11-29 22:36:23'),
-(6, 3, 16, '2026-11-30 20:46:26'),
 (7, 5, 16, '2026-11-30 20:57:00'),
 (8, 5, 5, '2026-11-30 20:57:21'),
 (9, 5, 3, '2026-11-30 20:58:23'),
 (10, 5, 1, '2026-11-30 21:27:15'),
-(11, 3, 18, '2026-12-02 08:19:17'),
-(12, 6, 16, '2026-12-02 20:47:51'),
 (13, 7, 1, '2026-12-02 22:16:27'),
 (14, 7, 4, '2026-12-02 22:17:46'),
-(15, 3, 10, '2026-12-03 05:18:48');
+(16, 5, 18, '2026-12-03 12:02:13'),
+(17, 5, 4, '2026-12-03 12:03:13'),
+(18, 7, 16, '2026-12-08 07:54:54'),
+(19, 7, 5, '2026-12-08 08:06:38'),
+(20, 7, 2, '2026-12-08 08:34:10'),
+(21, 7, 9, '2026-12-08 09:07:58'),
+(22, 7, 18, '2026-12-08 09:33:22'),
+(23, 23, 16, '2026-12-11 23:17:49');
 
 -- --------------------------------------------------------
 
@@ -324,25 +324,6 @@ CREATE TABLE `exercise_submissions` (
 
 INSERT INTO `exercise_submissions` (`id`, `user_id`, `exercise_id`, `submitted_html`, `submitted_css`, `submitted_js`, `status`, `feedback`, `submitted_at`) VALUES
 (5, 2, 3, '<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <!-- Add your button below -->\n</div>', '.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}', '// Use console.log() below', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":false},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":false},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":false}]', '2026-11-28 21:07:30'),
-(6, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":false}]', '2026-11-28 21:12:18'),
-(7, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:12:49'),
-(8, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:13:15'),
-(9, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:13:25'),
-(10, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:14:42'),
-(11, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> This is the final project to do E-Learning platform </h1>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:15:58'),
-(12, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> This is the final project to do E-Learning platform </h1>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:16:29'),
-(13, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> This is the final project to do E-Learning platform </h1>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:16:47'),
-(14, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> This is the final project to do E-Learning platform </h1>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:19:06'),
-(15, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:19:55'),
-(16, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:20:31'),
-(17, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> Hello every one<h1/>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:21:33'),
-(18, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> Hello every one<h1/>\n  <h1>Welcome to AB Education</h1>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":true},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:29:09'),
-(19, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> Hello every one<h1/>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":false},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 21:31:40'),
-(20, 3, 3, '<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <!-- Add your button below -->\n</div>', '.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}', '// Use console.log() below', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":false},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":false},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":false}]', '2026-11-28 22:05:04'),
-(21, 3, 3, '<div class=\"card\">\n  <h2>Welcome Student</h2>\n  <!-- Add your button below -->\n</div>', '.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}', '// Use console.log() below', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":false},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":false},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":false}]', '2026-11-28 22:08:03'),
-(22, 3, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-28 22:08:44'),
-(23, 3, 2, '<!-- Write your heading here -->\n<div class=\"card\">\n  <h1> AB Education<h1/>\n  <h2>Welcome Student</h2>\n  <button class=\"btn\">Start Coding</button>\n</div>', '/* Style your heading here */\n.card {\n  padding: 16px;\n  border-radius: 12px;\n  border: 1px solid #cbd5e1;\n}\n.btn {\n  background-color: #2563EB;\n  color: white;\n  border: none;\n  padding: 10px 18px;\n  border-radius: 8px;\n  cursor: pointer;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h1\",\"message\":\"Include an <h1> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"AB Education\",\"message\":\"Display the text \'AB Education\'\",\"passed\":true},{\"rule_index\":3,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Set a CSS color property\",\"passed\":true}]', '2026-11-28 22:21:53'),
-(24, 3, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-28 22:22:48'),
 (25, 2, 3, '<button>Sample button</button>', 'button {\n  background-color: #2563EB;\n}', 'console.log(\"AB Education Ready\");', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Add a <button> element in index.html\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"background-color\",\"message\":\"Use background-color in styles.css\",\"passed\":true},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"AB Education Ready\",\"message\":\"Log \\\"AB Education Ready\\\" in script.js\",\"passed\":true}]', '2026-11-29 00:08:21'),
 (26, 5, 36, '<h2>Git Workflow</h2>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Include an <h2> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"Git Workflow\",\"message\":\"Display the text \\\"Git Workflow\\\"\",\"passed\":true}]', '2026-11-30 22:00:40'),
 (27, 2, 38, '<div></div>', '', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":false}]', '2026-12-02 08:38:24'),
@@ -350,12 +331,33 @@ INSERT INTO `exercise_submissions` (`id`, `user_id`, `exercise_id`, `submitted_h
 (29, 2, 38, '<h3>/api</h3>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":true}]', '2026-12-02 08:39:03'),
 (30, 2, 38, '<div></div>', '', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":false}]', '2026-12-02 08:39:27'),
 (31, 2, 38, '<h3>/api</h3>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h3\",\"message\":\"Add an <h3> heading\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"/api\",\"message\":\"Include an /api route in your output\",\"passed\":true}]', '2026-12-02 08:39:43'),
-(32, 3, 6, '<nav class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-02 21:57:46'),
-(33, 3, 6, '<na class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":false},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-02 21:58:06'),
-(34, 3, 6, '<nav>Courses</nav>\n<a>Sample a</a>', 'nav {\n  display: flex;\n  display:flex;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":true},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":true}]', '2026-12-02 21:58:20'),
-(35, 3, 28, '<p>SELECT</p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:08'),
-(36, 3, 28, '<p>SELECT<p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:20'),
-(37, 3, 28, '<p>SELECT<p>', 'body {\n  color: #2563EB;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_text\",\"expected\":\"SELECT\",\"message\":\"Include SELECT in your SQL note\",\"passed\":true},{\"rule_index\":2,\"type\":\"css_property\",\"expected\":\"color\",\"message\":\"Style text with CSS color property\",\"passed\":true}]', '2026-12-03 05:20:45');
+(38, 5, 18, '<nav class=\"bottom-tabs\">\n  <!-- Add Home and Courses buttons -->\n</nav>', '.bottom-tabs {\n  background: #0f172a;\n  padding: 12px;\n  border-radius: 16px;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Wrap tabs inside a <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Use <button> elements for tab items\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Home\",\"message\":\"Include a Home tab label\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Use display: flex to align tabs horizontally\",\"passed\":false}]', '2026-12-03 12:03:28'),
+(39, 5, 18, '<nav>Home</nav>\n<button>Sample button</button>', 'nav {\n  display:flex;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Wrap tabs inside a <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"button\",\"message\":\"Use <button> elements for tab items\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Home\",\"message\":\"Include a Home tab label\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Use display: flex to align tabs horizontally\",\"passed\":true}]', '2026-12-03 12:03:42'),
+(44, 7, 37, '', '', 'console.log\nconsole.log(\"commit\");', 'passed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"console.log\",\"message\":\"Use console.log() in JavaScript\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"commit\",\"message\":\"Output text containing \\\"commit\\\"\",\"passed\":true}]', '2026-12-08 08:30:15'),
+(45, 7, 37, '', '', 'console.log\nconsole.log(\"commit\");', 'passed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"console.log\",\"message\":\"Use console.log() in JavaScript\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"commit\",\"message\":\"Output text containing \\\"commit\\\"\",\"passed\":true}]', '2026-12-08 08:30:45'),
+(46, 7, 37, '', '', 'console.log\nconsole.log(\"commit\");', 'passed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"console.log\",\"message\":\"Use console.log() in JavaScript\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"commit\",\"message\":\"Output text containing \\\"commit\\\"\",\"passed\":true}]', '2026-12-08 08:31:01'),
+(47, 7, 14, '<nav class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-08 08:32:21'),
+(48, 7, 14, '<nav class=\"navbar\">\n  <span>AB Education</span>\n  <!-- Add your link here -->\n</nav>', '.navbar {\n  padding: 16px;\n  background: #1e3a8a;\n  color: white;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"nav\",\"message\":\"Include a semantic <nav> element\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"a\",\"message\":\"Add an <a> anchor link inside the navbar\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Courses\",\"message\":\"Include the link text Courses\",\"passed\":false},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"display\",\"message\":\"Use the display property in CSS\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_contains\",\"expected\":\"display:flex\",\"message\":\"Set display: flex on the navbar\",\"passed\":false}]', '2026-12-08 08:32:34'),
+(49, 7, 15, '<h3>Filter Challenge</h3>', '', 'const scores = [45, 78, 92, 60, 85];\n// Filter scores >= 70 and log passed.length\n', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\".filter(\",\"message\":\"Use the .filter() array method\",\"passed\":false},{\"rule_index\":2,\"type\":\"js_contains\",\"expected\":\"console.log\",\"message\":\"Log the result using console.log\",\"passed\":false},{\"rule_index\":3,\"type\":\"console_output\",\"expected\":\"3\",\"message\":\"Console output must include 3 (the count of passing scores)\",\"passed\":false}]', '2026-12-08 08:35:34'),
+(50, 2, 24, '<section class=\"py-card\">\n  <!-- Add h2 and ul/li here -->\n</section>', '.py-card {\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 12px;\n}', '', 'failed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"section\",\"message\":\"Include a <section> container\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":false},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"Python Data Structures\",\"message\":\"Heading text must include Python Data Structures\",\"passed\":false},{\"rule_index\":4,\"type\":\"html_tag\",\"expected\":\"li\",\"message\":\"Add at least one <li> list item\",\"passed\":false},{\"rule_index\":5,\"type\":\"css_property\",\"expected\":\"padding\",\"message\":\"Add padding in style.css\",\"passed\":false}]', '2026-12-08 08:52:54'),
+(51, 7, 23, '<div react-badge=\"example\">Content</div>\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:03:11'),
+(52, 7, 23, '<div react-badge=\"example\">Ctent</d\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:03:30'),
+(53, 7, 23, 'v react-badge=\"example\">Ctent</d\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:03:42'),
+(54, 7, 23, 'v react-badge=\"example\">Ctent</d\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:03:45'),
+(55, 7, 23, '<div react-badge=\"example\">Content</div>\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:03:56'),
+(56, 7, 23, '<div react-badge=\"example\">Content</div>\n<h2>React 19</h2>', 'h2 {\n  border-radius: inherit;\n}', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:04:02'),
+(57, 7, 23, '<div react-badge=\"example\">Content</div>\n<h2>React 19</h2>', 'h2 {\nborder-radius: inherit;\n', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_attr\",\"expected\":\"react-badge\",\"message\":\"Include the react-badge class on your div\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Add an <h2> heading\",\"passed\":true},{\"rule_index\":3,\"type\":\"html_text\",\"expected\":\"React 19\",\"message\":\"Include text React 19\",\"passed\":true},{\"rule_index\":4,\"type\":\"css_property\",\"expected\":\"border-radius\",\"message\":\"Add border-radius styling in CSS\",\"passed\":true}]', '2026-12-08 09:04:26'),
+(58, 7, 22, '<h3>Immutable State Lab</h3>', '', 'const courses = \"HTML\", \"CSS\"];\n// Create updatedCourses using spread syntax [...] and log it\n', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":false},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":false},{\"rule_index\":3,\"type\":\"js_no_errors\",\"expected\":\"Zero JavaScript errors\",\"message\":\"JavaScript code must run without errors (Runtime Error (line 46): Uncaught SyntaxError: Unexpected string)\",\"passed\":false}]', '2026-12-08 09:05:00'),
+(59, 7, 22, '<h3>Immutable State Lab</h3>', '', 'const courses = \"HTML\", \"CSS\"];\n// Create updatedCourses using spread syntax [...] and log it\n', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":false},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":false},{\"rule_index\":3,\"type\":\"js_no_errors\",\"expected\":\"Zero JavaScript errors\",\"message\":\"JavaScript code must run without errors (Runtime Error (line 46): Uncaught SyntaxError: Unexpected string)\",\"passed\":false}]', '2026-12-08 09:05:07'),
+(60, 7, 22, '', '', '...courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":false},{\"rule_index\":3,\"type\":\"js_no_errors\",\"expected\":\"Zero JavaScript errors\",\"message\":\"JavaScript code must run without errors (Runtime Error (line 46): Uncaught SyntaxError: Unexpected token \'...\')\",\"passed\":false}]', '2026-12-08 09:05:24'),
+(61, 7, 22, '', '', '...courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":false},{\"rule_index\":3,\"type\":\"js_no_errors\",\"expected\":\"Zero JavaScript errors\",\"message\":\"JavaScript code must run without errors (Runtime Error (line 46): Uncaught SyntaxError: Unexpected token \'...\')\",\"passed\":false}]', '2026-12-08 09:06:08'),
+(62, 7, 22, '', '', '// ...courses\nconsole.log(\"HTML, CSS, React\");', 'passed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":true}]', '2026-12-08 09:06:18'),
+(63, 7, 22, '', '', '...courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":false},{\"rule_index\":3,\"type\":\"js_no_errors\",\"expected\":\"Zero JavaScript errors\",\"message\":\"JavaScript code must run without errors (Runtime Error (line 46): Uncaught SyntaxError: Unexpected token \'...\')\",\"passed\":false}]', '2026-12-08 09:06:38'),
+(64, 7, 22, '', '', '// courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":false},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":true}]', '2026-12-08 09:07:08'),
+(65, 7, 22, '', '', '// courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":false},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":true}]', '2026-12-08 09:07:10'),
+(66, 7, 22, '', '', '// courses\nconsole.log(\"HTML, CSS, React\");', 'failed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"...courses\",\"message\":\"Use the spread operator (...courses) for immutability\",\"passed\":false},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"HTML, CSS, React\",\"message\":\"Console must output HTML, CSS, React\",\"passed\":true}]', '2026-12-08 09:07:14'),
+(67, 23, 36, '<h2>Git Workflow</h2>', '', '', 'passed', '[{\"rule_index\":1,\"type\":\"html_tag\",\"expected\":\"h2\",\"message\":\"Include an <h2> heading tag\",\"passed\":true},{\"rule_index\":2,\"type\":\"html_text\",\"expected\":\"Git Workflow\",\"message\":\"Display the text \\\"Git Workflow\\\"\",\"passed\":true}]', '2026-12-11 23:18:45'),
+(68, 23, 37, '', '', 'console.log\nconsole.log(\"commit\");', 'passed', '[{\"rule_index\":1,\"type\":\"js_contains\",\"expected\":\"console.log\",\"message\":\"Use console.log() in JavaScript\",\"passed\":true},{\"rule_index\":2,\"type\":\"console_output\",\"expected\":\"commit\",\"message\":\"Output text containing \\\"commit\\\"\",\"passed\":true}]', '2026-12-11 23:19:15');
 
 -- --------------------------------------------------------
 
@@ -522,22 +524,19 @@ CREATE TABLE `lesson_progress` (
 
 INSERT INTO `lesson_progress` (`id`, `user_id`, `lesson_id`, `is_completed`, `completed_at`, `last_accessed_at`) VALUES
 (1, 1, 1, 1, '2026-11-28 10:16:43', '2026-11-28 07:16:43'),
-(2, 3, 1, 1, '2026-11-28 11:29:57', '2026-11-28 08:29:57'),
-(3, 3, 4, 1, '2026-11-29 03:27:37', '2026-11-29 00:27:37'),
-(4, 3, 3, 1, '2026-11-29 03:27:44', '2026-11-29 00:27:44'),
-(5, 3, 26, 1, '2026-11-30 01:35:02', '2026-11-29 22:35:02'),
-(6, 3, 28, 1, '2026-11-30 02:26:20', '2026-11-29 23:26:20'),
 (7, 5, 1, 1, '2026-12-01 00:29:23', '2026-11-30 21:29:23'),
 (8, 5, 6, 1, '2026-12-01 00:29:35', '2026-11-30 21:29:35'),
 (9, 5, 7, 1, '2026-12-01 00:29:39', '2026-11-30 21:29:39'),
 (10, 5, 8, 1, '2026-12-01 00:29:45', '2026-11-30 21:29:45'),
-(11, 3, 20, 1, '2026-12-02 10:27:08', '2026-12-02 07:27:08'),
-(12, 3, 85, 1, '2026-12-02 10:27:36', '2026-12-02 07:27:36'),
-(13, 3, 21, 1, '2026-12-02 10:28:28', '2026-12-02 07:28:28'),
-(14, 3, 6, 0, NULL, '2026-12-02 21:54:19'),
-(16, 3, 7, 1, '2026-12-03 00:54:36', '2026-12-02 21:54:36'),
 (17, 7, 7, 1, '2026-12-03 01:17:39', '2026-12-02 22:17:39'),
-(18, 7, 20, 1, '2026-12-03 01:17:51', '2026-12-02 22:17:51');
+(18, 7, 20, 1, '2026-12-03 01:17:51', '2026-12-02 22:17:51'),
+(23, 7, 26, 1, '2026-12-08 12:02:37', '2026-12-08 09:02:37'),
+(24, 7, 97, 1, '2026-12-08 12:33:46', '2026-12-08 09:33:46'),
+(25, 23, 76, 1, '2026-12-12 02:17:57', '2026-12-11 23:17:57'),
+(26, 23, 77, 1, '2026-12-12 02:18:02', '2026-12-11 23:18:02'),
+(27, 23, 78, 1, '2026-12-12 02:18:07', '2026-12-11 23:18:07'),
+(28, 23, 93, 1, '2026-12-12 02:18:11', '2026-12-11 23:18:11'),
+(29, 23, 94, 1, '2026-12-12 02:18:15', '2026-12-11 23:18:15');
 
 -- --------------------------------------------------------
 
@@ -820,9 +819,6 @@ CREATE TABLE `quiz_answers` (
 --
 
 INSERT INTO `quiz_answers` (`id`, `attempt_id`, `question_id`, `selected_answer`, `is_correct`) VALUES
-(1, 1, 1, '<h1>', 1),
-(2, 1, 2, 'True', 1),
-(3, 1, 3, 'color', 1),
 (4, 2, 1, '<h1>', 1),
 (5, 2, 2, 'True', 1),
 (6, 2, 3, 'color', 1),
@@ -832,19 +828,27 @@ INSERT INTO `quiz_answers` (`id`, `attempt_id`, `question_id`, `selected_answer`
 (10, 6, 4, 'const', 1),
 (11, 6, 5, 'True', 1),
 (12, 6, 6, 'event', 0),
-(13, 7, 1, '<h1>', 1),
-(14, 7, 2, 'True', 1),
-(15, 7, 3, 'color', 1),
-(16, 8, 4, 'const', 1),
-(17, 8, 5, 'True', 1),
-(18, 8, 6, 'addEventListener', 1),
-(19, 9, 7, 'Option 2: display: flex;', 1),
-(20, 10, 8, 'option 1 . HTML', 1),
-(21, 11, 53, NULL, 0),
-(22, 11, 54, NULL, 0),
-(23, 11, 55, NULL, 0),
-(24, 11, 56, NULL, 0),
-(25, 11, 57, '1', 1);
+(26, 12, 173, '4 (err, req, res, next)', 1),
+(27, 12, 174, 'True', 1),
+(28, 12, 175, '404', 0),
+(29, 12, 176, 'Role-Based Access Control', 1),
+(30, 12, 177, 'tyt', 0),
+(33, 14, 121, 'git add .', 1),
+(34, 14, 122, 'True', 1),
+(35, 15, 123, 'git checkout -b dev', 1),
+(36, 15, 124, 'git stash', 0),
+(37, 16, 123, 'git checkout -b dev', 1),
+(38, 16, 124, 'git push', 1),
+(39, 17, 163, 'git reset --hard', 0),
+(40, 17, 164, 'True', 1),
+(41, 17, 165, 'git stash', 1),
+(42, 17, 166, 'feat:', 1),
+(43, 17, 167, 'git add', 1),
+(44, 18, 163, 'git revert', 1),
+(45, 18, 164, 'True', 1),
+(46, 18, 165, 'git stash', 1),
+(47, 18, 166, 'feat:', 1),
+(48, 18, 167, 'git add', 1);
 
 -- --------------------------------------------------------
 
@@ -867,17 +871,17 @@ CREATE TABLE `quiz_attempts` (
 --
 
 INSERT INTO `quiz_attempts` (`id`, `user_id`, `quiz_id`, `score`, `passed`, `started_at`, `submitted_at`) VALUES
-(1, 3, 1, 100.00, 1, '2026-11-28 23:51:43', '2026-11-28 23:51:43'),
 (2, 2, 1, 100.00, 1, '2026-11-29 00:12:20', '2026-11-29 00:13:11'),
 (3, 2, 4, 0.00, 0, '2026-11-29 00:22:40', '2026-11-29 00:22:56'),
 (4, 2, 4, 100.00, 1, '2026-11-29 00:23:01', '2026-11-29 00:23:06'),
 (5, 2, 4, 100.00, 1, '2026-11-29 00:23:31', '2026-11-29 00:23:39'),
 (6, 2, 2, 66.67, 0, '2026-11-29 00:24:33', '2026-11-29 00:25:16'),
-(7, 3, 1, 100.00, 1, '2026-11-29 00:32:06', '2026-11-29 00:32:40'),
-(8, 3, 2, 100.00, 1, '2026-11-29 00:52:31', '2026-11-29 00:53:25'),
-(9, 3, 4, 100.00, 1, '2026-11-29 00:57:57', '2026-11-29 00:58:06'),
-(10, 3, 3, 100.00, 1, '2026-11-29 01:03:38', '2026-11-29 01:03:45'),
-(11, 3, 14, 20.00, 0, '2026-12-01 01:01:19', '2026-12-01 01:01:32');
+(12, 5, 47, 55.56, 0, '2026-12-03 12:02:19', '2026-12-03 12:02:40'),
+(14, 23, 35, 100.00, 1, '2026-12-11 23:19:48', '2026-12-11 23:20:00'),
+(15, 23, 36, 50.00, 0, '2026-12-11 23:20:25', '2026-12-11 23:20:53'),
+(16, 23, 36, 100.00, 1, '2026-12-11 23:21:02', '2026-12-11 23:21:13'),
+(17, 23, 45, 75.00, 1, '2026-12-11 23:21:26', '2026-12-11 23:22:32'),
+(18, 23, 45, 100.00, 1, '2026-12-11 23:22:54', '2026-12-11 23:23:23');
 
 -- --------------------------------------------------------
 
@@ -917,21 +921,26 @@ CREATE TABLE `users` (
   `reset_token` varchar(255) DEFAULT NULL,
   `reset_token_expires` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `google_id` varchar(120) DEFAULT NULL,
+  `email_verified` tinyint(1) NOT NULL DEFAULT 1,
+  `verification_code` varchar(10) DEFAULT NULL,
+  `verification_code_expires` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `role_id`, `full_name`, `email`, `password_hash`, `avatar_url`, `bio`, `is_active`, `reset_token`, `reset_token_expires`, `created_at`, `updated_at`) VALUES
-(1, 3, 'Abeje Zemen', 'abeje@test.com', '$2b$10$NYbad4GdnB1nm02X2RWmge6V2Jb33gOF6AStLYh0Sbvsjhk9JHUui', NULL, 'At Bahir Dar University , 3rd year IT student building AB Education and I am Full-stack Developer', 1, NULL, NULL, '2026-11-27 22:29:40', '2026-12-02 20:58:27'),
-(2, 2, 'Yirdaw Alemu', 'yirdawarega4@gmail.com', '$2b$10$1M8Ch2Ho8CdV/b09ASaVMuBh5FWTkAlC46purvQJDFfkEPgfPAHFC', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:13:22', '2026-12-02 01:56:04'),
-(3, 3, 'Abeje Zemene', 'abejezemene16@gmail.com', '$2b$10$RKgQJLEUwURs8qWgpePyeuK/7I735cUi5Q.ccDO/iG4EtkpIKW8uW', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796088335/ab-education/avatars/iammg8zlpcxdpto5gkdc.jpg', NULL, 1, NULL, NULL, '2026-11-28 01:15:06', '2026-12-01 01:25:41'),
-(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$KoHuRSPgmmymV7J4BxaaxuVFCxz4FFeS.jGkb/sjQm3talGv.3OG.', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796088447/ab-education/avatars/vtp2wyt45q6wawajoxtm.jpg', NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-12-01 01:27:33'),
-(5, 2, 'Abirham Derso ayele', 'ab234@gmail.com', '$2b$10$88ZNeVcwTPMP11lueWkAteevoZccTjs6eXYAnh5gPN1CHZoBtmHx.', NULL, NULL, 1, NULL, NULL, '2026-11-30 20:56:24', '2026-12-02 22:40:26'),
-(6, 3, 'Fikadu', 'fekadufekar430@gmail.com', '$2b$10$wOTUePGVw7gF7cbsbOpaZOegzFIofH4T.WJ807URr5v3PB4947Qd2', NULL, NULL, 1, NULL, NULL, '2026-12-02 20:45:48', '2026-12-03 05:29:10'),
-(7, 3, 'Surafel Abdissa', 'sura234@gmail.com', '$2b$10$wohJ.daaZDm78MAxItISweZW6v/ItScq6OteM1G6JR4To1SBS.5tS', NULL, NULL, 1, NULL, NULL, '2026-12-02 22:15:39', '2026-12-03 05:28:44');
+INSERT INTO `users` (`id`, `role_id`, `full_name`, `email`, `password_hash`, `avatar_url`, `bio`, `is_active`, `reset_token`, `reset_token_expires`, `created_at`, `updated_at`, `google_id`, `email_verified`, `verification_code`, `verification_code_expires`) VALUES
+(1, 2, 'Abeje Zemen', 'abeje@test.com', '$2b$10$NYbad4GdnB1nm02X2RWmge6V2Jb33gOF6AStLYh0Sbvsjhk9JHUui', NULL, 'At Bahir Dar University , 3rd year IT student building AB Education and I am Full-stack Developer', 1, NULL, NULL, '2026-11-27 22:29:40', '2026-12-03 19:46:50', NULL, 1, NULL, NULL),
+(2, 2, 'Yirdaw Alemu', 'yirdawarega4@gmail.com', '$2b$10$604qcQILe5trAgXOPkog3O1bGkv4x5pFJVkl8VSFQZnMhloOK4ihe', NULL, NULL, 1, NULL, NULL, '2026-11-28 01:13:22', '2026-12-03 12:20:47', NULL, 1, NULL, NULL),
+(4, 1, 'Prof.Yonase Zemene', 'admin@abeducation.com', '$2b$10$MPLIcTxMOU.AxoumoEiauujk7oOnMDPN6hFXXf4JTys4ARuC4uikC', 'https://res.cloudinary.com/ythozwkj/image/upload/v1796088447/ab-education/avatars/vtp2wyt45q6wawajoxtm.jpg', NULL, 1, NULL, NULL, '2026-11-28 01:39:42', '2026-12-04 22:35:53', NULL, 1, NULL, NULL),
+(5, 2, 'Abirham Derso ayele', 'ab234@gmail.com', '$2b$10$88ZNeVcwTPMP11lueWkAteevoZccTjs6eXYAnh5gPN1CHZoBtmHx.', NULL, NULL, 1, NULL, NULL, '2026-11-30 20:56:24', '2026-12-02 22:40:26', NULL, 1, NULL, NULL),
+(7, 3, 'Surafel Abdissa', 'sura234@gmail.com', '$2b$10$wohJ.daaZDm78MAxItISweZW6v/ItScq6OteM1G6JR4To1SBS.5tS', NULL, NULL, 1, NULL, NULL, '2026-12-02 22:15:39', '2026-12-03 19:46:44', NULL, 1, NULL, NULL),
+(9, 3, 'Selamawit Tadesse', 'selam@gmail.com', '$2b$10$yh6DYYmyBoRO2SwiKilgEeSA6RAFszpRBTxA6E49lYlbeIx9DVLVK', NULL, NULL, 1, NULL, NULL, '2026-12-08 01:10:20', '2026-12-08 01:10:20', NULL, 1, NULL, NULL),
+(23, 3, 'abejezemene16@gmail.com', 'abejezemene16@gmail.com', '$2b$10$perTE5wYnBs17mxEYYClSuK0JfJ08i/vnVWdI5E9lxy5XPd8aUY72', 'https://lh3.googleusercontent.com/a/ACg8ocIUa7y4cpDhmOe3eR1ahMCxxU-xe3jBnPVzGo_x4hj4Vn5MLMBN=s96-c', NULL, 1, NULL, NULL, '2026-12-11 23:04:29', '2026-12-11 23:27:18', '100487947460223665348', 1, NULL, NULL),
+(26, 3, 'Fikadu Fikir', 'fikadufikir6.21@gmail.com', '$2b$10$Lu.FFYzG6QssG1qfvB7v5.1grPCDHhKffNsUgGmyiiBr50hhiDIsS', 'https://lh3.googleusercontent.com/a/ACg8ocI1FQygAziF92n2Rj0BbnIN9MZXO2TTZFcxKGM6e5Ozaag-4Q=s96-c', NULL, 1, NULL, NULL, '2026-12-12 01:13:50', '2026-12-12 01:30:16', '106351873042746157690', 1, NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -1078,6 +1087,7 @@ ALTER TABLE `roles`
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `idx_users_google_id` (`google_id`),
   ADD KEY `idx_users_role` (`role_id`);
 
 --
@@ -1094,7 +1104,7 @@ ALTER TABLE `categories`
 -- AUTO_INCREMENT for table `certificates`
 --
 ALTER TABLE `certificates`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `content_reports`
@@ -1124,7 +1134,7 @@ ALTER TABLE `course_reviews`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT for table `exercises`
@@ -1136,7 +1146,7 @@ ALTER TABLE `exercises`
 -- AUTO_INCREMENT for table `exercise_submissions`
 --
 ALTER TABLE `exercise_submissions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT for table `lessons`
@@ -1154,7 +1164,7 @@ ALTER TABLE `lesson_materials`
 -- AUTO_INCREMENT for table `lesson_progress`
 --
 ALTER TABLE `lesson_progress`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `questions`
@@ -1172,13 +1182,13 @@ ALTER TABLE `quizzes`
 -- AUTO_INCREMENT for table `quiz_answers`
 --
 ALTER TABLE `quiz_answers`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -1190,7 +1200,7 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- Constraints for dumped tables
