@@ -16,6 +16,13 @@ import {
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
+const HERO_BANNERS = [
+  '/hero-banner.jpg',
+  '/hero-banner2.jpeg',
+  '/hero-banner3.jpeg',
+  '/hero-banner4.jpeg',
+];
+
 const PLATFORM_FEATURES = [
   {
     title: 'Live Browser Code Sandbox',
@@ -75,6 +82,16 @@ export default function Home() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [activeBannerIdx, setActiveBannerIdx] = useState(0);
+
+  // Rotate 4 hero banner images smoothly every 6 seconds
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveBannerIdx((prev) => (prev + 1) % HERO_BANNERS.length);
+    }, 6000);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -125,25 +142,35 @@ export default function Home() {
     <div className="space-y-16">
       {/* ==========================================
           HERO SECTION
-          - Mobile (< md): Clean Flat Blue Hero (Banner image hidden)
-          - Tablet & Desktop (md+): Hero Banner Image visible with clean flat tint
+          - Mobile (< md): Clean Flat Blue Hero (Banner images hidden)
+          - Tablet & Desktop (md+): 4 Crisp Hero Banner Images crossfading every 6s
           ========================================== */}
       <section className="relative overflow-hidden border-b-4 border-yellow-400 bg-blue-700 dark:bg-slate-950">
-        {/* Layer 1: Hero Banner Image — HIDDEN on Mobile, shown only on Tablet (md) and above */}
+        {/* Layer 1: Full-Clarity 6-Second 4-Image Slideshow — HIDDEN on Mobile, shown on Tablet (md) and above */}
         <div
           className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
         >
-          <img
-            src="/hero-banner.jpg"
-            alt=""
-            className="w-full h-full object-cover object-center opacity-90 dark:opacity-80 animate-hero-banner select-none"
-          />
+          {HERO_BANNERS.map((src, idx) => {
+            const isActive = idx === activeBannerIdx;
+            return (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className={`absolute inset-0 w-full h-full object-cover object-center select-none transition-opacity duration-1000 ease-in-out ${
+                  isActive
+                    ? 'opacity-100 dark:opacity-95 animate-hero-banner'
+                    : 'opacity-0'
+                }`}
+              />
+            );
+          })}
         </div>
 
-        {/* Layer 2: Clean Flat Blue Overlay (Only for Tablet & Desktop over Banner Image) */}
+        {/* Layer 2: Light Subtle Tint so Images Stay Crisp & Bright while Text Remains Readable */}
         <div
-          className="hidden md:block pointer-events-none absolute inset-0 bg-blue-950/60 dark:bg-slate-950/70"
+          className="hidden md:block pointer-events-none absolute inset-0 bg-slate-950/25 dark:bg-slate-950/40"
           aria-hidden="true"
         />
 
@@ -151,18 +178,35 @@ export default function Home() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:pt-16 md:pb-12 lg:min-h-110 grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           {/* Left Hero Copy */}
           <div className="lg:col-span-7 md:pt-16 lg:pt-28 space-y-4 animate-hero-enter">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-yellow-400 text-slate-950">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-yellow-400 text-slate-950 shadow-xs">
               Interactive Coding Academy
             </span>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white">
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white drop-shadow-[0_2px_10px_rgba(2,6,23,0.85)]">
               Learn to Code by <span className="text-yellow-400">Building</span>
             </h1>
 
-            <p className="max-w-lg text-sm sm:text-base text-blue-50 leading-relaxed font-medium">
+            <p className="max-w-lg text-sm sm:text-base text-white leading-relaxed font-semibold drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
               Master coding through structured lessons, a live code sandbox, auto-graded
               exercises, timed exams, and QR-verified certificates.
             </p>
+
+            {/* Slide Indicators (Tablet & Desktop only) */}
+            <div className="hidden md:flex items-center gap-2 pt-1">
+              {HERO_BANNERS.map((src, idx) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setActiveBannerIdx(idx)}
+                  aria-label={`Show hero slide ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === activeBannerIdx
+                      ? 'w-7 bg-yellow-400 shadow-xs'
+                      : 'w-2 bg-white/60 hover:bg-white'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Right Hero Interactive Visual Preview + Compact Action Button */}
@@ -341,9 +385,6 @@ export default function Home() {
                 to={`/courses/${course.id}`}
                 className="group bg-white border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden flex flex-col interactive-card"
               >
-                {/* Flat Brand Top Strip */}
-                <div className="h-1 w-full bg-blue-600 group-hover:bg-yellow-400 transition-colors" />
-
                 {/* Full 16:9 Uncropped Course Banner */}
                 <div className="aspect-video w-full bg-blue-900 overflow-hidden relative border-b border-slate-200 dark:border-slate-800">
                   {course.thumbnail_url ? (
@@ -442,12 +483,10 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          BOTTOM CALL TO ACTION BANNER (Clean Flat Blue + Yellow + White)
+          BOTTOM CALL TO ACTION BANNER (Soft Flat Blue + Yellow + White)
           ========================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="bg-blue-600 dark:bg-blue-900 border-t-4 border-yellow-400 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm interactive-panel">
-
+        <div className="bg-blue-600/85 dark:bg-blue-900/85 border-t-4 border-yellow-400 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm interactive-panel">
           <div className="space-y-2 max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Ready to Start Building Real Projects?

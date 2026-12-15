@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -13,20 +13,51 @@ import {
   UserPlus,
   Sun,
   Moon,
+  ChevronDown,
+  Info,
+  Users,
+  Code2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import BrandLogo from './BrandLogo';
 import CourseTrackBar from './CourseTrackBar';
+import NotificationBell from './NotificationBell';
+import LogoutModal from './LogoutModal';
+
+const ABOUT_MENU_ITEMS = [
+  {
+    to: '/about',
+    title: 'About AB Education',
+    subtitle: 'Story, mission & vision',
+    icon: Info,
+  },
+  {
+    to: '/about/team',
+    title: 'Team',
+    subtitle: 'Instructors & engineering',
+    icon: Users,
+  },
+  {
+    to: '/about/methodology',
+    title: 'Methodology',
+    subtitle: 'Interactive code & checks',
+    icon: Code2,
+  },
+];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const aboutDropdownRef = useRef(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
+  const isDashboardPage = location.pathname.startsWith('/dashboard');
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
@@ -37,13 +68,16 @@ export default function Navbar() {
     };
 
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setAboutOpen(false);
+      }
     };
 
     mediaQuery.addEventListener('change', handleMediaChange);
+    document.addEventListener('keydown', handleKeyDown);
 
     if (menuOpen) {
-      document.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -56,8 +90,26 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const handleLogout = () => {
+  // Close About dropdown on outside click
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const handleOutsideClick = (e) => {
+      if (aboutDropdownRef.current && !aboutDropdownRef.current.contains(e.target)) {
+        setAboutOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [aboutOpen]);
+
+  const requestLogout = () => {
     closeMenu();
+    setAboutOpen(false);
+    setLogoutModalOpen(true);
+  };
+
+  const confirmLogout = () => {
+    setLogoutModalOpen(false);
     logout();
     navigate('/login');
   };
@@ -111,7 +163,7 @@ export default function Navbar() {
               <BrandLogo size="md" />
             </Link>
 
-            <div className="hidden md:flex items-center gap-1 lg:gap-2">
+            <div className="hidden md:flex items-center gap-1 lg:gap-1.5">
               <Link to="/courses" className={desktopLinkClass('/courses')}>
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span>Courses</span>
@@ -121,17 +173,74 @@ export default function Navbar() {
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Verify</span>
               </Link>
+
+              {/* About Dropdown */}
+              <div ref={aboutDropdownRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen((prev) => !prev)}
+                  aria-expanded={aboutOpen}
+                  aria-haspopup="true"
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
+                    isActive('/about') || aboutOpen
+                      ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300 border border-blue-200 dark:border-blue-800'
+                      : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50/70 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span>About</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      aboutOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {aboutOpen && (
+                  <div className="absolute left-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-2 z-50">
+                    {ABOUT_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = location.pathname === item.to;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setAboutOpen(false)}
+                          className={`flex items-start gap-3 p-3 rounded-xl transition ${
+                            active
+                              ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300'
+                              : 'hover:bg-blue-50/70 dark:hover:bg-slate-800 text-slate-900 dark:text-white'
+                          }`}
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-blue-600 dark:text-yellow-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold leading-snug">{item.title}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                              {item.subtitle}
+                            </p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Right: Theme Toggle + Tablet/PC Auth Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 shrink-0">
+          {/* Right: Notification Bell + Theme Toggle (moved to Left Sidebar on Desktop Dashboards) + Auth Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+            {user && <NotificationBell />}
+
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-yellow-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer"
+              className={`${
+                isDashboardPage ? 'lg:hidden' : ''
+              } inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-yellow-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer`}
             >
               {theme === 'dark' ? (
                 <>
@@ -146,7 +255,7 @@ export default function Navbar() {
               )}
             </button>
 
-            <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5">
+            <div className="hidden md:flex items-center gap-1.5 lg:gap-2">
               {user ? (
                 <>
                   <Link
@@ -172,7 +281,7 @@ export default function Navbar() {
 
                   <button
                     type="button"
-                    onClick={handleLogout}
+                    onClick={requestLogout}
                     title="Logout"
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 lg:px-3 py-2 rounded-xl transition cursor-pointer"
                   >
@@ -271,6 +380,26 @@ export default function Navbar() {
               <span>Verify Certificate</span>
             </Link>
 
+            <div className="my-3 border-t border-blue-600 dark:border-slate-800" />
+            <p className="px-4 text-[11px] font-bold uppercase tracking-wider text-yellow-300 mb-2">
+              About
+            </p>
+
+            {ABOUT_MENU_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={closeMenu}
+                  className={mobileLinkClass(item.to)}
+                >
+                  <Icon className="w-4 h-4 text-yellow-400 shrink-0" />
+                  <span>{item.title}</span>
+                </Link>
+              );
+            })}
+
             {user && (
               <>
                 <div className="my-3 border-t border-blue-600 dark:border-slate-800" />
@@ -318,7 +447,7 @@ export default function Navbar() {
           {user ? (
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={requestLogout}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-yellow-50 text-xs font-bold text-blue-700 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
@@ -346,6 +475,13 @@ export default function Navbar() {
           )}
         </div>
       </aside>
+
+      {/* Sign Out Confirmation Modal */}
+      <LogoutModal
+        isOpen={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={confirmLogout}
+      />
     </>
   );
 }

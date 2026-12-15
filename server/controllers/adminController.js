@@ -110,7 +110,7 @@ exports.getDashboardStats = async (req, res) => {
 };
 
 // ==========================================
-// 2. USER & ROLE MANAGEMENT
+// 2. USER & ROLE MANAGEMENT (WITH PROFILE PHOTO)
 // ==========================================
 exports.getAllUsers = async (req, res) => {
   try {
@@ -119,6 +119,7 @@ exports.getAllUsers = async (req, res) => {
         u.id,
         u.full_name,
         u.email,
+        u.avatar_url,
         u.is_active,
         u.email_verified,
         u.created_at,
@@ -206,6 +207,7 @@ exports.createUser = async (req, res) => {
         u.id,
         u.full_name,
         u.email,
+        u.avatar_url,
         u.is_active,
         u.email_verified,
         u.created_at,
@@ -402,7 +404,80 @@ exports.deleteCourse = async (req, res) => {
 };
 
 // ==========================================
-// 4. CATEGORY MANAGEMENT
+// 4. ENROLLED STUDENTS DIRECTORY (WITH PROFILE PHOTOS & PROGRESS)
+// ==========================================
+exports.getAllEnrollments = async (req, res) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT
+        e.id,
+        e.enrolled_at,
+        u.id AS student_id,
+        u.full_name AS student_name,
+        u.email AS student_email,
+        u.avatar_url AS student_avatar,
+        c.id AS course_id,
+        c.title AS course_title,
+        c.thumbnail_url AS course_thumbnail,
+        cat.name AS category_name,
+        (SELECT COUNT(*)
+         FROM lessons l
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE m.course_id = c.id) AS total_lessons,
+        (SELECT COUNT(*)
+         FROM lesson_progress lp
+         JOIN lessons l ON lp.lesson_id = l.id
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE lp.user_id = e.user_id
+           AND m.course_id = c.id
+           AND lp.is_completed = 1) AS completed_lessons,
+        (SELECT MAX(lp.last_accessed_at)
+         FROM lesson_progress lp
+         JOIN lessons l ON lp.lesson_id = l.id
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE lp.user_id = e.user_id
+           AND m.course_id = c.id) AS last_active_at
+      FROM enrollments e
+      JOIN users u ON e.user_id = u.id
+      JOIN courses c ON e.course_id = c.id
+      JOIN categories cat ON c.category_id = cat.id
+      ORDER BY e.enrolled_at DESC
+    `);
+
+    const enrollments = rows.map((row) => {
+      const totalLessons = Number(row.total_lessons) || 0;
+      const completedLessons = Number(row.completed_lessons) || 0;
+      const progressPercent =
+        totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
+
+      return {
+        id: row.id,
+        student_id: row.student_id,
+        student_name: row.student_name,
+        student_email: row.student_email,
+        student_avatar: row.student_avatar,
+        course_id: row.course_id,
+        course_title: row.course_title,
+        course_thumbnail: row.course_thumbnail,
+        category_name: row.category_name,
+        total_lessons: totalLessons,
+        completed_lessons: completedLessons,
+        progress_percent: progressPercent,
+        status: progressPercent === 100 && totalLessons > 0 ? 'completed' : 'active',
+        enrolled_at: row.enrolled_at,
+        last_active_at: row.last_active_at || row.enrolled_at,
+      };
+    });
+
+    res.json({ enrollments });
+  } catch (error) {
+    console.error('Admin get enrollments error:', error);
+    res.status(500).json({ message: 'Failed to load enrolled students.' });
+  }
+};
+
+// ==========================================
+// 5. CATEGORY MANAGEMENT
 // ==========================================
 exports.getAllCategories = async (req, res) => {
   try {
@@ -481,7 +556,7 @@ exports.deleteCategory = async (req, res) => {
 };
 
 // ==========================================
-// 5. CERTIFICATES REGISTRY
+// 6. CERTIFICATES REGISTRY
 // ==========================================
 exports.getAllCertificates = async (req, res) => {
   try {
@@ -492,6 +567,7 @@ exports.getAllCertificates = async (req, res) => {
         cert.issued_at,
         u.full_name AS student_name,
         u.email AS student_email,
+        u.avatar_url AS student_avatar,
         c.id AS course_id,
         c.title AS course_title,
         inst.full_name AS instructor_name
@@ -510,7 +586,7 @@ exports.getAllCertificates = async (req, res) => {
 };
 
 // ==========================================
-// 6. CONTENT MODERATION REPORTS
+// 7. CONTENT MODERATION REPORTS
 // ==========================================
 exports.getContentReports = async (req, res) => {
   try {
@@ -523,7 +599,8 @@ exports.getContentReports = async (req, res) => {
         cr.status,
         cr.created_at,
         u.full_name AS reporter_name,
-        u.email AS reporter_email
+        u.email AS reporter_email,
+        u.avatar_url AS reporter_avatar
       FROM content_reports cr
       JOIN users u ON cr.reported_by = u.id
       ORDER BY FIELD(cr.status, 'pending', 'resolved', 'dismissed'), cr.created_at DESC
@@ -587,5 +664,166 @@ exports.updateReportStatus = async (req, res) => {
   } catch (error) {
     console.error('Admin update report status error:', error);
     res.status(500).json({ message: 'Failed to update report status.' });
+  }
+};
+
+// ==========================================
+// 8. SYSTEM ACTIVITY FEED (LIVE AGGREGATED PLATFORM LOGS)
+// ==========================================
+exports.getSystemActivity = async (req, res) => {
+  try {
+    const [
+      [recentUsers],
+      [recentCourses],
+      [recentEnrollments],
+      [recentQuizzes],
+      [recentCerts],
+      [recentReports],
+    ] = await Promise.all([
+      pool.query(`
+        SELECT u.id, u.full_name, u.email, u.avatar_url, u.created_at, r.name AS role
+        FROM users u
+        JOIN roles r ON u.role_id = r.id
+        ORDER BY u.created_at DESC
+        LIMIT 10
+      `),
+      pool.query(`
+        SELECT c.id, c.title, c.status, c.created_at, u.full_name AS actor_name, u.email AS actor_email, u.avatar_url AS actor_avatar
+        FROM courses c
+        JOIN users u ON c.instructor_id = u.id
+        ORDER BY c.created_at DESC
+        LIMIT 10
+      `),
+      pool.query(`
+        SELECT e.id, e.enrolled_at, u.full_name AS actor_name, u.email AS actor_email, u.avatar_url AS actor_avatar, c.title AS course_title
+        FROM enrollments e
+        JOIN users u ON e.user_id = u.id
+        JOIN courses c ON e.course_id = c.id
+        ORDER BY e.enrolled_at DESC
+        LIMIT 10
+      `),
+      pool.query(`
+        SELECT qa.id, qa.score, qa.passed, qa.submitted_at, u.full_name AS actor_name, u.email AS actor_email, u.avatar_url AS actor_avatar, q.title AS quiz_title
+        FROM quiz_attempts qa
+        JOIN users u ON qa.user_id = u.id
+        JOIN quizzes q ON qa.quiz_id = q.id
+        ORDER BY qa.submitted_at DESC
+        LIMIT 10
+      `),
+      pool.query(`
+        SELECT cert.id, cert.certificate_code, cert.issued_at, u.full_name AS actor_name, u.email AS actor_email, u.avatar_url AS actor_avatar, c.title AS course_title
+        FROM certificates cert
+        JOIN users u ON cert.user_id = u.id
+        JOIN courses c ON cert.course_id = c.id
+        ORDER BY cert.issued_at DESC
+        LIMIT 10
+      `),
+      pool.query(`
+        SELECT cr.id, cr.target_type, cr.target_id, cr.status, cr.reason, cr.created_at, u.full_name AS actor_name, u.email AS actor_email, u.avatar_url AS actor_avatar
+        FROM content_reports cr
+        JOIN users u ON cr.reported_by = u.id
+        ORDER BY cr.created_at DESC
+        LIMIT 10
+      `),
+    ]);
+
+    const activities = [];
+
+    recentUsers.forEach((u) => {
+      activities.push({
+        id: `user-${u.id}`,
+        category: 'user',
+        action: 'user.registered',
+        actor_name: u.full_name,
+        actor_email: u.email,
+        actor_avatar: u.avatar_url,
+        target: `${u.role.toUpperCase()} Account`,
+        details: `New ${u.role} account created on AB Education`,
+        status: 'success',
+        created_at: u.created_at,
+      });
+    });
+
+    recentCourses.forEach((c) => {
+      activities.push({
+        id: `course-${c.id}`,
+        category: 'course',
+        action: c.status === 'published' ? 'course.published' : 'course.draft_created',
+        actor_name: c.actor_name,
+        actor_email: c.actor_email,
+        actor_avatar: c.actor_avatar,
+        target: c.title,
+        details: `Course status set to ${c.status}`,
+        status: c.status === 'published' ? 'success' : 'info',
+        created_at: c.created_at,
+      });
+    });
+
+    recentEnrollments.forEach((e) => {
+      activities.push({
+        id: `enroll-${e.id}`,
+        category: 'enrollment',
+        action: 'course.enrolled',
+        actor_name: e.actor_name,
+        actor_email: e.actor_email,
+        actor_avatar: e.actor_avatar,
+        target: e.course_title,
+        details: `Student enrolled in "${e.course_title}"`,
+        status: 'info',
+        created_at: e.enrolled_at,
+      });
+    });
+
+    recentQuizzes.forEach((qa) => {
+      activities.push({
+        id: `quiz-${qa.id}`,
+        category: 'exam',
+        action: qa.passed ? 'exam.passed' : 'exam.attempted',
+        actor_name: qa.actor_name,
+        actor_email: qa.actor_email,
+        actor_avatar: qa.actor_avatar,
+        target: qa.quiz_title,
+        details: `Scored ${qa.score}% (${qa.passed ? 'Passed' : 'Needs retry'})`,
+        status: qa.passed ? 'success' : 'warning',
+        created_at: qa.submitted_at,
+      });
+    });
+
+    recentCerts.forEach((cert) => {
+      activities.push({
+        id: `cert-${cert.id}`,
+        category: 'certificate',
+        action: 'certificate.issued',
+        actor_name: cert.actor_name,
+        actor_email: cert.actor_email,
+        actor_avatar: cert.actor_avatar,
+        target: cert.course_title,
+        details: `QR Code ${cert.certificate_code} issued`,
+        status: 'success',
+        created_at: cert.issued_at,
+      });
+    });
+
+    recentReports.forEach((rep) => {
+      activities.push({
+        id: `report-${rep.id}`,
+        category: 'report',
+        action: `report.${rep.status}`,
+        actor_name: rep.actor_name,
+        actor_email: rep.actor_email,
+        actor_avatar: rep.actor_avatar,
+        target: `${rep.target_type} #${rep.target_id}`,
+        details: rep.reason,
+        status: rep.status === 'pending' ? 'warning' : 'info',
+        created_at: rep.created_at,
+      });
+    });
+
+    activities.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+    res.json({ activities: activities.slice(0, 40) });
+  } catch (error) {
+    console.error('Admin get system activity error:', error);
+    res.status(500).json({ message: 'Failed to load system activity.' });
   }
 };

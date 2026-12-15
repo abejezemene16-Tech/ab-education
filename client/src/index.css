@@ -3,6 +3,12 @@
 /* Tailwind CSS v4 Class-based Dark Mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Custom Typography System (Onest + IBM Plex Mono) */
+@theme {
+  --font-sans: "Onest", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 /* Hide native horizontal scrollbar for W3Schools-style Course Track Bar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -53,18 +59,22 @@
 
 /* ==========================================
    CLEAN FLAT INTERACTIVE HOVER EFFECTS
+   (No colored borders at rest; subtle blue shadow & outline on hover)
    ========================================== */
 .interactive-card {
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    outline-color 0.25s ease;
+  outline: 1.5px solid transparent;
 }
 
 .interactive-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.2);
   border-color: #2563eb;
+  outline-color: rgba(37, 99, 235, 0.35);
 }
 
 .interactive-card:active {
@@ -74,48 +84,63 @@
 .interactive-panel {
   transition:
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    outline-color 0.25s ease;
+  outline: 1.5px solid transparent;
 }
 
 .interactive-panel:hover {
-  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.12);
-  border-color: rgba(37, 99, 235, 0.45);
+  box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.15);
+  border-color: rgba(37, 99, 235, 0.55);
+  outline-color: rgba(37, 99, 235, 0.25);
 }
 
 .dash-float-card {
+  border-color: transparent;
+  outline: 1.5px solid transparent;
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    outline-color 0.25s ease;
 }
 
 .dash-float-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
+  box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.2);
   border-color: #2563eb;
+  outline-color: rgba(37, 99, 235, 0.35);
 }
 
 .dash-float-panel {
+  border-color: transparent;
+  outline: 1.5px solid transparent;
   transition:
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    outline-color 0.25s ease;
 }
 
 .dash-float-panel:hover:not(:focus-within) {
-  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.12);
-  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.15);
+  border-color: rgba(37, 99, 235, 0.5);
+  outline-color: rgba(37, 99, 235, 0.22);
 }
 
 main a.rounded-2xl {
+  outline: 1.5px solid transparent;
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    outline-color 0.25s ease;
 }
 
 main a.rounded-2xl:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.16);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.2);
+  border-color: #2563eb;
+  outline-color: rgba(37, 99, 235, 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,6 +180,7 @@ main a.rounded-2xl:hover {
 
   html,
   body {
+    font-family: var(--font-sans);
     overflow-x: clip;
   }
 
@@ -199,14 +225,16 @@ main a.rounded-2xl:hover {
   html.dark .interactive-card:hover,
   html.dark .dash-float-card:hover,
   html.dark main a.rounded-2xl:hover {
-    box-shadow: 0 12px 26px -10px rgba(37, 99, 235, 0.35);
-    border-color: #facc15;
+    box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.35);
+    border-color: #2563eb;
+    outline-color: rgba(37, 99, 235, 0.45);
   }
 
   html.dark .interactive-panel:hover,
   html.dark .dash-float-panel:hover:not(:focus-within) {
-    box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.25);
-    border-color: rgba(250, 204, 21, 0.45);
+    box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
+    border-color: rgba(37, 99, 235, 0.55);
+    outline-color: rgba(37, 99, 235, 0.3);
   }
 
   html.dark .bg-white:not([class*="dark:bg-"]) {

@@ -23,6 +23,9 @@ router.get('/courses', adminController.getAllCourses);
 router.patch('/courses/:id/status', adminController.updateCourseStatus);
 router.delete('/courses/:id', adminController.deleteCourse);
 
+// Enrolled Students Directory
+router.get('/enrollments', adminController.getAllEnrollments);
+
 // Category Management
 router.get('/categories', adminController.getAllCategories);
 router.post('/categories', adminController.createCategory);
@@ -34,5 +37,8 @@ router.get('/certificates', adminController.getAllCertificates);
 // Content Reports Moderation
 router.get('/reports', adminController.getContentReports);
 router.patch('/reports/:id', adminController.updateReportStatus);
+
+// System Activity Logs
+router.get('/activity', adminController.getSystemActivity);
 
 module.exports = router;
