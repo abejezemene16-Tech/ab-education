@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import CodeEditor from '../components/CodeEditor';
+import RefreshButton from '../components/RefreshButton';
 import { evaluateExerciseLocally } from '../utils/exerciseEvaluator';
 
 // ከ validation_rules ተነስቶ ለተማሪው ፍንጭ እና ምሳሌ መልስ (Example Solution) የሚያዘጋጅ ፋንክሽን
@@ -113,10 +114,13 @@ function buildExampleSolution(rules = []) {
 
 export default function Exercise() {
   const { id } = useParams();
+  const refreshTimerRef = useRef(null);
 
   const [exercise, setExercise] = useState(null);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [justRefreshed, setJustRefreshed] = useState(false);
   const [error, setError] = useState('');
 
   // የተማሪው የአሁኑ ኮድ፣ የ Console ውጤት እና JS Errors
@@ -139,6 +143,46 @@ export default function Exercise() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
+  const applyExerciseData = (ex, subs) => {
+    setExercise(ex);
+    setSubmissions(subs);
+
+    const latest = subs[0];
+    const initialHtml = latest ? latest.submitted_html || '' : ex.starter_html || '';
+    const initialCss = latest ? latest.submitted_css || '' : ex.starter_css || '';
+    const initialJs = latest ? latest.submitted_js || '' : ex.starter_js || '';
+
+    setCode({ html: initialHtml, css: initialCss, js: initialJs });
+    setConsoleOutput('');
+    setConsoleErrors([]);
+    setJsNeedsRun(false);
+    setEditorSeed((prev) => ({
+      html: initialHtml,
+      css: initialCss,
+      js: initialJs,
+      version: prev.version + 1,
+    }));
+
+    if (latest) {
+      const passedCount = (latest.feedback || []).filter((f) => f.passed).length;
+      setResult({
+        status: latest.status,
+        passed_count: passedCount,
+        total_rules: (latest.feedback || []).length,
+        feedback: latest.feedback || [],
+        message:
+          latest.status === 'passed'
+            ? 'Last submission passed all checks!'
+            : 'Last submission had checks that did not pass yet.',
+        isOfficial: true,
+      });
+    } else {
+      setResult(null);
+    }
+
+    setError('');
+  };
+
   useEffect(() => {
     let isMounted = true;
 
@@ -146,47 +190,7 @@ export default function Exercise() {
       try {
         const res = await api.get(`/exercises/${id}`);
         if (!isMounted) return;
-
-        const ex = res.data.exercise;
-        const subs = res.data.submissions || [];
-
-        setExercise(ex);
-        setSubmissions(subs);
-
-        const latest = subs[0];
-        const initialHtml = latest ? latest.submitted_html || '' : ex.starter_html || '';
-        const initialCss = latest ? latest.submitted_css || '' : ex.starter_css || '';
-        const initialJs = latest ? latest.submitted_js || '' : ex.starter_js || '';
-
-        setCode({ html: initialHtml, css: initialCss, js: initialJs });
-        setConsoleOutput('');
-        setConsoleErrors([]);
-        setJsNeedsRun(false);
-        setEditorSeed((prev) => ({
-          html: initialHtml,
-          css: initialCss,
-          js: initialJs,
-          version: prev.version + 1,
-        }));
-
-        if (latest) {
-          const passedCount = (latest.feedback || []).filter((f) => f.passed).length;
-          setResult({
-            status: latest.status,
-            passed_count: passedCount,
-            total_rules: (latest.feedback || []).length,
-            feedback: latest.feedback || [],
-            message:
-              latest.status === 'passed'
-                ? 'Last submission passed all checks!'
-                : 'Last submission had checks that did not pass yet.',
-            isOfficial: true,
-          });
-        } else {
-          setResult(null);
-        }
-
-        setError('');
+        applyExerciseData(res.data.exercise, res.data.submissions || []);
       } catch (err) {
         if (isMounted) {
           setError(
@@ -203,8 +207,33 @@ export default function Exercise() {
 
     return () => {
       isMounted = false;
+      if (refreshTimerRef.current) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
     };
   }, [id]);
+
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setJustRefreshed(false);
+    const startedAt = Date.now();
+    try {
+      const res = await api.get(`/exercises/${id}`, { params: { _t: Date.now() } });
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 400) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400 - elapsed));
+      }
+      applyExerciseData(res.data.exercise, res.data.submissions || []);
+      setJustRefreshed(true);
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => setJustRefreshed(false), 2000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to refresh exercise.');
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // 1. ፈጣን የብራውዘር ሙከራ (HTML, CSS, JS + Error Checking)
   const handleQuickCheck = () => {
@@ -231,7 +260,6 @@ export default function Exercise() {
   const handleSubmit = async () => {
     if (!exercise) return;
 
-    // script.js ከተቀየረ በኋላ Run Code ካልተጫነ ወይም Syntax Error ካለ መጀመሪያ ይፈትሻል
     const localPreCheck = evaluateExerciseLocally(exercise.validation_rules || [], {
       html: code.html,
       css: code.css,
@@ -250,7 +278,6 @@ export default function Exercise() {
       return;
     }
 
-    // ከ Frontend Syntax Error ካለ ከ Console Errors ጋር አብሮ ለ Backend እንልካለን
     const syntaxFailure = localPreCheck.feedback.find(
       (f) => f.type === 'js_no_errors' && !f.passed
     );
@@ -346,7 +373,6 @@ export default function Exercise() {
   const showAnswer = answerShownForId === String(id);
   const exampleSolution = buildExampleSolution(exercise.validation_rules || []);
 
-  // ምሳሌ መልሱን ቀጥታ ወደ Editor መጫኛ
   const handleApplySolution = () => {
     const nextHtml = exampleSolution.html || '';
     const nextCss = exampleSolution.css || '';
@@ -405,12 +431,18 @@ export default function Exercise() {
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        {/* Action Buttons + Working Refresh Button */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <RefreshButton
+            onClick={handleRefresh}
+            loading={refreshing}
+            justRefreshed={justRefreshed}
+          />
+
           <button
             type="button"
             onClick={() => setAnswerShownForId(showAnswer ? null : String(id))}
-            className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer"
           >
             {showAnswer ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             {showAnswer ? 'Hide Answer' : 'Show Answer'}
@@ -419,7 +451,7 @@ export default function Exercise() {
           <button
             type="button"
             onClick={handleQuickCheck}
-            className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-600 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-yellow-500" />
             Quick Check
@@ -429,7 +461,7 @@ export default function Exercise() {
             type="button"
             disabled={submitting}
             onClick={handleSubmit}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer"
           >
             <Send className="w-4 h-4" />
             {submitting ? 'Grading...' : 'Submit & Grade'}
@@ -441,99 +473,93 @@ export default function Exercise() {
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Left Panel: Instructions + Checklist + Answer/Hint + History */}
         <div className="lg:col-span-4 space-y-5">
-          {/* Task Instructions */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
-            <div className="h-1 w-full bg-blue-600" />
-            <div className="p-6 space-y-3">
-              <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600 dark:text-yellow-400">
-                Task Instructions
-              </h2>
-              <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
-                {exercise.instructions}
-              </p>
-            </div>
+          {/* Task Instructions (Clean Borderless Card) */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-3 dash-float-panel">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600 dark:text-yellow-400">
+              Task Instructions
+            </h2>
+            <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+              {exercise.instructions}
+            </p>
           </div>
 
-          {/* Requirements & Grading Feedback */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
-            <div className="h-1 w-full bg-yellow-400" />
-            <div className="p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-slate-900 dark:text-white">
-                  Requirements Checklist
-                </h2>
-                {result && (
-                  <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
-                      result.status === 'passed'
-                        ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-yellow-100 dark:bg-yellow-400/20 border-yellow-300 dark:border-yellow-500/40 text-slate-900 dark:text-yellow-300'
-                    }`}
-                  >
-                    {result.passed_count} / {result.total_rules} Passed
-                  </span>
-                )}
-              </div>
-
+          {/* Requirements & Grading Feedback (Clean Borderless Card) */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-slate-900 dark:text-white">
+                Requirements Checklist
+              </h2>
               {result && (
-                <div
-                  className={`text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
+                <span
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                     result.status === 'passed'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                      : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-yellow-100 dark:bg-yellow-400/20 border-yellow-300 dark:border-yellow-500/40 text-slate-900 dark:text-yellow-300'
                   }`}
                 >
-                  {result.message}
-                </div>
+                  {result.passed_count} / {result.total_rules} Passed
+                </span>
               )}
-
-              <ul className="space-y-2.5">
-                {(result ? result.feedback : exercise.validation_rules || []).map((item, idx) => {
-                  const hasResult = Boolean(result);
-                  const passed = hasResult && item.passed;
-                  return (
-                    <li
-                      key={idx}
-                      className={`flex items-start gap-2.5 text-xs p-3 rounded-xl border ${
-                        !hasResult
-                          ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                          : passed
-                            ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-                            : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-100'
-                      }`}
-                    >
-                      {!hasResult ? (
-                        <span className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                          {idx + 1}
-                        </span>
-                      ) : passed ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
-                      )}
-                      <div className="space-y-0.5">
-                        <p className="leading-snug font-medium">
-                          {item.message || `${item.type}: ${item.value || item.expected}`}
-                        </p>
-                        {hasResult && !passed && (item.expected || item.value) && (
-                          <p className="text-[11px] opacity-80">
-                            Expected:{' '}
-                            <code className="font-mono font-bold">
-                              {item.expected || item.value}
-                            </code>
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
             </div>
+
+            {result && (
+              <div
+                className={`text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
+                  result.status === 'passed'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
+                }`}
+              >
+                {result.message}
+              </div>
+            )}
+
+            <ul className="space-y-2.5">
+              {(result ? result.feedback : exercise.validation_rules || []).map((item, idx) => {
+                const hasResult = Boolean(result);
+                const passed = hasResult && item.passed;
+                return (
+                  <li
+                    key={idx}
+                    className={`flex items-start gap-2.5 text-xs p-3 rounded-xl border ${
+                      !hasResult
+                        ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                        : passed
+                          ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                          : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-100'
+                    }`}
+                  >
+                    {!hasResult ? (
+                      <span className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                    ) : passed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-0.5">
+                      <p className="leading-snug font-medium">
+                        {item.message || `${item.type}: ${item.value || item.expected}`}
+                      </p>
+                      {hasResult && !passed && (item.expected || item.value) && (
+                        <p className="text-[11px] opacity-80">
+                          Expected:{' '}
+                          <code className="font-mono font-bold">
+                            {item.expected || item.value}
+                          </code>
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           {/* Show Answer / Hints Panel */}
           {showAnswer && (
-            <div className="bg-white dark:bg-slate-900 border-2 border-yellow-400 rounded-2xl shadow-xs p-5 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-yellow-400 rounded-2xl shadow-xs p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                   <Lightbulb className="w-4 h-4 text-yellow-500" />
@@ -596,7 +622,7 @@ export default function Exercise() {
 
           {/* Submission History */}
           {submissions.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-3">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-3 dash-float-panel">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <History className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
                 <span>Recent Submissions ({submissions.length})</span>

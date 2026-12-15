@@ -13,6 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import api from '../api/axios';
+import RefreshButton from '../components/RefreshButton';
 
 function formatTimer(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -33,6 +34,8 @@ export default function Quiz() {
   const [questions, setQuestions] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [justRefreshed, setJustRefreshed] = useState(false);
   const [error, setError] = useState('');
 
   // የተማሪው መልሶች ({ [questionId]: "selected answer" })
@@ -44,6 +47,7 @@ export default function Quiz() {
 
   const submitRef = useRef(null);
   const autoSubmittedRef = useRef(false);
+  const refreshTimerRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -88,8 +92,35 @@ export default function Quiz() {
 
     return () => {
       isMounted = false;
+      if (refreshTimerRef.current) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
     };
   }, [id]);
+
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setJustRefreshed(false);
+    const started = Date.now();
+    try {
+      const res = await api.get(`/quizzes/${id}`, { params: { _t: Date.now() } });
+      const elapsed = Date.now() - started;
+      if (elapsed < 400) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400 - elapsed));
+      }
+      setQuiz(res.data.quiz);
+      setQuestions(res.data.questions || []);
+      setAttempts(res.data.attempts || []);
+      setJustRefreshed(true);
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => setJustRefreshed(false), 2000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to refresh quiz data.');
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const handleSelectAnswer = (questionId, value) => {
     if (result) return;
@@ -235,7 +266,7 @@ export default function Quiz() {
               {quiz.title}
             </h1>
             {hasEverPassed && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Passed
               </span>
@@ -248,63 +279,68 @@ export default function Quiz() {
           )}
         </div>
 
-        {/* Countdown Timer Badge */}
-        {secondsLeft !== null && !result && (
-          <div
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-mono text-sm font-bold shrink-0 self-start ${
-              secondsLeft <= 60
-                ? 'bg-yellow-400 border-yellow-500 text-slate-950 animate-pulse'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-xs'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>{formatTimer(secondsLeft)}</span>
-          </div>
-        )}
-      </div>
+        {/* Right Controls: Refresh Button + Countdown Timer Badge */}
+        <div className="flex items-center gap-2.5 shrink-0 self-start">
+          <RefreshButton
+            onClick={handleRefresh}
+            loading={refreshing}
+            justRefreshed={justRefreshed}
+          />
 
-      {/* Quiz Meta Summary Strip */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
-        <div className="h-1 w-full bg-blue-600" />
-        <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
-          <div className="flex flex-wrap items-center gap-5">
-            <span>
-              Questions: <strong className="text-slate-900 dark:text-white">{questions.length}</strong>
-            </span>
-            <span>
-              Passing Score:{' '}
-              <strong className="text-blue-600 dark:text-yellow-400">{quiz.passing_score}%</strong>
-            </span>
-            <span>
-              Time Limit:{' '}
-              <strong className="text-slate-900 dark:text-white">
-                {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} minutes` : 'No time limit'}
-              </strong>
-            </span>
-          </div>
-
-          {bestScore !== null && (
-            <span>
-              Your Best Score:{' '}
-              <strong
-                className={
-                  hasEverPassed
-                    ? 'text-blue-600 dark:text-yellow-400'
-                    : 'text-yellow-600 dark:text-yellow-300'
-                }
-              >
-                {bestScore}%
-              </strong>
-            </span>
+          {secondsLeft !== null && !result && (
+            <div
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border font-mono text-sm font-bold ${
+                secondsLeft <= 60
+                  ? 'bg-yellow-400 border-yellow-500 text-slate-950 animate-pulse'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-xs'
+              }`}
+            >
+              <Clock className="w-4 h-4" />
+              <span>{formatTimer(secondsLeft)}</span>
+            </div>
           )}
         </div>
+      </div>
+
+      {/* Quiz Meta Summary Strip (Clean Borderless Card) */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-slate-600 dark:text-slate-300 dash-float-panel">
+        <div className="flex flex-wrap items-center gap-5">
+          <span>
+            Questions: <strong className="text-slate-900 dark:text-white">{questions.length}</strong>
+          </span>
+          <span>
+            Passing Score:{' '}
+            <strong className="text-blue-600 dark:text-yellow-400">{quiz.passing_score}%</strong>
+          </span>
+          <span>
+            Time Limit:{' '}
+            <strong className="text-slate-900 dark:text-white">
+              {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} minutes` : 'No time limit'}
+            </strong>
+          </span>
+        </div>
+
+        {bestScore !== null && (
+          <span>
+            Your Best Score:{' '}
+            <strong
+              className={
+                hasEverPassed
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-yellow-600 dark:text-yellow-300'
+              }
+            >
+              {bestScore}%
+            </strong>
+          </span>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Main Quiz / Result Column */}
         <div className="lg:col-span-8 space-y-5">
           {questions.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
               <HelpCircle className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 No questions yet
@@ -320,16 +356,16 @@ export default function Quiz() {
             <div className="space-y-5">
               {/* Score Banner */}
               <div
-                className={`rounded-2xl border-2 p-6 sm:p-8 shadow-xs space-y-4 ${
+                className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-4 ${
                   result.attempt.passed
-                    ? 'bg-blue-50 dark:bg-blue-950 border-blue-600 dark:border-blue-700'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
                     : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-3">
                     {result.attempt.passed ? (
-                      <Award className="w-10 h-10 text-blue-600 dark:text-yellow-400 shrink-0" />
+                      <Award className="w-10 h-10 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     ) : (
                       <XCircle className="w-10 h-10 text-yellow-600 dark:text-yellow-400 shrink-0" />
                     )}
@@ -337,7 +373,7 @@ export default function Quiz() {
                       <span
                         className={`text-xs font-bold uppercase tracking-wide ${
                           result.attempt.passed
-                            ? 'text-blue-700 dark:text-yellow-400'
+                            ? 'text-emerald-700 dark:text-emerald-300'
                             : 'text-slate-900 dark:text-yellow-300'
                         }`}
                       >
@@ -357,21 +393,21 @@ export default function Quiz() {
                     <button
                       type="button"
                       onClick={handleRetake}
-                      className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
                       Retake Quiz
                     </button>
                     <Link
                       to={`/courses/${quiz.course_id}`}
-                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition"
                     >
                       Back to Course
                     </Link>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800 text-center">
+                <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-center">
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                     <p className="text-[11px] font-medium text-slate-500">Correct Answers</p>
                     <p className="text-lg font-bold text-slate-900 dark:text-white">
@@ -394,8 +430,7 @@ export default function Quiz() {
               </div>
 
               {/* Per-Question Detailed Review */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
-                <div className="h-1 w-full bg-blue-600" />
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
                 <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Answer Review
@@ -407,7 +442,7 @@ export default function Quiz() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5">
                           {item.is_correct ? (
-                            <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                           ) : (
                             <XCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
                           )}
@@ -418,7 +453,7 @@ export default function Quiz() {
                         <span
                           className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                             item.is_correct
-                              ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                               : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
                           }`}
                         >
@@ -432,7 +467,7 @@ export default function Quiz() {
                           <strong
                             className={
                               item.is_correct
-                                ? 'text-blue-700 dark:text-blue-300'
+                                ? 'text-emerald-700 dark:text-emerald-300'
                                 : 'text-yellow-700 dark:text-yellow-300'
                             }
                           >
@@ -442,7 +477,7 @@ export default function Quiz() {
                         {!item.is_correct && (
                           <p className="text-slate-600 dark:text-slate-300">
                             Correct answer:{' '}
-                            <strong className="text-blue-700 dark:text-yellow-400">
+                            <strong className="text-emerald-700 dark:text-emerald-400">
                               {item.correct_answer}
                             </strong>
                           </p>
@@ -470,11 +505,11 @@ export default function Quiz() {
                 return (
                   <div
                     key={qs.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4"
+                    className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-blue-600 text-white border-b-2 border-yellow-400 text-xs font-bold flex items-center justify-center">
+                        <span className="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
                         <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300">
@@ -496,7 +531,7 @@ export default function Quiz() {
                         value={selected}
                         onChange={(e) => handleSelectAnswer(qs.id, e.target.value)}
                         placeholder="Type your answer here..."
-                        className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
                       />
                     ) : (
                       <div
@@ -536,7 +571,7 @@ export default function Quiz() {
               })}
 
               {/* Submit Footer Bar */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   Answered{' '}
                   <strong className="text-slate-900 dark:text-white">
@@ -548,7 +583,7 @@ export default function Quiz() {
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmit(false)}
-                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-6 py-3 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   {submitting ? 'Grading Quiz...' : 'Submit Quiz'}
@@ -560,48 +595,45 @@ export default function Quiz() {
 
         {/* Right Sidebar: Attempt History */}
         <aside className="lg:col-span-4 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
-            <div className="h-1 w-full bg-yellow-400" />
-            <div className="p-6 space-y-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <History className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
-                <span>Your Attempt History ({attempts.length})</span>
-              </div>
-
-              {attempts.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  You have not submitted this quiz yet. Complete the questions and click Submit Quiz
-                  to record your score.
-                </p>
-              ) : (
-                <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                  {attempts.map((att, index) => (
-                    <div
-                      key={att.id || index}
-                      className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs"
-                    >
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white">
-                          Score: {att.score}%
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {new Date(att.submitted_at).toLocaleString()}
-                        </p>
-                      </div>
-                      <span
-                        className={`font-bold uppercase px-2.5 py-0.5 rounded-full text-[10px] ${
-                          att.passed
-                            ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
-                            : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
-                        }`}
-                      >
-                        {att.passed ? 'Passed' : 'Failed'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <History className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
+              <span>Your Attempt History ({attempts.length})</span>
             </div>
+
+            {attempts.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                You have not submitted this quiz yet. Complete the questions and click Submit Quiz
+                to record your score.
+              </p>
+            ) : (
+              <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                {attempts.map((att, index) => (
+                  <div
+                    key={att.id || index}
+                    className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900 dark:text-white">
+                        Score: {att.score}%
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {new Date(att.submitted_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <span
+                      className={`font-bold uppercase px-2.5 py-0.5 rounded-full text-[10px] ${
+                        att.passed
+                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
+                      }`}
+                    >
+                      {att.passed ? 'Passed' : 'Failed'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </aside>
       </div>

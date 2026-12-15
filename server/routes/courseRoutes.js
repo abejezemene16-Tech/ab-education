@@ -28,12 +28,26 @@ const courseValidation = [
 // Public Catalog
 router.get('/', courseController.getAllCourses);
 
-// Instructor/Admin courses (MUST be before /:id)
+// Instructor/Admin courses, students & analytics (MUST be before /:id)
 router.get(
   '/my-courses',
   verifyToken,
   checkRole('instructor', 'admin'),
   courseController.getMyCourses
+);
+
+router.get(
+  '/instructor/students',
+  verifyToken,
+  checkRole('instructor', 'admin'),
+  courseController.getInstructorStudents
+);
+
+router.get(
+  '/instructor/analytics',
+  verifyToken,
+  checkRole('instructor', 'admin'),
+  courseController.getInstructorAnalytics
 );
 
 // Single course detail (by id or slug — works for Draft & Published)

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -15,14 +16,26 @@ import MaterialViewer from './pages/MaterialViewer';
 import Exercise from './pages/Exercise';
 import Quiz from './pages/Quiz';
 import Verify from './pages/Verify';
+import About from './pages/About';
 import StudentDashboard from './pages/dashboards/StudentDashboard';
 import InstructorDashboard from './pages/dashboards/InstructorDashboard';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
 import InstructorCourseManage from './pages/InstructorCourseManage';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
   const isMaterialReader = pathname.startsWith('/materials/');
+  const isAuthPage = pathname === '/login' || pathname === '/register';
 
   return (
     <div
@@ -36,6 +49,11 @@ function AppLayout() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+
+          {/* About Pages */}
+          <Route path="/about" element={<About section="story" />} />
+          <Route path="/about/team" element={<About section="team" />} />
+          <Route path="/about/methodology" element={<About section="methodology" />} />
 
           {/* Public Course Catalog, Course Detail & Certificate Verification */}
           <Route path="/courses" element={<Courses />} />
@@ -125,7 +143,7 @@ function AppLayout() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!isMaterialReader && <Footer />}
+      {!isMaterialReader && !isAuthPage && <Footer />}
     </div>
   );
 }
@@ -135,6 +153,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <AppLayout />
         </BrowserRouter>
       </AuthProvider>

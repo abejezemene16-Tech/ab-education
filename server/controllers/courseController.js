@@ -71,7 +71,9 @@ exports.getMyCourses = async (req, res) => {
         (SELECT COUNT(*) FROM course_modules m WHERE m.course_id = c.id) AS module_count,
         (SELECT COUNT(*) FROM lessons l 
          JOIN course_modules m ON l.module_id = m.id 
-         WHERE m.course_id = c.id) AS lesson_count
+         WHERE m.course_id = c.id) AS lesson_count,
+        (SELECT COUNT(*) FROM exercises ex WHERE ex.course_id = c.id) AS exercise_count,
+        (SELECT COUNT(*) FROM quizzes q WHERE q.course_id = c.id) AS quiz_count
       FROM courses c
       JOIN categories cat ON c.category_id = cat.id
       JOIN users u ON c.instructor_id = u.id
@@ -82,10 +84,374 @@ exports.getMyCourses = async (req, res) => {
     const params = isAdmin ? [] : [req.user.id];
     const [courses] = await pool.query(query, params);
 
-    res.json({ courses });
+    res.json({
+      courses: courses.map((c) => ({
+        ...c,
+        student_count: Number(c.student_count) || 0,
+        module_count: Number(c.module_count) || 0,
+        lesson_count: Number(c.lesson_count) || 0,
+        exercise_count: Number(c.exercise_count) || 0,
+        quiz_count: Number(c.quiz_count) || 0,
+      })),
+    });
   } catch (error) {
     console.error('Get my courses error:', error);
     res.status(500).json({ message: 'Failed to fetch your courses.' });
+  }
+};
+
+// 2B. Instructor Enrolled Students Directory (ከ Profile Photo እና Progress ጋር)
+exports.getInstructorStudents = async (req, res) => {
+  try {
+    const isAdmin = req.user.role === 'admin';
+    const params = isAdmin ? [] : [req.user.id];
+
+    const [rows] = await pool.query(
+      `
+      SELECT
+        e.id,
+        e.enrolled_at,
+        u.id AS student_id,
+        u.full_name AS student_name,
+        u.email AS student_email,
+        u.avatar_url AS student_avatar,
+        c.id AS course_id,
+        c.title AS course_title,
+        cat.name AS category_name,
+        (SELECT COUNT(*)
+         FROM lessons l
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE m.course_id = c.id) AS total_lessons,
+        (SELECT COUNT(*)
+         FROM lesson_progress lp
+         JOIN lessons l ON lp.lesson_id = l.id
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE lp.user_id = e.user_id
+           AND m.course_id = c.id
+           AND lp.is_completed = 1) AS completed_lessons,
+        (SELECT COUNT(DISTINCT qa.quiz_id)
+         FROM quiz_attempts qa
+         JOIN quizzes q ON qa.quiz_id = q.id
+         WHERE qa.user_id = e.user_id
+           AND q.course_id = c.id
+           AND qa.passed = 1) AS quizzes_passed,
+        (SELECT MAX(lp.last_accessed_at)
+         FROM lesson_progress lp
+         JOIN lessons l ON lp.lesson_id = l.id
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE lp.user_id = e.user_id
+           AND m.course_id = c.id) AS last_active_at
+      FROM enrollments e
+      JOIN courses c ON e.course_id = c.id
+      JOIN categories cat ON c.category_id = cat.id
+      JOIN users u ON e.user_id = u.id
+      ${isAdmin ? '' : 'WHERE c.instructor_id = ?'}
+      ORDER BY e.enrolled_at DESC
+      `,
+      params
+    );
+
+    const students = rows.map((row) => {
+      const totalLessons = Number(row.total_lessons) || 0;
+      const completedLessons = Number(row.completed_lessons) || 0;
+      const progressPercent =
+        totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
+
+      let status = 'not_started';
+      if (totalLessons > 0 && progressPercent === 100) {
+        status = 'completed';
+      } else if (completedLessons > 0) {
+        status = 'in_progress';
+      }
+
+      return {
+        id: row.id,
+        student_id: row.student_id,
+        student_name: row.student_name,
+        student_email: row.student_email,
+        student_avatar: row.student_avatar,
+        course_id: row.course_id,
+        course_title: row.course_title,
+        category_name: row.category_name,
+        total_lessons: totalLessons,
+        completed_lessons: completedLessons,
+        quizzes_passed: Number(row.quizzes_passed) || 0,
+        progress_percent: progressPercent,
+        status,
+        enrolled_at: row.enrolled_at,
+        last_active_at: row.last_active_at || row.enrolled_at,
+      };
+    });
+
+    res.json({ students });
+  } catch (error) {
+    console.error('Get instructor students error:', error);
+    res.status(500).json({ message: 'Failed to load enrolled students.' });
+  }
+};
+
+// 2C. Instructor Learning Analytics (Trend + Completion Breakdown + Per-Course Metrics)
+exports.getInstructorAnalytics = async (req, res) => {
+  try {
+    const isAdmin = req.user.role === 'admin';
+    const range = ['30d', '90d', 'all'].includes(req.query.range) ? req.query.range : 'all';
+    const scopeParams = isAdmin ? [] : [req.user.id];
+
+    const [courseRows] = await pool.query(
+      `
+      SELECT
+        c.id,
+        c.title,
+        c.status,
+        c.difficulty,
+        cat.name AS category_name,
+        (SELECT COUNT(*) FROM course_modules m WHERE m.course_id = c.id) AS module_count,
+        (SELECT COUNT(*)
+         FROM lessons l
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE m.course_id = c.id) AS lesson_count,
+        (SELECT COUNT(*) FROM exercises ex WHERE ex.course_id = c.id) AS exercise_count,
+        (SELECT COUNT(*) FROM quizzes q WHERE q.course_id = c.id) AS quiz_count
+      FROM courses c
+      JOIN categories cat ON c.category_id = cat.id
+      ${isAdmin ? '' : 'WHERE c.instructor_id = ?'}
+      ORDER BY c.created_at DESC
+      `,
+      scopeParams
+    );
+
+    const [enrollmentRows] = await pool.query(
+      `
+      SELECT
+        e.id,
+        e.user_id,
+        e.course_id,
+        e.enrolled_at,
+        u.full_name AS student_name,
+        u.email AS student_email,
+        u.avatar_url AS student_avatar,
+        c.title AS course_title,
+        cat.name AS category_name,
+        (SELECT COUNT(*)
+         FROM lessons l
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE m.course_id = c.id) AS total_lessons,
+        (SELECT COUNT(*)
+         FROM lesson_progress lp
+         JOIN lessons l ON lp.lesson_id = l.id
+         JOIN course_modules m ON l.module_id = m.id
+         WHERE lp.user_id = e.user_id
+           AND m.course_id = c.id
+           AND lp.is_completed = 1) AS completed_lessons
+      FROM enrollments e
+      JOIN courses c ON e.course_id = c.id
+      JOIN categories cat ON c.category_id = cat.id
+      JOIN users u ON e.user_id = u.id
+      ${isAdmin ? '' : 'WHERE c.instructor_id = ?'}
+      ORDER BY e.enrolled_at DESC
+      `,
+      scopeParams
+    );
+
+    const [[certRow]] = await pool.query(
+      `
+      SELECT COUNT(*) AS cert_count
+      FROM certificates cert
+      JOIN courses c ON cert.course_id = c.id
+      ${isAdmin ? '' : 'WHERE c.instructor_id = ?'}
+      `,
+      scopeParams
+    );
+
+    const [quizAttemptRows] = await pool.query(
+      `
+      SELECT
+        qa.id,
+        qa.score,
+        qa.passed,
+        qa.submitted_at,
+        u.full_name AS student_name,
+        u.avatar_url AS student_avatar,
+        q.title AS quiz_title,
+        c.title AS course_title
+      FROM quiz_attempts qa
+      JOIN quizzes q ON qa.quiz_id = q.id
+      JOIN courses c ON q.course_id = c.id
+      JOIN users u ON qa.user_id = u.id
+      ${isAdmin ? '' : 'WHERE c.instructor_id = ?'}
+      ORDER BY qa.submitted_at DESC
+      LIMIT 6
+      `,
+      scopeParams
+    );
+
+    // Optional date range filter
+    const now = Date.now();
+    const cutoffMs =
+      range === '30d'
+        ? now - 30 * 24 * 60 * 60 * 1000
+        : range === '90d'
+          ? now - 90 * 24 * 60 * 60 * 1000
+          : 0;
+
+    const filteredEnrollments = enrollmentRows.filter((row) => {
+      if (!cutoffMs) return true;
+      return new Date(row.enrolled_at).getTime() >= cutoffMs;
+    });
+
+    let completedCount = 0;
+    let inProgressCount = 0;
+    let notStartedCount = 0;
+    let totalProgressSum = 0;
+    const uniqueLearnerIds = new Set();
+    const perCourseMap = new Map();
+
+    filteredEnrollments.forEach((row) => {
+      uniqueLearnerIds.add(row.user_id);
+      const totalLessons = Number(row.total_lessons) || 0;
+      const completedLessons = Number(row.completed_lessons) || 0;
+      const pct =
+        totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
+
+      totalProgressSum += pct;
+      if (totalLessons > 0 && pct === 100) {
+        completedCount += 1;
+      } else if (completedLessons > 0) {
+        inProgressCount += 1;
+      } else {
+        notStartedCount += 1;
+      }
+
+      if (!perCourseMap.has(row.course_id)) {
+        perCourseMap.set(row.course_id, { enrollments: 0, progressSum: 0, completed: 0 });
+      }
+      const bucket = perCourseMap.get(row.course_id);
+      bucket.enrollments += 1;
+      bucket.progressSum += pct;
+      if (totalLessons > 0 && pct === 100) bucket.completed += 1;
+    });
+
+    const totalEnrollments = filteredEnrollments.length;
+    const avgProgress =
+      totalEnrollments > 0 ? Math.round(totalProgressSum / totalEnrollments) : 0;
+    const completionRate =
+      totalEnrollments > 0 ? Math.round((completedCount / totalEnrollments) * 100) : 0;
+
+    // Build 6-month enrollment trend ending with current month
+    const trendBuckets = [];
+    const monthLookup = new Map();
+    const currentDate = new Date();
+
+    for (let i = 5; i >= 0; i -= 1) {
+      const d = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      const entry = { key, label, enrollments: 0 };
+      trendBuckets.push(entry);
+      monthLookup.set(key, entry);
+    }
+
+    filteredEnrollments.forEach((row) => {
+      const d = new Date(row.enrolled_at);
+      if (Number.isNaN(d.getTime())) return;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      if (monthLookup.has(key)) {
+        monthLookup.get(key).enrollments += 1;
+      }
+    });
+
+    const coursePerformance = courseRows.map((c) => {
+      const statsBucket = perCourseMap.get(c.id) || {
+        enrollments: 0,
+        progressSum: 0,
+        completed: 0,
+      };
+      return {
+        id: c.id,
+        title: c.title,
+        category_name: c.category_name,
+        status: c.status,
+        difficulty: c.difficulty,
+        module_count: Number(c.module_count) || 0,
+        lesson_count: Number(c.lesson_count) || 0,
+        exercise_count: Number(c.exercise_count) || 0,
+        quiz_count: Number(c.quiz_count) || 0,
+        student_count: statsBucket.enrollments,
+        completed_count: statsBucket.completed,
+        avg_progress:
+          statsBucket.enrollments > 0
+            ? Math.round(statsBucket.progressSum / statsBucket.enrollments)
+            : 0,
+      };
+    });
+
+    // Recent Learner Activity Feed (Enrollments + Quiz Attempts)
+    const recentActivity = [];
+    enrollmentRows.slice(0, 6).forEach((row) => {
+      const totalLessons = Number(row.total_lessons) || 0;
+      const completedLessons = Number(row.completed_lessons) || 0;
+      const pct =
+        totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
+
+      recentActivity.push({
+        id: `enroll-${row.id}`,
+        type: pct === 100 && totalLessons > 0 ? 'completed' : 'enrolled',
+        student_name: row.student_name,
+        student_email: row.student_email,
+        student_avatar: row.student_avatar,
+        course_title: row.course_title,
+        category_name: row.category_name,
+        badge: pct === 100 && totalLessons > 0 ? 'Completed 100%' : `${pct}% Progress`,
+        created_at: row.enrolled_at,
+      });
+    });
+
+    quizAttemptRows.forEach((qa) => {
+      recentActivity.push({
+        id: `quiz-${qa.id}`,
+        type: qa.passed ? 'quiz_passed' : 'quiz_attempt',
+        student_name: qa.student_name,
+        student_email: '',
+        student_avatar: qa.student_avatar,
+        course_title: `${qa.quiz_title} (${qa.course_title})`,
+        category_name: '',
+        badge: `${qa.score}% ${qa.passed ? 'Passed' : 'Attempt'}`,
+        created_at: qa.submitted_at,
+      });
+    });
+
+    recentActivity.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+    const publishedCourses = courseRows.filter((c) => c.status === 'published').length;
+    const totalLessons = courseRows.reduce((sum, c) => sum + (Number(c.lesson_count) || 0), 0);
+    const totalExercises = courseRows.reduce((sum, c) => sum + (Number(c.exercise_count) || 0), 0);
+    const totalQuizzes = courseRows.reduce((sum, c) => sum + (Number(c.quiz_count) || 0), 0);
+
+    res.json({
+      range,
+      summary: {
+        total_courses: courseRows.length,
+        published_courses: publishedCourses,
+        draft_courses: courseRows.length - publishedCourses,
+        total_lessons: totalLessons,
+        total_exercises: totalExercises,
+        total_quizzes: totalQuizzes,
+        total_enrollments: totalEnrollments,
+        unique_learners: uniqueLearnerIds.size,
+        completed_enrollments: completedCount,
+        in_progress_enrollments: inProgressCount,
+        not_started_enrollments: notStartedCount,
+        avg_progress: avgProgress,
+        completion_rate: completionRate,
+        certificates_issued: Number(certRow?.cert_count) || 0,
+      },
+      monthlyTrend: trendBuckets,
+      coursePerformance,
+      recentActivity: recentActivity.slice(0, 8),
+    });
+  } catch (error) {
+    console.error('Get instructor analytics error:', error);
+    res.status(500).json({ message: 'Failed to load instructor analytics.' });
   }
 };
 
@@ -286,7 +652,11 @@ exports.updateCourse = async (req, res) => {
 
     // Admin ኮርሱን ወደ ሌላ Instructor ማዛወር ከፈለገ
     let nextInstructorId = course.instructor_id;
-    if (req.user.role === 'admin' && instructor_id && Number(instructor_id) !== course.instructor_id) {
+    if (
+      req.user.role === 'admin' &&
+      instructor_id &&
+      Number(instructor_id) !== course.instructor_id
+    ) {
       const [instRows] = await pool.query(
         `
         SELECT u.id, r.name AS role
