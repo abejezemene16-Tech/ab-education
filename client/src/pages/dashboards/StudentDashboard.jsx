@@ -17,6 +17,7 @@ import {
   Search,
   Terminal,
   Play,
+  Sparkles,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -25,6 +26,7 @@ import RefreshButton from '../../components/RefreshButton';
 import CourseBrandIcon from '../../components/CourseBrandIcon';
 import AccountSettingsPanel from '../../components/AccountSettingsPanel';
 import CodeEditor from '../../components/CodeEditor';
+import AiAssistantDrawer from '../../components/AiAssistantDrawer';
 
 const STUDENT_NOTIF_OPTIONS = [
   {
@@ -193,6 +195,7 @@ export default function StudentDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [justRefreshed, setJustRefreshed] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [aiGuideOpen, setAiGuideOpen] = useState(false);
 
   const [enrollments, setEnrollments] = useState([]);
   const [exerciseStats, setExerciseStats] = useState({
@@ -470,6 +473,14 @@ export default function StudentDashboard() {
         loading={refreshing}
         justRefreshed={justRefreshed}
       />
+      <button
+        type="button"
+        onClick={() => setAiGuideOpen(true)}
+        className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
+      >
+        <Sparkles className="w-3.5 h-3.5" />
+        AI Guide
+      </button>
       {activeTab !== 'playground' && (
         <button
           type="button"
@@ -1471,6 +1482,23 @@ export default function StudentDashboard() {
           )}
         </>
       )}
+
+      {/* Personalized Gemini AI Study Guide Drawer */}
+      <AiAssistantDrawer
+        isOpen={aiGuideOpen}
+        onClose={() => setAiGuideOpen(false)}
+        title="AI Study Guide"
+        subtitle="Personalized to your AB Education progress"
+        badgeText="Gemini AI"
+        endpoint="/ai/study-guide"
+        quickPrompts={[
+          'What should I study next?',
+          'Review my quiz weak areas',
+          'Create a 7-day study plan',
+          'Give me a quick coding challenge',
+        ]}
+        welcomeMessage={`Welcome back, ${firstName}! I can see your enrolled courses, completed lessons, and recent quiz results. Ask me what to study next, how to prepare for an exam, or any coding question!`}
+      />
     </DashboardLayout>
   );
 }

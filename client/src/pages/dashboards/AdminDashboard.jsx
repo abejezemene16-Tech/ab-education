@@ -24,6 +24,7 @@ import {
   Check,
   ArrowRight,
   ClipboardList,
+  Sparkles,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -32,6 +33,7 @@ import RefreshButton from '../../components/RefreshButton';
 import FileUploadButton from '../../components/FileUploadButton';
 import AccountSettingsPanel from '../../components/AccountSettingsPanel';
 import CourseBrandIcon from '../../components/CourseBrandIcon';
+import AiAssistantDrawer from '../../components/AiAssistantDrawer';
 
 const INITIAL_USER_FORM = {
   full_name: '',
@@ -113,6 +115,8 @@ function getActivityIcon(category) {
 }
 
 function UserAvatar({ name, avatarUrl, size = 'md' }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+
   const initials = (name || 'AB')
     .split(' ')
     .map((part) => part[0])
@@ -121,12 +125,15 @@ function UserAvatar({ name, avatarUrl, size = 'md' }) {
     .slice(0, 2);
 
   const sizeClass = size === 'sm' ? 'w-8 h-8 text-[11px]' : 'w-10 h-10 text-xs';
+  const showImage = Boolean(avatarUrl && failedUrl !== avatarUrl);
 
-  if (avatarUrl) {
+  if (showImage) {
     return (
       <img
         src={avatarUrl}
         alt={name || 'User'}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(avatarUrl)}
         className={`${sizeClass} rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0`}
       />
     );
@@ -134,7 +141,7 @@ function UserAvatar({ name, avatarUrl, size = 'md' }) {
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-yellow-300 font-extrabold flex items-center justify-center shrink-0`}
+      className={`${sizeClass} rounded-full bg-[#e0e9f8] dark:bg-blue-950 border border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-yellow-300 font-bold flex items-center justify-center shrink-0`}
     >
       {initials}
     </div>
@@ -172,11 +179,10 @@ function CircularMetricRing({
       }}
       className={`relative flex items-center gap-4 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border transition dash-float-card ${
         hovered
-          ? 'border-blue-500 bg-blue-50/50 dark:bg-slate-800'
+          ? 'border-blue-400 bg-[#e0e9f8]/40 dark:bg-slate-800'
           : 'border-slate-200/70 dark:border-slate-700'
       } ${onClick ? 'cursor-pointer' : ''}`}
     >
-      {/* Interactive Floating Tooltip on Hover */}
       {hovered && tooltipRows.length > 0 && (
         <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl px-3.5 py-2.5 min-w-44 pointer-events-none">
           <p className="text-xs font-extrabold text-slate-900 dark:text-white mb-1">
@@ -189,7 +195,7 @@ function CircularMetricRing({
                 className="flex items-center justify-between gap-4 text-[11px]"
               >
                 <span className="text-slate-500 dark:text-slate-400">{row.label}</span>
-                <span className="font-extrabold text-blue-600 dark:text-yellow-400">
+                <span className="font-extrabold text-blue-700 dark:text-yellow-400">
                   {row.value}
                 </span>
               </div>
@@ -231,7 +237,7 @@ function CircularMetricRing({
         <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{label}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{sublabel}</p>
         {onClick && (
-          <p className="text-[11px] font-bold text-blue-600 dark:text-yellow-400 mt-1">
+          <p className="text-[11px] font-bold text-blue-700 dark:text-yellow-400 mt-1">
             {hovered ? 'Click to view details →' : 'Hover for details'}
           </p>
         )}
@@ -241,7 +247,7 @@ function CircularMetricRing({
 }
 
 async function fetchAllAdminPayload(forceFresh = false) {
-  const config = forceFresh ? { params: { _t: Date.now() } } : undefined;
+  const config = forceFresh ? { params: { _t: new Date().getTime() } } : undefined;
   const [statsRes, usersRes, coursesRes, enrollmentsRes, catRes, certRes, reportsRes, activityRes] =
     await Promise.all([
       api.get('/admin/stats', config),
@@ -278,6 +284,7 @@ export default function AdminDashboard() {
   const [justRefreshed, setJustRefreshed] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const [aiOpen, setAiOpen] = useState(false);
 
   // Data States
   const [stats, setStats] = useState(null);
@@ -375,8 +382,7 @@ export default function AdminDashboard() {
     const minimumRefreshTime = new Promise((resolve) => window.setTimeout(resolve, 450));
 
     try {
-      const payload = await fetchAllAdminPayload(true);
-      await minimumRefreshTime;
+      const [payload] = await Promise.all([fetchAllAdminPayload(true), minimumRefreshTime]);
       applyPayload(payload);
       setJustRefreshed(true);
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
@@ -697,6 +703,28 @@ export default function AdminDashboard() {
     ...categoryBreakdown.map((item) => item.enrollment_count)
   );
 
+  // Live Context Summary for Admin AI Platform Analyst
+  const pendingReportsList = reports.filter((r) => r.status === 'pending');
+  const draftCoursesList = courses.filter((c) => c.status !== 'published');
+  const adminAiSnapshot = [
+    `Administrator: ${user?.full_name || 'Admin'}`,
+    `Users: ${stats?.total_users || 0} total (${stats?.total_students || 0} students, ${stats?.total_instructors || 0} instructors, ${stats?.total_admins || 0} admins).`,
+    `Courses: ${stats?.total_courses || 0} total (${stats?.published_courses || 0} published, ${stats?.draft_courses || 0} draft), ${stats?.total_lessons || 0} lessons.`,
+    `Enrollments & Outcomes: ${stats?.total_enrollments || 0} total enrollments (${completedEnrollCount} completed, ${completionRatePct}% completion rate), ${stats?.total_certificates || 0} QR certificates issued.`,
+    draftCoursesList.length > 0
+      ? `Draft Courses Pending Review:\n${draftCoursesList
+          .slice(0, 8)
+          .map((c) => `- ${c.title} by ${c.instructor_name} (${c.lesson_count} lessons)`)
+          .join('\n')}`
+      : 'Draft Courses: None pending.',
+    pendingReportsList.length > 0
+      ? `Open Moderation Reports (${pendingReportsList.length}):\n${pendingReportsList
+          .slice(0, 8)
+          .map((r) => `- [${r.target_type} #${r.target_id}] by ${r.reporter_name}: ${r.reason}`)
+          .join('\n')}`
+      : 'Open Moderation Reports: 0 (All clear).',
+  ].join('\n\n');
+
   // Interactive Multi-Segment Donut Chart Data
   const donutRadius = 46;
   const donutCircumference = 2 * Math.PI * donutRadius;
@@ -781,7 +809,12 @@ export default function AdminDashboard() {
     <>
       {lastSyncedAt && (
         <span className="hidden sm:inline text-[11px] font-medium text-slate-400 mr-1">
-          Synced {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          Synced{' '}
+          {lastSyncedAt.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })}
         </span>
       )}
       <RefreshButton
@@ -789,13 +822,21 @@ export default function AdminDashboard() {
         loading={refreshing}
         justRefreshed={justRefreshed}
       />
+      <button
+        type="button"
+        onClick={() => setAiOpen(true)}
+        className="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200/90 dark:bg-yellow-400/15 dark:hover:bg-yellow-400/25 border border-amber-300/80 dark:border-yellow-500/35 text-amber-950 dark:text-yellow-300 font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+      >
+        <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-yellow-400" />
+        AI Analyst
+      </button>
       {activeTab === 'users' && (
         <button
           type="button"
           onClick={openAddUserModal}
-          className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
         >
-          <UserPlus className="w-3.5 h-3.5" />
+          <UserPlus className="w-3.5 h-3.5 text-yellow-400" />
           Add New User
         </button>
       )}
@@ -803,7 +844,7 @@ export default function AdminDashboard() {
         <button
           type="button"
           onClick={openCreateCourseModal}
-          className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5 text-yellow-400" />
           New Course
@@ -860,7 +901,7 @@ export default function AdminDashboard() {
               ========================================== */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              {/* Clean Borderless White KPI Cards (Hover Blue Outline & Shadow Only) */}
+              {/* Clean Borderless White KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
                   {
@@ -904,7 +945,7 @@ export default function AdminDashboard() {
                           {card.value}
                         </p>
                       </div>
-                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-blue-600 dark:text-yellow-400 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[#1e40af] dark:text-yellow-400 flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                     </button>
@@ -914,7 +955,6 @@ export default function AdminDashboard() {
 
               {/* Row 2: Interactive Platform Totals Bar Chart + Moderation Shortcuts */}
               <div className="grid lg:grid-cols-12 gap-6">
-                {/* Interactive Bar Chart */}
                 <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-5 dash-float-panel">
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -925,22 +965,19 @@ export default function AdminDashboard() {
                         Hover any bar to inspect live MySQL totals
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-blue-600 dark:text-yellow-400">
+                    <span className="text-xs font-bold text-blue-700 dark:text-yellow-400">
                       Live counts
                     </span>
                   </div>
 
                   <div className="flex gap-3 pt-2">
-                    {/* Y-Axis Ticks */}
                     <div className="flex flex-col justify-between text-[11px] font-mono text-slate-400 pb-7 pr-1 text-right min-w-7">
                       {yTicks.map((tick) => (
                         <span key={tick}>{tick}</span>
                       ))}
                     </div>
 
-                    {/* Bars Area */}
                     <div className="flex-1 relative">
-                      {/* Horizontal Dashed Gridlines */}
                       <div className="absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between pointer-events-none">
                         {yTicks.map((tick) => (
                           <div
@@ -961,7 +998,7 @@ export default function AdminDashboard() {
                               onMouseEnter={() => setHoveredBarKey(bar.key)}
                               onMouseLeave={() => setHoveredBarKey(null)}
                               className={`relative h-full flex flex-col justify-end items-center rounded-xl px-1 transition ${
-                                isHovered ? 'bg-blue-50/70 dark:bg-slate-800/60' : ''
+                                isHovered ? 'bg-[#e0e9f8]/70 dark:bg-slate-800/60' : ''
                               }`}
                             >
                               {isHovered && (
@@ -969,7 +1006,7 @@ export default function AdminDashboard() {
                                   <p className="text-xs font-extrabold text-slate-900 dark:text-white">
                                     {bar.label}
                                   </p>
-                                  <p className="text-xs font-bold text-blue-600 dark:text-yellow-400">
+                                  <p className="text-xs font-bold text-blue-700 dark:text-yellow-400">
                                     count : {bar.count}
                                   </p>
                                 </div>
@@ -979,7 +1016,7 @@ export default function AdminDashboard() {
                                 className={`w-7 sm:w-10 rounded-t-lg transition-all duration-300 ${
                                   isHovered
                                     ? 'bg-yellow-400'
-                                    : 'bg-blue-600 dark:bg-blue-500'
+                                    : 'bg-[#1e40af] dark:bg-blue-500'
                                 }`}
                                 style={{ height: `${heightPct}%` }}
                               />
@@ -995,77 +1032,100 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* Moderation & Shortcuts Card */}
-                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                    Moderation &amp; Shortcuts
-                  </h2>
+                {/* Moderation & Shortcuts Card + AI Platform Analyst Launcher */}
+                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 flex flex-col justify-between gap-4 dash-float-panel">
+                  <div className="space-y-3">
+                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                      Moderation &amp; Shortcuts
+                    </h2>
 
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {[
-                      {
-                        label: 'Course Approvals',
-                        count: stats?.draft_courses || 0,
-                        icon: BookOpen,
-                        tab: 'courses',
-                      },
-                      {
-                        label: 'Open Content Reports',
-                        count: stats?.pending_reports || 0,
-                        icon: Flag,
-                        tab: 'reports',
-                      },
-                      {
-                        label: 'User Directory',
-                        count: stats?.total_users || 0,
-                        icon: Users,
-                        tab: 'users',
-                      },
-                      {
-                        label: 'Enrolled Students',
-                        count: enrollments.length,
-                        icon: GraduationCap,
-                        tab: 'enrollments',
-                      },
-                      {
-                        label: 'Issued Certificates',
-                        count: stats?.total_certificates || 0,
-                        icon: Award,
-                        tab: 'certificates',
-                      },
-                      {
-                        label: 'System Activity',
-                        count: activities.length,
-                        icon: Activity,
-                        tab: 'activity',
-                      },
-                    ].map((shortcut) => {
-                      const Icon = shortcut.icon;
-                      return (
-                        <button
-                          key={shortcut.label}
-                          type="button"
-                          onClick={() => setActiveTab(shortcut.tab)}
-                          className="w-full py-3 flex items-center justify-between gap-3 text-sm hover:bg-blue-50/50 dark:hover:bg-slate-800/50 px-2 rounded-xl transition cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2.5 font-semibold text-slate-700 dark:text-slate-200">
-                            <Icon className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
-                            <span>{shortcut.label}</span>
-                          </span>
-                          <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                            <span>{shortcut.count}</span>
-                            <ArrowRight className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400" />
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {[
+                        {
+                          label: 'Course Approvals',
+                          count: stats?.draft_courses || 0,
+                          icon: BookOpen,
+                          tab: 'courses',
+                        },
+                        {
+                          label: 'Open Content Reports',
+                          count: stats?.pending_reports || 0,
+                          icon: Flag,
+                          tab: 'reports',
+                        },
+                        {
+                          label: 'User Directory',
+                          count: stats?.total_users || 0,
+                          icon: Users,
+                          tab: 'users',
+                        },
+                        {
+                          label: 'Enrolled Students',
+                          count: enrollments.length,
+                          icon: GraduationCap,
+                          tab: 'enrollments',
+                        },
+                        {
+                          label: 'Issued Certificates',
+                          count: stats?.total_certificates || 0,
+                          icon: Award,
+                          tab: 'certificates',
+                        },
+                        {
+                          label: 'System Activity',
+                          count: activities.length,
+                          icon: Activity,
+                          tab: 'activity',
+                        },
+                      ].map((shortcut) => {
+                        const Icon = shortcut.icon;
+                        return (
+                          <button
+                            key={shortcut.label}
+                            type="button"
+                            onClick={() => setActiveTab(shortcut.tab)}
+                            className="w-full py-2.5 flex items-center justify-between gap-3 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 px-2 rounded-xl transition cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2.5 font-semibold text-slate-700 dark:text-slate-200">
+                              <Icon className="w-4 h-4 text-[#1e40af] dark:text-yellow-400" />
+                              <span>{shortcut.label}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                              <span>{shortcut.count}</span>
+                              <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-yellow-400" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  {/* Compact Admin AI Analyst Shortcut */}
+                  <button
+                    type="button"
+                    onClick={() => setAiOpen(true)}
+                    className="w-full p-3.5 rounded-2xl bg-[#e0e9f8]/70 hover:bg-[#e0e9f8] dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-[#c5d7f2] dark:border-slate-700 flex items-center justify-between gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-yellow-400/15 text-amber-800 dark:text-yellow-400 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[#122652] dark:text-white truncate">
+                          AI Platform Analyst
+                        </p>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                          Audit KPIs, drafts &amp; moderation reports
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#1e40af] dark:text-yellow-400 shrink-0" />
+                  </button>
                 </div>
               </div>
 
-              {/* Row 3: Interactive Circular Donut Analytics + Category Enrollments with Bold Brand Icons */}
+              {/* Row 3: Interactive Circular Donut Analytics + Category Enrollments */}
               <div className="grid lg:grid-cols-12 gap-6">
-                {/* Interactive Circular Analytics Card */}
                 <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-5 dash-float-panel">
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -1076,9 +1136,7 @@ export default function AdminDashboard() {
                     </p>
                   </div>
 
-                  {/* Interactive Multi-Segment SVG Donut */}
                   <div className="relative flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-                    {/* Floating Tooltip for Active Hovered Donut Slice */}
                     {activeHoveredRole && (
                       <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl px-3.5 py-2.5 min-w-44 pointer-events-none">
                         <div className="flex items-center gap-2 mb-1">
@@ -1087,7 +1145,7 @@ export default function AdminDashboard() {
                             {activeHoveredRole.label}
                           </p>
                         </div>
-                        <p className="text-xs font-bold text-blue-600 dark:text-yellow-400">
+                        <p className="text-xs font-bold text-blue-700 dark:text-yellow-400">
                           {activeHoveredRole.count} accounts ({activeHoveredRole.pct}%)
                         </p>
                         <p className="text-[10px] text-slate-500 mt-0.5">
@@ -1172,7 +1230,6 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Interactive Progress Rings with Hover Tooltips */}
                   <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
                     <CircularMetricRing
                       percent={publishedRatePct}
@@ -1203,7 +1260,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* Category Enrollments with Bold W3Schools-Style Icons */}
+                {/* Category Enrollments */}
                 <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-5 dash-float-panel">
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -1217,7 +1274,7 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('categories')}
-                      className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline cursor-pointer"
                     >
                       Manage →
                     </button>
@@ -1249,14 +1306,14 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="text-slate-500 shrink-0">
                                   {item.course_count} courses •{' '}
-                                  <strong className="text-blue-600 dark:text-yellow-400">
+                                  <strong className="text-blue-700 dark:text-yellow-400">
                                     {item.enrollment_count} enrolled
                                   </strong>
                                 </span>
                               </div>
                               <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-blue-600 dark:bg-yellow-400 rounded-full transition-all duration-300"
+                                  className="h-full bg-[#1e40af] dark:bg-yellow-400 rounded-full transition-all duration-300"
                                   style={{
                                     width: `${item.enrollment_count > 0 ? widthPct : 0}%`,
                                   }}
@@ -1274,7 +1331,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 2: USERS & ROLES MANAGEMENT (WITH PROFILE PHOTOS)
+              TAB 2: USERS & ROLES MANAGEMENT (SAFE AVATARS)
               ========================================== */}
           {activeTab === 'users' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -1286,14 +1343,14 @@ export default function AdminDashboard() {
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Search by name or email..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <select
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All roles ({users.length})</option>
                     <option value="student">Students</option>
@@ -1303,7 +1360,7 @@ export default function AdminDashboard() {
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All statuses</option>
                     <option value="active">Active</option>
@@ -1330,7 +1387,7 @@ export default function AdminDashboard() {
                       return (
                         <tr
                           key={item.id}
-                          className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                         >
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-3">
@@ -1339,7 +1396,7 @@ export default function AdminDashboard() {
                                 <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                   <span className="truncate">{item.full_name}</span>
                                   {isSelf && (
-                                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-yellow-400 text-slate-950 shrink-0">
+                                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-200 shrink-0">
                                       You
                                     </span>
                                   )}
@@ -1360,7 +1417,7 @@ export default function AdminDashboard() {
                               disabled={isSelf}
                               value={item.role}
                               onChange={(e) => handleRoleChange(item, e.target.value)}
-                              className="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold capitalize bg-white dark:bg-slate-800 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                              className="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold capitalize bg-white dark:bg-slate-800 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                               <option value="student">student</option>
                               <option value="instructor">instructor</option>
@@ -1372,7 +1429,7 @@ export default function AdminDashboard() {
                               className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
                                 item.is_active
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 dark:border-yellow-500/40 text-slate-900 dark:text-yellow-300'
+                                  : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 dark:border-yellow-500/40 text-amber-950 dark:text-yellow-300'
                               }`}
                             >
                               {item.is_active ? 'Active' : 'Suspended'}
@@ -1390,7 +1447,7 @@ export default function AdminDashboard() {
                               type="button"
                               disabled={isSelf}
                               onClick={() => handleToggleActive(item)}
-                              className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               {item.is_active ? 'Suspend' : 'Activate'}
                             </button>
@@ -1398,7 +1455,7 @@ export default function AdminDashboard() {
                               type="button"
                               disabled={isSelf}
                               onClick={() => handleDeleteUser(item)}
-                              className="text-xs font-semibold text-slate-500 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-semibold text-slate-500 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 disabled:opacity-40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -1413,7 +1470,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 3: COURSES MANAGEMENT (BOLD W3SCHOOLS-STYLE COURSE ICONS, NO THUMBNAILS)
+              TAB 3: COURSES MANAGEMENT
               ========================================== */}
           {activeTab === 'courses' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -1425,14 +1482,14 @@ export default function AdminDashboard() {
                     value={courseSearch}
                     onChange={(e) => setCourseSearch(e.target.value)}
                     placeholder="Search courses or instructors..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <select
                     value={courseCatFilter}
                     onChange={(e) => setCourseCatFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All categories</option>
                     {categories.map((cat) => (
@@ -1444,7 +1501,7 @@ export default function AdminDashboard() {
                   <select
                     value={courseStatusFilter}
                     onChange={(e) => setCourseStatusFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All statuses</option>
                     <option value="published">Published</option>
@@ -1473,7 +1530,7 @@ export default function AdminDashboard() {
                       {filteredCourses.map((c) => (
                         <tr
                           key={c.id}
-                          className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                         >
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-3.5">
@@ -1510,7 +1567,7 @@ export default function AdminDashboard() {
                               className={`text-xs font-semibold capitalize px-2.5 py-0.5 rounded-full border ${
                                 c.status === 'published'
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 dark:border-yellow-500/40 text-slate-900 dark:text-yellow-300'
+                                  : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 dark:border-yellow-500/40 text-amber-950 dark:text-yellow-300'
                               }`}
                             >
                               {c.status}
@@ -1519,7 +1576,7 @@ export default function AdminDashboard() {
                           <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <Link
                               to={`/instructor/courses/${c.id}/manage`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 px-2.5 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-[#122652] dark:text-yellow-300 bg-[#e0e9f8] dark:bg-slate-800 hover:bg-[#1e40af] dark:hover:bg-blue-600 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent px-2.5 py-1.5 rounded-lg transition"
                             >
                               <Settings className="w-3.5 h-3.5" />
                               Content
@@ -1527,21 +1584,21 @@ export default function AdminDashboard() {
                             <Link
                               to={`/courses/${c.id}`}
                               title="View public course page"
-                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-2 py-1.5 rounded-lg transition"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </Link>
                             <button
                               type="button"
                               onClick={() => handleToggleCourseStatus(c)}
-                              className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               {c.status === 'published' ? 'Unpublish' : 'Publish'}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteCourse(c)}
-                              className="text-xs font-semibold text-slate-500 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-semibold text-slate-500 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -1556,7 +1613,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 4: ENROLLED STUDENTS (PROFILE PHOTO + BOLD COURSE ICON + PROGRESS)
+              TAB 4: ENROLLED STUDENTS (SAFE AVATARS + PROGRESS)
               ========================================== */}
           {activeTab === 'enrollments' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -1564,7 +1621,7 @@ export default function AdminDashboard() {
                 <select
                   value={enrollmentCourseFilter}
                   onChange={(e) => setEnrollmentCourseFilter(e.target.value)}
-                  className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 md:w-64"
+                  className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 md:w-64"
                 >
                   <option value="all">All Courses ({courses.length})</option>
                   {courses.map((c) => (
@@ -1581,7 +1638,7 @@ export default function AdminDashboard() {
                     value={enrollmentSearch}
                     onChange={(e) => setEnrollmentSearch(e.target.value)}
                     placeholder="Search student name, email, or course..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1610,7 +1667,7 @@ export default function AdminDashboard() {
                         return (
                           <tr
                             key={en.id}
-                            className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                           >
                             <td className="px-5 py-3.5 text-xs font-mono text-slate-400">
                               {idx + 1}
@@ -1653,7 +1710,7 @@ export default function AdminDashboard() {
                                 <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${
-                                      isCompleted ? 'bg-emerald-500' : 'bg-blue-600'
+                                      isCompleted ? 'bg-emerald-500' : 'bg-[#1e40af]'
                                     }`}
                                     style={{ width: `${en.progress_percent}%` }}
                                   />
@@ -1668,7 +1725,7 @@ export default function AdminDashboard() {
                                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
                                   isCompleted
                                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                    : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                                    : 'bg-[#e0e9f8] dark:bg-blue-950/60 border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-blue-300'
                                 }`}
                               >
                                 {isCompleted ? 'Completed' : 'Active'}
@@ -1683,7 +1740,7 @@ export default function AdminDashboard() {
                             <td className="px-5 py-3.5 text-right whitespace-nowrap">
                               <Link
                                 to={`/courses/${en.course_id}`}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 px-3 py-1.5 rounded-lg transition"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-[#e0e9f8] dark:hover:bg-slate-700 hover:text-[#122652] px-3 py-1.5 rounded-lg transition"
                               >
                                 View Course
                               </Link>
@@ -1699,7 +1756,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 5: CATEGORIES MANAGEMENT (BOLD BRAND ICONS)
+              TAB 5: CATEGORIES MANAGEMENT
               ========================================== */}
           {activeTab === 'categories' && (
             <div className="grid lg:grid-cols-12 gap-6 items-start">
@@ -1720,7 +1777,7 @@ export default function AdminDashboard() {
                     value={newCategory.name}
                     onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
                     placeholder="e.g. Python Programming"
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -1734,15 +1791,15 @@ export default function AdminDashboard() {
                       setNewCategory({ ...newCategory, description: e.target.value })
                     }
                     placeholder="Short overview of topics in this category..."
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={creatingCat}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm py-2.5 rounded-xl transition cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 text-yellow-400" />
                   {creatingCat ? 'Creating...' : 'Create Category'}
                 </button>
               </form>
@@ -1769,7 +1826,7 @@ export default function AdminDashboard() {
                             <span className="text-[11px] font-mono text-slate-500">
                               /{cat.slug}
                             </span>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
+                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-yellow-400/20 text-amber-950 dark:text-yellow-300 border border-amber-200/80 dark:border-yellow-500/30">
                               {cat.course_count} courses
                             </span>
                           </div>
@@ -1783,7 +1840,7 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => handleDeleteCategory(cat)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -1811,7 +1868,7 @@ export default function AdminDashboard() {
                     value={certSearch}
                     onChange={(e) => setCertSearch(e.target.value)}
                     placeholder="Filter by code, student, course..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1836,9 +1893,9 @@ export default function AdminDashboard() {
                       {filteredCertificates.map((cert) => (
                         <tr
                           key={cert.id}
-                          className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                         >
-                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-blue-600 dark:text-yellow-400">
+                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-blue-700 dark:text-yellow-400">
                             {cert.certificate_code}
                           </td>
                           <td className="px-5 py-3.5">
@@ -1865,7 +1922,7 @@ export default function AdminDashboard() {
                           <td className="px-5 py-3.5 text-right">
                             <Link
                               to={`/verify/${cert.certificate_code}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline"
                             >
                               View QR
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1881,14 +1938,24 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 7: CONTENT MODERATION REPORTS
+              TAB 7: CONTENT MODERATION REPORTS (WITH AI REVIEW LAUNCHER)
               ========================================== */}
           {activeTab === 'reports' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
-              <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800">
+              <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   Reported Learning Content ({reports.length})
                 </h2>
+                {pendingReportsList.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAiOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-[#e0e9f8] hover:bg-[#d2e0f6] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#122652] dark:text-yellow-300 border border-[#b8cdf0] dark:border-slate-700 transition cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#1e40af] dark:text-yellow-400" />
+                    Triage Reports with AI
+                  </button>
+                )}
               </div>
 
               {reports.length === 0 ? (
@@ -1914,16 +1981,16 @@ export default function AdminDashboard() {
                         />
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
                               {rep.target_type} #{rep.target_id}
                             </span>
                             <span
                               className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${
                                 rep.status === 'pending'
-                                  ? 'bg-yellow-400 text-slate-950'
+                                  ? 'bg-amber-100 text-amber-950 border border-amber-300'
                                   : rep.status === 'resolved'
-                                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {rep.status}
@@ -1944,7 +2011,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleUpdateReport(rep.id, 'resolved')}
-                            className="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+                            className="text-xs font-bold bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent px-3.5 py-1.5 rounded-lg transition cursor-pointer"
                           >
                             Resolve
                           </button>
@@ -1953,7 +2020,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleUpdateReport(rep.id, 'dismissed')}
-                            className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-yellow-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+                            className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
                           >
                             Dismiss
                           </button>
@@ -1967,7 +2034,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ==========================================
-              TAB 8: SYSTEM ACTIVITY LOGS
+              TAB 8: SYSTEM ACTIVITY LOGS (SOFT MUTED FILTER PILLS)
               ========================================== */}
           {activeTab === 'activity' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -1981,20 +2048,23 @@ export default function AdminDashboard() {
                     { id: 'exam', label: 'Exams' },
                     { id: 'certificate', label: 'Certificates' },
                     { id: 'report', label: 'Reports' },
-                  ].map((pill) => (
-                    <button
-                      key={pill.id}
-                      type="button"
-                      onClick={() => setActivityFilter(pill.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        activityFilter === pill.id
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  ))}
+                  ].map((pill) => {
+                    const isSelected = activityFilter === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setActivityFilter(pill.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#e0e9f8] dark:bg-slate-800 text-[#122652] dark:text-yellow-300 border-[#b8cdf0] dark:border-slate-700 font-bold'
+                            : 'bg-slate-100/80 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800 font-semibold'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
                 </div>
                 <span className="text-xs font-semibold text-slate-500">
                   {filteredActivities.length} events
@@ -2022,7 +2092,7 @@ export default function AdminDashboard() {
                         return (
                           <tr
                             key={act.id}
-                            className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                           >
                             <td className="px-5 py-3.5">
                               <div className="flex items-center gap-3">
@@ -2047,8 +2117,8 @@ export default function AdminDashboard() {
                                   act.status === 'success'
                                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
                                     : act.status === 'warning'
-                                      ? 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 dark:border-yellow-500/40 text-slate-900 dark:text-yellow-300'
-                                      : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                                      ? 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 dark:border-yellow-500/40 text-amber-950 dark:text-yellow-300'
+                                      : 'bg-[#e0e9f8] dark:bg-blue-950/60 border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-blue-300'
                                 }`}
                               >
                                 <Icon className="w-3 h-3" />
@@ -2084,14 +2154,14 @@ export default function AdminDashboard() {
       )}
 
       {/* ==========================================
-          MODAL 1: ADD NEW USER (STUDENT / INSTRUCTOR / ADMIN)
+          MODAL 1: ADD NEW USER
           ========================================== */}
       {userModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-yellow-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-yellow-400">
                   Admin User Creation
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -2126,7 +2196,7 @@ export default function AdminDashboard() {
                   value={userForm.full_name}
                   onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
                   placeholder="e.g. Selamawit Tadesse"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2141,7 +2211,7 @@ export default function AdminDashboard() {
                     value={userForm.email}
                     onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
                     placeholder="user@abeducation.com"
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -2152,7 +2222,7 @@ export default function AdminDashboard() {
                   <select
                     value={userForm.role}
                     onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="student">Student</option>
                     <option value="instructor">Instructor</option>
@@ -2172,7 +2242,7 @@ export default function AdminDashboard() {
                     value={userForm.password}
                     onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
                     placeholder="Create a strong password..."
-                    className="w-full pl-3.5 pr-10 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-3.5 pr-10 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
@@ -2194,7 +2264,7 @@ export default function AdminDashboard() {
                       key={rule.label}
                       className={`flex items-center gap-1.5 text-[11px] font-medium ${
                         rule.passed
-                          ? 'text-blue-600 dark:text-yellow-400 font-semibold'
+                          ? 'text-blue-700 dark:text-yellow-400 font-semibold'
                           : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
@@ -2218,7 +2288,7 @@ export default function AdminDashboard() {
                   value={userForm.bio}
                   onChange={(e) => setUserForm({ ...userForm, bio: e.target.value })}
                   placeholder="Instructor specialty or student note..."
-                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2243,9 +2313,9 @@ export default function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={creatingUser || !isPasswordStrong}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4" />
+                  <UserPlus className="w-4 h-4 text-yellow-400" />
                   {creatingUser ? 'Creating...' : 'Create User'}
                 </button>
               </div>
@@ -2255,14 +2325,14 @@ export default function AdminDashboard() {
       )}
 
       {/* ==========================================
-          MODAL 2: CREATE NEW COURSE (ADMIN SUPERPOWER)
+          MODAL 2: CREATE NEW COURSE
           ========================================== */}
       {courseModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-yellow-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-yellow-400">
                   Admin Course Creation
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -2297,7 +2367,7 @@ export default function AdminDashboard() {
                   value={courseForm.title}
                   onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
                   placeholder="e.g. Modern Node.js & REST APIs"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2310,7 +2380,7 @@ export default function AdminDashboard() {
                     required
                     value={courseForm.category_id}
                     onChange={(e) => setCourseForm({ ...courseForm, category_id: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {categories.length === 0 && <option value="">No categories available</option>}
                     {categories.map((cat) => (
@@ -2330,7 +2400,7 @@ export default function AdminDashboard() {
                     onChange={(e) =>
                       setCourseForm({ ...courseForm, instructor_id: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {assignableInstructors.map((inst) => (
                       <option key={inst.id} value={inst.id}>
@@ -2349,7 +2419,7 @@ export default function AdminDashboard() {
                   <select
                     value={courseForm.difficulty}
                     onChange={(e) => setCourseForm({ ...courseForm, difficulty: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -2364,7 +2434,7 @@ export default function AdminDashboard() {
                   <select
                     value={courseForm.status}
                     onChange={(e) => setCourseForm({ ...courseForm, status: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -2382,7 +2452,7 @@ export default function AdminDashboard() {
                       setCourseForm({ ...courseForm, estimated_duration: e.target.value })
                     }
                     placeholder="e.g. 6 Weeks"
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -2398,7 +2468,7 @@ export default function AdminDashboard() {
                   value={courseForm.description}
                   onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
                   placeholder="Describe what learners will build and master in this course..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2411,7 +2481,7 @@ export default function AdminDashboard() {
                   value={courseForm.objectives}
                   onChange={(e) => setCourseForm({ ...courseForm, objectives: e.target.value })}
                   placeholder="• Understand core concepts&#10;• Build interactive projects"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2427,7 +2497,7 @@ export default function AdminDashboard() {
                       setCourseForm({ ...courseForm, thumbnail_url: e.target.value })
                     }
                     placeholder="/courses/javascript.jpg or https://..."
-                    className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <FileUploadButton
                     endpoint="/upload/thumbnail"
@@ -2472,9 +2542,9 @@ export default function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={creatingCourse}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 text-yellow-400" />
                   {creatingCourse
                     ? 'Creating...'
                     : openBuilderAfterCreate
@@ -2486,6 +2556,29 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Admin AI Platform Analyst Drawer */}
+      <AiAssistantDrawer
+        isOpen={aiOpen}
+        onClose={() => setAiOpen(false)}
+        title="Admin AI Platform Analyst"
+        subtitle="Executive KPI audit, moderation & operations co-pilot"
+        badgeText="Admin AI"
+        endpoint="/ai/tutor"
+        contextPayload={{
+          mode: 'admin',
+          courseTitle: 'AB Education Admin Control Center',
+          lessonTitle: 'Live Platform Operations & Moderation',
+          lessonContent: adminAiSnapshot,
+        }}
+        quickPrompts={[
+          'Summarize platform health & KPIs',
+          'Review open moderation reports',
+          'Which courses need attention?',
+          'Draft a platform update announcement',
+        ]}
+        welcomeMessage={`Welcome, ${user?.full_name || 'Administrator'}! I have live visibility into AB Education's users, courses, enrollment completion rates, and moderation queue. Ask me for an executive summary, report triage, or operational recommendations.`}
+      />
     </DashboardLayout>
   );
 }

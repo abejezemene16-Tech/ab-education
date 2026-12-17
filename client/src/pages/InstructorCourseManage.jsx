@@ -20,6 +20,8 @@ import {
   Sparkles,
   Eye,
   ShieldCheck,
+  Loader2,
+  Check,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -49,7 +51,7 @@ const INITIAL_QUESTION_FORM = {
 };
 
 async function fetchCourseBuilderPayload(courseId, isAdmin, forceFresh = false) {
-  const config = forceFresh ? { params: { _t: Date.now() } } : undefined;
+  const config = forceFresh ? { params: { _t: new Date().getTime() } } : undefined;
   const usersPromise = isAdmin
     ? api.get('/admin/users', config).catch(() => ({ data: { users: [] } }))
     : Promise.resolve({ data: { users: [] } });
@@ -135,11 +137,19 @@ export default function InstructorCourseManage() {
   });
   const [savingQuiz, setSavingQuiz] = useState(false);
 
-  // Quiz Questions Manager Modal
+  // Quiz Questions Manager Modal + Gemini AI Generator
   const [questionsModal, setQuestionsModal] = useState({ open: false, quiz: null });
   const [quizQuestions, setQuizQuestions] = useState([]);
   const [questionForm, setQuestionForm] = useState({ ...INITIAL_QUESTION_FORM });
   const [savingQuestion, setSavingQuestion] = useState(false);
+
+  const [aiQuizTopic, setAiQuizTopic] = useState('');
+  const [aiQuizCount, setAiQuizCount] = useState(3);
+  const [aiGeneratingQuiz, setAiGeneratingQuiz] = useState(false);
+  const [aiDraftQuestions, setAiDraftQuestions] = useState([]);
+  const [aiQuizFeedback, setAiQuizFeedback] = useState({ type: '', text: '' });
+  const [savingDraftIdx, setSavingDraftIdx] = useState(null);
+  const [savingAllDrafts, setSavingAllDrafts] = useState(false);
 
   // Course Settings ቅጽ
   const [settingsForm, setSettingsForm] = useState(null);
@@ -196,10 +206,11 @@ export default function InstructorCourseManage() {
     if (refreshing) return;
     setRefreshing(true);
     setJustRefreshed(false);
-    const minimumRefreshDelay = new Promise((resolve) => window.setTimeout(resolve, 400));
     try {
-      const payload = await fetchCourseBuilderPayload(courseId, isAdmin, true);
-      await minimumRefreshDelay;
+      const [payload] = await Promise.all([
+        fetchCourseBuilderPayload(courseId, isAdmin, true),
+        new Promise((resolve) => window.setTimeout(resolve, 400)),
+      ]);
       applyPayload(payload);
       setJustRefreshed(true);
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
@@ -468,7 +479,7 @@ export default function InstructorCourseManage() {
   };
 
   // ==========================================
-  // QUIZZES & QUESTIONS HANDLERS
+  // QUIZZES, QUESTIONS & AI GENERATOR HANDLERS
   // ==========================================
   const openAddQuiz = () => {
     setQuizForm({
@@ -539,10 +550,110 @@ export default function InstructorCourseManage() {
       const res = await api.get(`/quizzes/${q.id}`);
       setQuizQuestions(res.data.questions || []);
       setQuestionForm({ ...INITIAL_QUESTION_FORM });
+      setAiQuizTopic(res.data.quiz?.title || course?.title || '');
+      setAiQuizCount(3);
+      setAiDraftQuestions([]);
+      setAiQuizFeedback({ type: '', text: '' });
       setQuestionsModal({ open: true, quiz: res.data.quiz });
     } catch {
       setFeedback({ type: 'error', text: 'Failed to load quiz questions.' });
     }
+  };
+
+  const handleGenerateAiQuestions = async () => {
+    if (!aiQuizTopic.trim() || aiGeneratingQuiz) return;
+    setAiGeneratingQuiz(true);
+    setAiQuizFeedback({ type: '', text: '' });
+
+    try {
+      const res = await api.post('/ai/generate-quiz', {
+        courseTitle: course?.title || '',
+        topic: aiQuizTopic.trim(),
+        difficulty: course?.difficulty || 'Beginner',
+        count: Number(aiQuizCount) || 3,
+      });
+
+      const generated = res.data.questions || [];
+      setAiDraftQuestions(generated);
+      setAiQuizFeedback({
+        type: 'success',
+        text: `Generated ${generated.length} draft question(s). Review and click "Add" or "Add All to Quiz" to save.`,
+      });
+    } catch (err) {
+      setAiQuizFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to generate AI quiz questions.',
+      });
+    } finally {
+      setAiGeneratingQuiz(false);
+    }
+  };
+
+  const handleApproveDraftQuestion = async (draft, idx) => {
+    if (!questionsModal.quiz || savingDraftIdx !== null || savingAllDrafts) return;
+    setSavingDraftIdx(idx);
+    setAiQuizFeedback({ type: '', text: '' });
+
+    try {
+      const res = await api.post(`/quizzes/${questionsModal.quiz.id}/questions`, {
+        question_text: draft.question_text,
+        question_type: draft.question_type,
+        options: draft.options,
+        correct_answer: draft.correct_answer,
+        points: draft.points || 1,
+      });
+
+      setQuizQuestions((prev) => [...prev, res.data.question]);
+      setAiDraftQuestions((prev) => prev.filter((_, i) => i !== idx));
+      setAiQuizFeedback({ type: 'success', text: 'Question saved to quiz!' });
+      await handleRefresh();
+    } catch (err) {
+      setAiQuizFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save draft question.',
+      });
+    } finally {
+      setSavingDraftIdx(null);
+    }
+  };
+
+  const handleApproveAllDraftQuestions = async () => {
+    if (!questionsModal.quiz || aiDraftQuestions.length === 0 || savingAllDrafts) return;
+    setSavingAllDrafts(true);
+    setAiQuizFeedback({ type: '', text: '' });
+
+    try {
+      const savedList = [];
+      for (const draft of aiDraftQuestions) {
+        const res = await api.post(`/quizzes/${questionsModal.quiz.id}/questions`, {
+          question_text: draft.question_text,
+          question_type: draft.question_type,
+          options: draft.options,
+          correct_answer: draft.correct_answer,
+          points: draft.points || 1,
+        });
+        if (res.data.question) savedList.push(res.data.question);
+      }
+
+      setQuizQuestions((prev) => [...prev, ...savedList]);
+      setAiDraftQuestions([]);
+      setAiQuizFeedback({
+        type: 'success',
+        text: `Added all ${savedList.length} AI-generated questions to this quiz!`,
+      });
+      await handleRefresh();
+    } catch (err) {
+      setAiQuizFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Some questions could not be saved.',
+      });
+    } finally {
+      setSavingAllDrafts(false);
+    }
+  };
+
+  const handleDismissDraftQuestion = (idx) => {
+    setAiDraftQuestions((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleQuestionTypeChange = (nextType) => {
@@ -659,7 +770,7 @@ export default function InstructorCourseManage() {
         <p className="text-slate-600 mb-4">Course not found.</p>
         <Link
           to={backPath}
-          className="text-blue-600 dark:text-yellow-400 font-semibold hover:underline"
+          className="text-blue-700 dark:text-yellow-400 font-semibold hover:underline"
         >
           {backLabel}
         </Link>
@@ -667,22 +778,29 @@ export default function InstructorCourseManage() {
     );
   }
 
+  const navTabs = [
+    { id: 'curriculum', label: 'Curriculum' },
+    { id: 'exercises', label: `Exercises (${exercises.length})` },
+    { id: 'quizzes', label: `Quizzes (${quizzes.length})` },
+    { id: 'settings', label: 'Settings' },
+  ];
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Clean White Header Card (No colored top border; hover outline & shadow only) */}
+      {/* Clean White Header Card */}
       <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 dash-float-panel">
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={backPath}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {backLabel}
             </Link>
             <Link
               to={`/courses/${course.id}`}
-              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-yellow-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-400 hover:underline"
             >
               <Eye className="w-3.5 h-3.5" />
               Preview Course
@@ -702,11 +820,11 @@ export default function InstructorCourseManage() {
             />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-yellow-300 border border-blue-200 dark:border-blue-800">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-yellow-300 border border-[#c5d7f2] dark:border-blue-800">
                   {isAdmin ? (
-                    <ShieldCheck className="w-3 h-3 text-yellow-500" />
+                    <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-yellow-400" />
                   ) : (
-                    <Sparkles className="w-3 h-3 text-yellow-500" />
+                    <Sparkles className="w-3 h-3 text-amber-600 dark:text-yellow-400" />
                   )}
                   {isAdmin ? 'Admin Course Manager' : 'Course Builder'}
                 </span>
@@ -714,7 +832,7 @@ export default function InstructorCourseManage() {
                   className={`text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                     course.status === 'published'
                       ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-900 dark:text-yellow-300'
+                      : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 text-amber-950 dark:text-yellow-300'
                   }`}
                 >
                   {course.status}
@@ -733,52 +851,25 @@ export default function InstructorCourseManage() {
           </div>
         </div>
 
-        {/* 4 Navigation Tabs */}
+        {/* 4 Navigation Tabs — Soft Muted Brand Selected Style */}
         <div className="inline-flex flex-wrap bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 self-start lg:self-center gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('curriculum')}
-            className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition cursor-pointer ${
-              activeTab === 'curriculum'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Curriculum
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('exercises')}
-            className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition cursor-pointer ${
-              activeTab === 'exercises'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Exercises ({exercises.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('quizzes')}
-            className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition cursor-pointer ${
-              activeTab === 'quizzes'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Quizzes ({quizzes.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Settings
-          </button>
+          {navTabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 text-xs sm:text-sm rounded-lg border transition cursor-pointer ${
+                  isActive
+                    ? 'bg-[#e0e9f8] dark:bg-slate-800 text-[#122652] dark:text-yellow-300 border-[#b8cdf0] dark:border-slate-700 font-bold'
+                    : 'text-slate-600 dark:text-slate-300 border-transparent hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 font-semibold'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -809,7 +900,7 @@ export default function InstructorCourseManage() {
         </div>
       )}
 
-      {/* TAB 1: CURRICULUM BUILDER (CLEAN BORDERLESS MODULE CARDS) */}
+      {/* TAB 1: CURRICULUM BUILDER */}
       {activeTab === 'curriculum' && (
         <div className="space-y-5">
           <form
@@ -822,19 +913,19 @@ export default function InstructorCourseManage() {
               value={newModuleTitle}
               onChange={(e) => setNewModuleTitle(e.target.value)}
               placeholder="New Module Title (e.g. Module 1: Getting Started)"
-              className="flex-1 px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="flex-1 px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-yellow-400" />
               Add Module
             </button>
           </form>
 
           {course.modules?.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dash-float-panel">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dark:text-slate-300 dash-float-panel">
               No modules yet. Add your first module above to start adding lessons.
             </div>
           ) : (
@@ -846,11 +937,11 @@ export default function InstructorCourseManage() {
                 >
                   <div className="px-6 py-4 bg-slate-50/70 dark:bg-slate-800/80 border-b border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-[#e0e9f8] dark:bg-slate-700 text-[#122652] dark:text-yellow-300 border border-[#c5d7f2] dark:border-slate-600 font-bold text-xs flex items-center justify-center">
                         {mIdx + 1}
                       </span>
                       <h3 className="font-extrabold text-slate-900 dark:text-white">{mod.title}</h3>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-yellow-400/20 text-amber-950 dark:text-yellow-300 border border-amber-200/80 dark:border-yellow-500/30">
                         {mod.lessons?.length || 0} lessons
                       </span>
                     </div>
@@ -859,7 +950,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => openAddLesson(mod.id)}
-                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-700 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-600 hover:border-transparent text-xs font-bold px-3.5 py-1.5 rounded-xl transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Lesson
@@ -867,7 +958,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteModule(mod.id, mod.title)}
-                        className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-yellow-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-yellow-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -884,10 +975,10 @@ export default function InstructorCourseManage() {
                       {mod.lessons.map((lesson, lIdx) => (
                         <div
                           key={lesson.id}
-                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                          className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <FileText className="w-4 h-4 text-blue-600 dark:text-yellow-400 shrink-0" />
+                            <FileText className="w-4 h-4 text-blue-700 dark:text-yellow-400 shrink-0" />
                             <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                               {mIdx + 1}.{lIdx + 1} {lesson.title}
                             </span>
@@ -895,7 +986,7 @@ export default function InstructorCourseManage() {
                           <div className="flex items-center gap-2 shrink-0">
                             <Link
                               to={`/courses/${course.id}/lessons/${lesson.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-300 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               View
@@ -903,14 +994,14 @@ export default function InstructorCourseManage() {
                             <button
                               type="button"
                               onClick={() => openEditLesson(lesson.id, mod.id)}
-                              className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Edit / Materials
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                              className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                              className="text-xs font-semibold text-slate-500 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               Delete
                             </button>
@@ -934,27 +1025,27 @@ export default function InstructorCourseManage() {
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Coding Practice Exercises
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 Create hands-on HTML, CSS, and JavaScript challenges with automated grading rules.
               </p>
             </div>
             <button
               type="button"
               onClick={openAddExercise}
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-yellow-400" />
               New Exercise
             </button>
           </div>
 
           {exercises.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
-              <Terminal className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
+              <Terminal className="w-10 h-10 text-blue-700 dark:text-yellow-400 mx-auto" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 No exercises created yet
               </h3>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 Add interactive coding exercises so students can practice and get automated
                 feedback.
               </p>
@@ -968,14 +1059,14 @@ export default function InstructorCourseManage() {
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                      <span className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
                         {ex.exercise_type}
                       </span>
                       <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {ex.validation_rules?.length || 0} auto-check rules
                       </span>
                       {ex.lesson_title && (
-                        <span className="text-xs text-blue-900 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-400/20 px-2.5 py-0.5 rounded-full font-bold">
+                        <span className="text-xs text-amber-950 dark:text-yellow-300 bg-amber-50 dark:bg-yellow-400/20 border border-amber-200/80 dark:border-yellow-500/30 px-2.5 py-0.5 rounded-full font-semibold">
                           Lesson: {ex.lesson_title}
                         </span>
                       )}
@@ -989,7 +1080,7 @@ export default function InstructorCourseManage() {
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/exercises/${ex.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 bg-yellow-400 hover:bg-yellow-300 px-3.5 py-2 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 dark:text-yellow-300 bg-amber-100 hover:bg-amber-200/90 dark:bg-yellow-400/15 dark:hover:bg-yellow-400/25 border border-amber-300/80 dark:border-yellow-500/30 px-3.5 py-2 rounded-xl transition"
                     >
                       <Terminal className="w-3.5 h-3.5" />
                       Preview
@@ -997,7 +1088,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openEditExercise(ex)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3.5 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-3.5 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -1005,7 +1096,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteExercise(ex.id, ex.title)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -1026,27 +1117,27 @@ export default function InstructorCourseManage() {
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Quizzes &amp; Assessments
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Create graded quizzes with multiple-choice, true/false, and short-answer questions.
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                Create graded quizzes manually or generate question drafts instantly with Gemini AI.
               </p>
             </div>
             <button
               type="button"
               onClick={openAddQuiz}
-              className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-yellow-400" />
               New Quiz
             </button>
           </div>
 
           {quizzes.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3 dash-float-panel">
-              <ClipboardList className="w-10 h-10 text-blue-600 dark:text-yellow-400 mx-auto" />
+              <ClipboardList className="w-10 h-10 text-blue-700 dark:text-yellow-400 mx-auto" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 No quizzes created yet
               </h3>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 Create a quiz so students can assess their mastery and qualify for certificates.
               </p>
             </div>
@@ -1059,13 +1150,13 @@ export default function InstructorCourseManage() {
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
                         {q.question_count} Questions
                       </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                         Pass: {q.passing_score}%
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-yellow-400/20 text-amber-950 dark:text-yellow-300 border border-amber-200/80 dark:border-yellow-500/30">
                         <Clock className="w-3 h-3" />
                         {q.time_limit_minutes ? `${q.time_limit_minutes} min` : 'Untimed'}
                       </span>
@@ -1082,21 +1173,21 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => openManageQuestions(q)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#122652] dark:text-yellow-300 bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent px-3.5 py-2 rounded-xl transition cursor-pointer"
                     >
                       <ListChecks className="w-3.5 h-3.5" />
-                      Manage Questions
+                      Manage Questions &amp; AI
                     </button>
                     <Link
                       to={`/quizzes/${q.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 bg-yellow-400 hover:bg-yellow-300 px-3.5 py-2 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 dark:text-yellow-300 bg-amber-100 hover:bg-amber-200/90 dark:bg-yellow-400/15 dark:hover:bg-yellow-400/25 border border-amber-300/80 dark:border-yellow-500/30 px-3.5 py-2 rounded-xl transition"
                     >
                       Preview
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEditQuiz(q)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -1104,7 +1195,7 @@ export default function InstructorCourseManage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteQuiz(q.id, q.title)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 px-3 py-2 rounded-xl transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -1129,22 +1220,26 @@ export default function InstructorCourseManage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Title</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                Title
+              </label>
               <input
                 type="text"
                 required
                 value={settingsForm.title}
                 onChange={(e) => setSettingsForm({ ...settingsForm, title: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                Category
+              </label>
               <select
                 value={settingsForm.category_id}
                 onChange={(e) => setSettingsForm({ ...settingsForm, category_id: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -1155,11 +1250,13 @@ export default function InstructorCourseManage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                Status
+              </label>
               <select
                 value={settingsForm.status}
                 onChange={(e) => setSettingsForm({ ...settingsForm, status: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
@@ -1168,7 +1265,7 @@ export default function InstructorCourseManage() {
 
             {isAdmin && instructors.length > 0 && (
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Assigned Instructor (Admin Only)
                 </label>
                 <select
@@ -1176,7 +1273,7 @@ export default function InstructorCourseManage() {
                   onChange={(e) =>
                     setSettingsForm({ ...settingsForm, instructor_id: e.target.value })
                   }
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {instructors.map((inst) => (
                     <option key={inst.id} value={inst.id}>
@@ -1188,11 +1285,13 @@ export default function InstructorCourseManage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Difficulty</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                Difficulty
+              </label>
               <select
                 value={settingsForm.difficulty}
                 onChange={(e) => setSettingsForm({ ...settingsForm, difficulty: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -1201,7 +1300,7 @@ export default function InstructorCourseManage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                 Estimated Duration
               </label>
               <input
@@ -1210,35 +1309,37 @@ export default function InstructorCourseManage() {
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, estimated_duration: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                Description
+              </label>
               <textarea
                 rows={4}
                 required
                 value={settingsForm.description}
                 onChange={(e) => setSettingsForm({ ...settingsForm, description: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                 Learning Objectives
               </label>
               <textarea
                 rows={3}
                 value={settingsForm.objectives}
                 onChange={(e) => setSettingsForm({ ...settingsForm, objectives: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                 Thumbnail Banner (Upload or Paste URL)
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -1249,7 +1350,7 @@ export default function InstructorCourseManage() {
                     setSettingsForm({ ...settingsForm, thumbnail_url: e.target.value })
                   }
                   placeholder="/courses/react.jpg or https://res.cloudinary.com/..."
-                  className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <FileUploadButton
                   endpoint="/upload/thumbnail"
@@ -1280,9 +1381,9 @@ export default function InstructorCourseManage() {
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4 text-yellow-400" />
             {savingSettings ? 'Saving...' : 'Save Course Settings'}
           </button>
         </form>
@@ -1333,7 +1434,7 @@ export default function InstructorCourseManage() {
 
             <form onSubmit={handleSaveLesson} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Lesson Title *
                 </label>
                 <input
@@ -1342,12 +1443,12 @@ export default function InstructorCourseManage() {
                   value={lessonForm.title}
                   onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })}
                   placeholder="e.g. Flexbox Layout Basics"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Lesson Content *
                 </label>
                 <textarea
@@ -1356,19 +1457,19 @@ export default function InstructorCourseManage() {
                   value={lessonForm.content}
                   onChange={(e) => setLessonForm({ ...lessonForm, content: e.target.value })}
                   placeholder="Write the full lesson explanation, examples, and key takeaways..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="border-t border-slate-200 pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <Code2 className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <Code2 className="w-4 h-4 text-blue-700 dark:text-yellow-400" />
                   <span>Starter Code Examples (Optional — loads in Try-it-Yourself Sandbox)</span>
                 </div>
 
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Starter HTML
                     </label>
                     <textarea
@@ -1378,11 +1479,11 @@ export default function InstructorCourseManage() {
                         setLessonForm({ ...lessonForm, starter_html: e.target.value })
                       }
                       placeholder="<h1>Hello</h1>"
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Starter CSS
                     </label>
                     <textarea
@@ -1392,11 +1493,11 @@ export default function InstructorCourseManage() {
                         setLessonForm({ ...lessonForm, starter_css: e.target.value })
                       }
                       placeholder="h1 { color: blue; }"
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Starter JS
                     </label>
                     <textarea
@@ -1404,7 +1505,7 @@ export default function InstructorCourseManage() {
                       value={lessonForm.starter_js}
                       onChange={(e) => setLessonForm({ ...lessonForm, starter_js: e.target.value })}
                       placeholder="console.log('Hi');"
-                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1421,18 +1522,18 @@ export default function InstructorCourseManage() {
                 <button
                   type="submit"
                   disabled={savingLesson}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save className="w-4 h-4 text-yellow-400" />
                   {savingLesson ? 'Saving...' : 'Save Lesson'}
                 </button>
               </div>
             </form>
 
             {lessonModal.lessonId && (
-              <div className="border-t border-slate-200 pt-5 space-y-4">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-5 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <Paperclip className="w-4 h-4 text-yellow-500" />
+                  <Paperclip className="w-4 h-4 text-amber-500" />
                   <span>Attached Materials (PDFs, Slides, Cheat Sheets)</span>
                 </div>
 
@@ -1441,13 +1542,13 @@ export default function InstructorCourseManage() {
                     {lessonMaterials.map((mat) => (
                       <div
                         key={mat.id}
-                        className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+                        className="flex items-center justify-between bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm"
                       >
                         <Link
                           to={`/materials/${mat.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-blue-600 dark:text-yellow-400 font-medium hover:underline"
+                          className="inline-flex items-center gap-2 text-blue-700 dark:text-yellow-400 font-medium hover:underline"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           {mat.title}
@@ -1459,7 +1560,7 @@ export default function InstructorCourseManage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteMaterial(mat.id)}
-                          className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-yellow-400 hover:underline cursor-pointer"
+                          className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-yellow-400 hover:underline cursor-pointer"
                         >
                           Remove
                         </button>
@@ -1476,7 +1577,7 @@ export default function InstructorCourseManage() {
                       value={newMaterial.title}
                       onChange={(e) => setNewMaterial({ ...newMaterial, title: e.target.value })}
                       placeholder="Material title (e.g. HTML5 Cheat Sheet)"
-                      className="sm:col-span-4 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="sm:col-span-4 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <input
                       type="url"
@@ -1484,11 +1585,11 @@ export default function InstructorCourseManage() {
                       value={newMaterial.file_url}
                       onChange={(e) => setNewMaterial({ ...newMaterial, file_url: e.target.value })}
                       placeholder="https://... or upload PDF/Slides below"
-                      className="sm:col-span-5 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="sm:col-span-5 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <button
                       type="submit"
-                      className="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer transition"
+                      className="sm:col-span-3 bg-[#1e40af] hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer transition"
                     >
                       + Attach Material
                     </button>
@@ -1543,7 +1644,7 @@ export default function InstructorCourseManage() {
 
             <form onSubmit={handleSaveExercise} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Exercise Title *
                 </label>
                 <input
@@ -1552,13 +1653,13 @@ export default function InstructorCourseManage() {
                   value={exerciseForm.title}
                   onChange={(e) => setExerciseForm({ ...exerciseForm, title: e.target.value })}
                   placeholder="e.g. Create a Flexbox Navigation Bar"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                     Exercise Type *
                   </label>
                   <select
@@ -1566,7 +1667,7 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setExerciseForm({ ...exerciseForm, exercise_type: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="html">HTML</option>
                     <option value="css">CSS</option>
@@ -1576,7 +1677,7 @@ export default function InstructorCourseManage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                     Link to Lesson (Optional)
                   </label>
                   <select
@@ -1584,7 +1685,7 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setExerciseForm({ ...exerciseForm, lesson_id: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">General Course Exercise</option>
                     {allCourseLessons.map((l) => (
@@ -1597,7 +1698,7 @@ export default function InstructorCourseManage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Instructions *
                 </label>
                 <textarea
@@ -1608,13 +1709,13 @@ export default function InstructorCourseManage() {
                     setExerciseForm({ ...exerciseForm, instructions: e.target.value })
                   }
                   placeholder="Clearly describe what the student needs to build..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Starter HTML
                   </label>
                   <textarea
@@ -1623,11 +1724,11 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setExerciseForm({ ...exerciseForm, starter_html: e.target.value })
                     }
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Starter CSS
                   </label>
                   <textarea
@@ -1636,11 +1737,11 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setExerciseForm({ ...exerciseForm, starter_css: e.target.value })
                     }
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Starter JS
                   </label>
                   <textarea
@@ -1649,12 +1750,12 @@ export default function InstructorCourseManage() {
                     onChange={(e) =>
                       setExerciseForm({ ...exerciseForm, starter_js: e.target.value })
                     }
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-4 space-y-3">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900 dark:text-white">
                     Automated Validation Rules *
@@ -1662,7 +1763,7 @@ export default function InstructorCourseManage() {
                   <button
                     type="button"
                     onClick={addRuleRow}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:bg-blue-50 dark:hover:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Rule
@@ -1673,12 +1774,12 @@ export default function InstructorCourseManage() {
                   {exerciseForm.validation_rules.map((rule, idx) => (
                     <div
                       key={idx}
-                      className="grid sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl items-center"
+                      className="grid sm:grid-cols-12 gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 rounded-xl items-center"
                     >
                       <select
                         value={rule.type}
                         onChange={(e) => handleRuleChange(idx, 'type', e.target.value)}
-                        className="sm:col-span-4 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="sm:col-span-4 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         {RULE_TYPES.map((rt) => (
                           <option key={rt.value} value={rt.value}>
@@ -1693,7 +1794,7 @@ export default function InstructorCourseManage() {
                         value={rule.value}
                         onChange={(e) => handleRuleChange(idx, 'value', e.target.value)}
                         placeholder="Expected value (e.g. h1 or color)"
-                        className="sm:col-span-3 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="sm:col-span-3 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
 
                       <input
@@ -1701,7 +1802,7 @@ export default function InstructorCourseManage() {
                         value={rule.message}
                         onChange={(e) => handleRuleChange(idx, 'message', e.target.value)}
                         placeholder="Feedback message shown to student"
-                        className="sm:col-span-4 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="sm:col-span-4 px-2.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
 
                       <div className="sm:col-span-1 flex justify-end">
@@ -1709,7 +1810,7 @@ export default function InstructorCourseManage() {
                           <button
                             type="button"
                             onClick={() => removeRuleRow(idx)}
-                            className="text-slate-500 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer"
+                            className="text-slate-500 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer"
                             title="Remove rule"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1732,9 +1833,9 @@ export default function InstructorCourseManage() {
                 <button
                   type="submit"
                   disabled={savingExercise}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save className="w-4 h-4 text-yellow-400" />
                   {savingExercise ? 'Saving...' : 'Save Exercise'}
                 </button>
               </div>
@@ -1762,7 +1863,7 @@ export default function InstructorCourseManage() {
 
             <form onSubmit={handleSaveQuiz} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Quiz Title *
                 </label>
                 <input
@@ -1771,12 +1872,12 @@ export default function InstructorCourseManage() {
                   value={quizForm.title}
                   onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })}
                   placeholder="e.g. JavaScript Final Assessment"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                   Description (Optional)
                 </label>
                 <textarea
@@ -1784,13 +1885,13 @@ export default function InstructorCourseManage() {
                   value={quizForm.description}
                   onChange={(e) => setQuizForm({ ...quizForm, description: e.target.value })}
                   placeholder="Explain what topics this quiz covers..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                     Passing Score (%) *
                   </label>
                   <input
@@ -1800,12 +1901,12 @@ export default function InstructorCourseManage() {
                     required
                     value={quizForm.passing_score}
                     onChange={(e) => setQuizForm({ ...quizForm, passing_score: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                     Time Limit (Minutes)
                   </label>
                   <input
@@ -1816,7 +1917,7 @@ export default function InstructorCourseManage() {
                       setQuizForm({ ...quizForm, time_limit_minutes: e.target.value })
                     }
                     placeholder="Optional (e.g. 15)"
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1832,9 +1933,9 @@ export default function InstructorCourseManage() {
                 <button
                   type="submit"
                   disabled={savingQuiz}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save className="w-4 h-4 text-yellow-400" />
                   {savingQuiz ? 'Saving...' : 'Save Quiz'}
                 </button>
               </div>
@@ -1843,13 +1944,13 @@ export default function InstructorCourseManage() {
         </div>
       )}
 
-      {/* QUIZ QUESTIONS MANAGER MODAL */}
+      {/* QUIZ QUESTIONS MANAGER MODAL + GEMINI AI GENERATOR */}
       {questionsModal.open && questionsModal.quiz && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
-                <span className="text-xs font-bold uppercase text-blue-600 dark:text-yellow-400">
+                <span className="text-xs font-bold uppercase text-blue-700 dark:text-yellow-400">
                   Manage Quiz Questions
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
@@ -1865,28 +1966,203 @@ export default function InstructorCourseManage() {
               </button>
             </div>
 
+            {/* GEMINI AI QUESTION GENERATOR PANEL */}
+            <div className="rounded-2xl border border-[#c5d7f2] dark:border-slate-700 bg-[#f1f5f9] dark:bg-slate-800/60 p-4 sm:p-5 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#e0e9f8] dark:bg-slate-700 text-[#1e40af] dark:text-yellow-400 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      Generate Questions with Gemini AI
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Draft MCQ, True/False, and Short Answer questions in one click, then approve
+                      to save.
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-yellow-400/20 text-amber-950 dark:text-yellow-300 border border-amber-200/80 dark:border-yellow-500/30">
+                  Instructor AI
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-12 gap-2.5">
+                <input
+                  type="text"
+                  value={aiQuizTopic}
+                  onChange={(e) => setAiQuizTopic(e.target.value)}
+                  placeholder="Topic (e.g. React useState & useEffect Hooks)"
+                  className="sm:col-span-7 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <select
+                  value={aiQuizCount}
+                  onChange={(e) => setAiQuizCount(Number(e.target.value))}
+                  aria-label="Number of questions to generate"
+                  className="sm:col-span-2 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {n} Qs
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={aiGeneratingQuiz || !aiQuizTopic.trim()}
+                  onClick={handleGenerateAiQuestions}
+                  className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold py-2 px-3 rounded-xl transition cursor-pointer"
+                >
+                  {aiGeneratingQuiz ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-yellow-400" />
+                      <span>Generating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
+                      <span>Generate</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Quick Lesson Topic Chips */}
+              {allCourseLessons.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase text-slate-500 mr-1">
+                    Pick lesson:
+                  </span>
+                  {allCourseLessons.slice(0, 5).map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setAiQuizTopic(l.title)}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-yellow-400 transition cursor-pointer truncate max-w-48"
+                    >
+                      {l.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {aiQuizFeedback.text && (
+                <div
+                  className={`flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl border ${
+                    aiQuizFeedback.type === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
+                  }`}
+                >
+                  {aiQuizFeedback.type === 'success' ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-yellow-600" />
+                  )}
+                  <span>{aiQuizFeedback.text}</span>
+                </div>
+              )}
+
+              {/* AI Generated Draft Questions Review List */}
+              {aiDraftQuestions.length > 0 && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      AI Drafts Ready to Approve ({aiDraftQuestions.length})
+                    </span>
+                    <button
+                      type="button"
+                      disabled={savingAllDrafts}
+                      onClick={handleApproveAllDraftQuestions}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-100 hover:bg-amber-200/90 dark:bg-yellow-400/20 dark:hover:bg-yellow-400/30 border border-amber-300/80 dark:border-yellow-500/30 disabled:opacity-60 text-amber-950 dark:text-yellow-300 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      {savingAllDrafts ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Check className="w-3.5 h-3.5" />
+                      )}
+                      {savingAllDrafts ? 'Saving All...' : 'Add All to Quiz'}
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {aiDraftQuestions.map((draft, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                      >
+                        <div className="space-y-1 text-xs min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {draft.question_text}
+                            </span>
+                            <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
+                              {draft.question_type}
+                            </span>
+                          </div>
+                          {Array.isArray(draft.options) && draft.options.length > 0 && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Options: {draft.options.join(' • ')}
+                            </p>
+                          )}
+                          <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                            Answer: {draft.correct_answer}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={savingDraftIdx !== null || savingAllDrafts}
+                            onClick={() => handleApproveDraftQuestion(draft, idx)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#e0e9f8] hover:bg-[#1e40af] text-[#122652] hover:text-white border border-[#c5d7f2] hover:border-transparent disabled:opacity-60 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                          >
+                            {savingDraftIdx === idx ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Plus className="w-3 h-3" />
+                            )}
+                            Add
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDismissDraftQuestion(idx)}
+                            className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white px-2 py-1.5 rounded-lg cursor-pointer"
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Existing Questions List */}
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Existing Questions ({quizQuestions.length})
               </h3>
               {quizQuestions.length === 0 ? (
-                <p className="text-xs text-slate-500 italic bg-slate-50 border border-slate-200 rounded-xl p-4">
-                  No questions added yet. Use the form below to add your first question.
+                <p className="text-xs text-slate-500 italic bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+                  No questions added yet. Generate drafts with AI above or add a question manually
+                  below.
                 </p>
               ) : (
                 <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                   {quizQuestions.map((item, idx) => (
                     <div
                       key={item.id}
-                      className="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3 hover:border-blue-600 dark:hover:border-yellow-400 transition"
+                      className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3 hover:border-blue-400 dark:hover:border-yellow-400 transition"
                     >
                       <div className="space-y-1 text-xs">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-slate-900 dark:text-white">
                             {idx + 1}. {item.question_text}
                           </span>
-                          <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                          <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
                             {item.question_type}
                           </span>
                           <span className="text-slate-500">({item.points} pt)</span>
@@ -1898,7 +2174,7 @@ export default function InstructorCourseManage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteQuestion(item.id)}
-                        className="text-slate-500 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer shrink-0"
+                        className="text-slate-500 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 p-1.5 rounded-lg cursor-pointer shrink-0"
                         title="Delete question"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1909,19 +2185,24 @@ export default function InstructorCourseManage() {
               )}
             </div>
 
-            {/* Add New Question Form */}
-            <form onSubmit={handleAddQuestion} className="border-t border-slate-200 pt-5 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Add New Question</h3>
+            {/* Add New Question Manually Form */}
+            <form
+              onSubmit={handleAddQuestion}
+              className="border-t border-slate-200 dark:border-slate-800 pt-5 space-y-4"
+            >
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Add New Question Manually
+              </h3>
 
               <div className="grid sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
                     Question Type
                   </label>
                   <select
                     value={questionForm.question_type}
                     onChange={(e) => handleQuestionTypeChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="mcq">Multiple Choice (MCQ)</option>
                     <option value="true_false">True / False</option>
@@ -1930,19 +2211,21 @@ export default function InstructorCourseManage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Points</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                    Points
+                  </label>
                   <input
                     type="number"
                     min="1"
                     value={questionForm.points}
                     onChange={(e) => setQuestionForm({ ...questionForm, points: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
                   Question Text *
                 </label>
                 <textarea
@@ -1953,13 +2236,13 @@ export default function InstructorCourseManage() {
                     setQuestionForm({ ...questionForm, question_text: e.target.value })
                   }
                   placeholder="Enter the question..."
-                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               {questionForm.question_type === 'mcq' && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                     Options (Select the radio button next to the correct answer) *
                   </label>
                   {questionForm.options.map((opt, idx) => (
@@ -1981,7 +2264,7 @@ export default function InstructorCourseManage() {
                         value={opt}
                         onChange={(e) => handleMcqOptionChange(idx, e.target.value)}
                         placeholder={`Option ${idx + 1}${idx >= 2 ? ' (optional)' : ''}`}
-                        className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   ))}
@@ -1990,14 +2273,14 @@ export default function InstructorCourseManage() {
 
               {questionForm.question_type === 'true_false' && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                     Correct Answer *
                   </label>
                   <div className="flex items-center gap-4">
                     {['True', 'False'].map((val) => (
                       <label
                         key={val}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
                       >
                         <input
                           type="radio"
@@ -2018,7 +2301,7 @@ export default function InstructorCourseManage() {
 
               {questionForm.question_type === 'short_answer' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
                     Expected Correct Answer (case-insensitive) *
                   </label>
                   <input
@@ -2029,7 +2312,7 @@ export default function InstructorCourseManage() {
                       setQuestionForm({ ...questionForm, correct_answer: e.target.value })
                     }
                     placeholder="e.g. color or addEventListener"
-                    className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
@@ -2045,9 +2328,9 @@ export default function InstructorCourseManage() {
                 <button
                   type="submit"
                   disabled={savingQuestion}
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 text-yellow-400" />
                   {savingQuestion ? 'Adding...' : 'Add Question'}
                 </button>
               </div>

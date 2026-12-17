@@ -31,6 +31,7 @@ export default function DashboardLayout({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
 
   const initials = (user?.full_name || 'AB')
     .split(' ')
@@ -45,6 +46,8 @@ export default function DashboardLayout({
       : user?.role === 'instructor'
         ? 'Instructor'
         : 'Student';
+
+  const showAvatarImage = Boolean(user?.avatar_url && failedAvatarUrl !== user.avatar_url);
 
   const handleSelectTab = (tabId) => {
     setMobileSidebarOpen(false);
@@ -71,10 +74,10 @@ export default function DashboardLayout({
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex flex-col h-full justify-between bg-[#122652] dark:bg-slate-950 text-white select-none">
-      {/* Top User Profile Card inside Footer-Matched Muted Blue Sidebar */}
+      {/* Top User Profile Card inside Muted Navy Sidebar */}
       <div className="p-5 space-y-5 overflow-y-auto no-scrollbar">
         {isMobile && (
-          <div className="flex items-center justify-between pb-3 border-b border-blue-800/70">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <span className="text-xs font-extrabold uppercase tracking-wider text-yellow-400">
               Workspace Menu
             </span>
@@ -82,23 +85,25 @@ export default function DashboardLayout({
               type="button"
               onClick={() => setMobileSidebarOpen(false)}
               aria-label="Close sidebar"
-              className="w-8 h-8 rounded-lg bg-blue-900/80 hover:bg-blue-800 text-white flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        <div className="flex flex-col items-center text-center pt-2 pb-4 border-b border-blue-800/70 space-y-2.5">
+        <div className="flex flex-col items-center text-center pt-2 pb-4 border-b border-white/10 space-y-2.5">
           <div className="relative">
-            {user?.avatar_url ? (
+            {showAvatarImage ? (
               <img
                 src={user.avatar_url}
                 alt={user.full_name}
-                className="w-20 h-20 rounded-full object-cover border-2 border-yellow-400 shadow-md"
+                referrerPolicy="no-referrer"
+                onError={() => setFailedAvatarUrl(user.avatar_url)}
+                className="w-20 h-20 rounded-full object-cover border-2 border-yellow-400/90 shadow-md"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-blue-600 text-white font-extrabold text-2xl flex items-center justify-center border-2 border-yellow-400 shadow-md">
+              <div className="w-20 h-20 rounded-full bg-[#1e3a8a] text-white font-extrabold text-2xl flex items-center justify-center border-2 border-yellow-400/90 shadow-md">
                 {initials}
               </div>
             )}
@@ -112,23 +117,23 @@ export default function DashboardLayout({
             <h2 className="text-base font-extrabold text-white truncate">
               {user?.full_name || 'AB Education User'}
             </h2>
-            <p className="text-xs font-semibold text-blue-200">{roleLabel}</p>
+            <p className="text-xs font-semibold text-blue-200/85">{roleLabel}</p>
           </div>
 
           {roleBadgeText && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-blue-900/80 border border-blue-700/70 text-yellow-400">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 border border-white/15 text-yellow-300">
               <ShieldCheck className="w-3.5 h-3.5" />
               {roleBadgeText}
             </span>
           )}
         </div>
 
-        {/* Vertical Navigation Groups */}
+        {/* Vertical Navigation Groups — Soft Muted Active State */}
         <nav aria-label="Dashboard sections" className="space-y-5">
           {sections.map((section, sIdx) => (
             <div key={section.title || sIdx} className="space-y-1.5">
               {section.title && (
-                <p className="px-3 text-[11px] font-extrabold uppercase tracking-wider text-blue-200/70">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-blue-200/60">
                   {section.title}
                 </p>
               )}
@@ -143,17 +148,17 @@ export default function DashboardLayout({
                       type="button"
                       onClick={() => handleSelectTab(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm transition cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm border transition cursor-pointer ${
                         isActive
-                          ? 'bg-blue-600 text-white font-bold shadow-xs'
-                          : 'text-blue-100/85 hover:bg-blue-800/70 hover:text-white font-semibold'
+                          ? 'bg-white/15 text-white font-bold border-white/15 border-l-2 border-l-yellow-400'
+                          : 'text-blue-100/80 hover:bg-white/10 hover:text-white font-medium border-transparent'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
                         {Icon && (
                           <Icon
                             className={`w-4 h-4 shrink-0 ${
-                              isActive ? 'text-yellow-400' : 'text-blue-300'
+                              isActive ? 'text-yellow-300' : 'text-blue-200/75'
                             }`}
                           />
                         )}
@@ -162,10 +167,10 @@ export default function DashboardLayout({
 
                       {item.badge !== undefined && item.badge !== null && (
                         <span
-                          className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                             isActive
-                              ? 'bg-yellow-400 text-slate-950'
-                              : 'bg-blue-900 text-blue-100'
+                              ? 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/35'
+                              : 'bg-white/10 text-blue-100/85'
                           }`}
                         >
                           {item.badge}
@@ -181,8 +186,7 @@ export default function DashboardLayout({
       </div>
 
       {/* Bottom Pinned Subtle Appearance Switch + Logout */}
-      <div className="p-4 border-t border-blue-800/70 bg-[#0d1c3f] dark:bg-slate-950 space-y-2 shrink-0">
-        {/* Quiet, Refined Theme Toggle (Does not compete with active blue navigation pill) */}
+      <div className="p-4 border-t border-white/10 bg-[#0d1c3f] dark:bg-slate-950 space-y-2 shrink-0">
         <button
           type="button"
           role="switch"
@@ -202,14 +206,14 @@ export default function DashboardLayout({
 
           <span
             className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-              theme === 'dark' ? 'bg-yellow-400/25 border border-yellow-400/50' : 'bg-white/15 border border-white/20'
+              theme === 'dark'
+                ? 'bg-yellow-400/25 border border-yellow-400/50'
+                : 'bg-white/15 border border-white/20'
             }`}
           >
             <span
               className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
-                theme === 'dark'
-                  ? 'translate-x-4.5 bg-yellow-400'
-                  : 'translate-x-0.5 bg-white'
+                theme === 'dark' ? 'translate-x-4.5 bg-yellow-400' : 'translate-x-0.5 bg-white'
               }`}
             />
           </span>
@@ -221,7 +225,7 @@ export default function DashboardLayout({
             setMobileSidebarOpen(false);
             setLogoutModalOpen(true);
           }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-yellow-400 hover:bg-blue-800/70 hover:text-yellow-300 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-yellow-300 hover:bg-white/10 hover:text-yellow-200 transition cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span>Logout</span>
@@ -261,7 +265,7 @@ export default function DashboardLayout({
 
       {/* Right Main Content Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Clean White Workspace Sub-Header (Search + Page Title + Refresh/Actions) */}
+        {/* Clean White Workspace Sub-Header */}
         <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-4">
           <div className="max-w-7xl mx-auto space-y-4">
             {/* Top Utility Row: Mobile Sidebar Trigger + Search Bar */}
@@ -269,9 +273,9 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer shrink-0"
+                className="lg:hidden inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-[#e0e9f8] hover:bg-[#d2e0f6] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#122652] dark:text-yellow-300 border border-[#b8cdf0] dark:border-slate-700 transition cursor-pointer shrink-0"
               >
-                <PanelLeftOpen className="w-4 h-4 text-yellow-400" />
+                <PanelLeftOpen className="w-4 h-4 text-[#1e40af] dark:text-yellow-400" />
                 <span>Menu</span>
               </button>
 
@@ -285,7 +289,7 @@ export default function DashboardLayout({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search public courses & press Enter..."
                       aria-label="Search public courses"
-                      className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#e7ebef]/70 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+                      className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#e7ebef]/70 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                     />
                   </div>
                 </form>

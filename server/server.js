@@ -16,6 +16,7 @@ const certRoutes = require('./routes/certRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -46,7 +47,7 @@ app.use(
 );
 
 // 3. Request Body Size Limit (DoS መከላከያ)
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '12mb' }));
 
 // 4. General API Rate Limiter (በ15 ደቂቃ ከ300 ጥያቄ በላይ ይከለክላል)
 const apiLimiter = rateLimit({
@@ -84,6 +85,7 @@ app.use('/api/certificates', certRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/ai', aiRoutes);
 
 // ሰርቨሩና MySQL ዳታቤዙ መገናኘታቸውን መፈተሻ Route
 app.get('/api/health', async (req, res) => {

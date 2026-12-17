@@ -85,7 +85,6 @@ export default function CourseTrackBar() {
     };
   }, []);
 
-  // 9ኙን ዋና ኮርሶች ከ MySQL ዳታ ጋር ያገናኛል፤ ሌላ አዲስ Published ኮርስ ካለም በራሱ ይጨምረዋል
   const trackItems = useMemo(() => {
     const usedCourseIds = new Set();
 
@@ -118,7 +117,6 @@ export default function CourseTrackBar() {
 
   const totalCourseCount = courses.length > 0 ? courses.length : 9;
 
-  // አሁን ያለንበትን ገጽ አይቶ የትኛው ኮርስ እንደተመረጠ (Active) ይለያል
   const activeCourseId = useMemo(() => {
     const courseMatch = location.pathname.match(/^\/(?:instructor\/)?courses\/(\d+)/);
     return courseMatch ? courseMatch[1] : null;
@@ -148,7 +146,6 @@ export default function CourseTrackBar() {
     };
   }, [trackItems, updateScrollButtons]);
 
-  // የተመረጠው (Active) ኮርስ ቁልፍ በራሱ ወደ መሃል እንዲታይ ያመጣዋል
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -191,7 +188,7 @@ export default function CourseTrackBar() {
       className="bg-slate-900/95 dark:bg-slate-950 border-t border-slate-800 text-white"
     >
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-1.5 md:py-0 md:h-11 flex flex-col md:flex-row md:items-center gap-1.5 md:gap-2">
-        {/* Left & Center: Scrollable Course Pills with < / > Arrows */}
+        {/* Left & Center: Scrollable Course Pills with Soft Muted Selected State */}
         <div className="flex-1 min-w-0 flex items-center gap-1.5">
           <button
             type="button"
@@ -200,7 +197,7 @@ export default function CourseTrackBar() {
             aria-label="Scroll courses left"
             className={`inline-flex items-center justify-center w-6 h-6 rounded-full border shrink-0 transition ${
               canScrollLeft
-                ? 'bg-slate-950/70 hover:bg-blue-600/75 text-white border-slate-700 hover:border-blue-400/70 cursor-pointer'
+                ? 'bg-white/5 hover:bg-white/15 text-slate-200 border-slate-700 cursor-pointer'
                 : 'bg-slate-950/30 text-slate-500 border-slate-800 opacity-45 cursor-default'
             }`}
           >
@@ -224,10 +221,10 @@ export default function CourseTrackBar() {
                   data-active={isSelected ? 'true' : 'false'}
                   aria-current={isSelected ? 'page' : undefined}
                   onClick={() => handleTrackClick(item)}
-                  className={`text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  className={`text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-600/80 text-white border border-blue-400/80'
-                      : 'bg-slate-950/55 hover:bg-blue-600/70 text-white border border-slate-700/80 hover:border-blue-400/70'
+                      ? 'bg-white/15 text-yellow-300 border border-yellow-400/45 font-bold'
+                      : 'bg-white/5 hover:bg-white/12 text-slate-200 hover:text-white border border-slate-700/70'
                   }`}
                 >
                   {item.label}
@@ -243,7 +240,7 @@ export default function CourseTrackBar() {
             aria-label="Scroll courses right"
             className={`inline-flex items-center justify-center w-6 h-6 rounded-full border shrink-0 transition ${
               canScrollRight
-                ? 'bg-slate-950/70 hover:bg-blue-600/75 text-white border-slate-700 hover:border-blue-400/70 cursor-pointer'
+                ? 'bg-white/5 hover:bg-white/15 text-slate-200 border-slate-700 cursor-pointer'
                 : 'bg-slate-950/30 text-slate-500 border-slate-800 opacity-45 cursor-default'
             }`}
           >
@@ -251,18 +248,21 @@ export default function CourseTrackBar() {
           </button>
         </div>
 
-        {/* Right Side: Compact Search Box + Find Courses + Explore All 9 Courses */}
+        {/* Right Side: Compact Search Box + Find Courses + Explore All */}
         <div className="shrink-0 flex items-center gap-1.5 md:pl-2 md:border-l md:border-slate-700/80">
-          <form onSubmit={handleBarSearch} className="flex-1 md:flex-initial flex items-center gap-1.5">
+          <form
+            onSubmit={handleBarSearch}
+            className="flex-1 md:flex-initial flex items-center gap-1.5"
+          >
             <div className="relative flex-1 md:w-36 lg:w-44">
-              <Search className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-500 dark:text-yellow-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search courses..."
                 aria-label="Search courses"
-                className="w-full pl-7 pr-6 py-1 rounded-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 text-[11px] font-medium border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition"
+                className="w-full pl-7 pr-6 py-1 rounded-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 text-[11px] font-medium border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 transition"
               />
               {searchInput && (
                 <button
@@ -278,9 +278,9 @@ export default function CourseTrackBar() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-600/85 hover:bg-blue-600 text-white border border-blue-500/60 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#1e3a8a] hover:bg-[#1e40af] text-white border border-blue-400/35 transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Search className="w-3 h-3" />
+              <Search className="w-3 h-3 text-yellow-300" />
               <span className="hidden xl:inline">Find Courses</span>
               <span className="xl:hidden">Find</span>
             </button>
@@ -288,10 +288,10 @@ export default function CourseTrackBar() {
 
           <Link
             to="/courses"
-            className={`inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition ${
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition ${
               isExploreAllActive
-                ? 'bg-blue-600/85 text-white border border-blue-400/80'
-                : 'bg-slate-950/60 hover:bg-blue-600/80 text-white border border-slate-700/80 hover:border-blue-400/70'
+                ? 'bg-white/15 text-yellow-300 border border-yellow-400/45 font-bold'
+                : 'bg-white/5 hover:bg-white/12 text-slate-200 hover:text-white border border-slate-700/70'
             }`}
           >
             <span>Explore All {totalCourseCount}</span>

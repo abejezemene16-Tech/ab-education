@@ -22,6 +22,7 @@ import {
   Terminal,
   ClipboardList,
   GraduationCap,
+  Sparkles,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -30,6 +31,7 @@ import RefreshButton from '../../components/RefreshButton';
 import FileUploadButton from '../../components/FileUploadButton';
 import AccountSettingsPanel from '../../components/AccountSettingsPanel';
 import CourseBrandIcon from '../../components/CourseBrandIcon';
+import AiAssistantDrawer from '../../components/AiAssistantDrawer';
 
 const INSTRUCTOR_NOTIF_OPTIONS = [
   {
@@ -70,6 +72,8 @@ const INITIAL_COURSE_FORM = {
 };
 
 function StudentAvatar({ name, avatarUrl, size = 'md' }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+
   const initials = (name || 'ST')
     .split(' ')
     .map((part) => part[0])
@@ -78,12 +82,15 @@ function StudentAvatar({ name, avatarUrl, size = 'md' }) {
     .slice(0, 2);
 
   const sizeClass = size === 'sm' ? 'w-8 h-8 text-[11px]' : 'w-10 h-10 text-xs';
+  const showImage = Boolean(avatarUrl && failedUrl !== avatarUrl);
 
-  if (avatarUrl) {
+  if (showImage) {
     return (
       <img
         src={avatarUrl}
         alt={name || 'Student'}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(avatarUrl)}
         className={`${sizeClass} rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0`}
       />
     );
@@ -91,7 +98,7 @@ function StudentAvatar({ name, avatarUrl, size = 'md' }) {
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-yellow-300 font-extrabold flex items-center justify-center shrink-0`}
+      className={`${sizeClass} rounded-full bg-[#e0e9f8] dark:bg-blue-950 border border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-yellow-300 font-bold flex items-center justify-center shrink-0`}
     >
       {initials}
     </div>
@@ -99,7 +106,7 @@ function StudentAvatar({ name, avatarUrl, size = 'md' }) {
 }
 
 async function fetchInstructorWorkspace(range = 'all', forceFresh = false) {
-  const baseParams = forceFresh ? { _t: Date.now() } : {};
+  const baseParams = forceFresh ? { _t: new Date().getTime() } : {};
   const [coursesRes, catRes, studentsRes, analyticsRes] = await Promise.all([
     api.get('/courses/my-courses', { params: baseParams }),
     api.get('/categories', { params: baseParams }),
@@ -128,6 +135,7 @@ export default function InstructorDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [justRefreshed, setJustRefreshed] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   const [courses, setCourses] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -199,8 +207,10 @@ export default function InstructorDashboard() {
     setRefreshing(true);
     setJustRefreshed(false);
     try {
-      const payload = await fetchInstructorWorkspace(targetRange, true);
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
+      const [payload] = await Promise.all([
+        fetchInstructorWorkspace(targetRange, true),
+        new Promise((resolve) => window.setTimeout(resolve, 450)),
+      ]);
       applyWorkspacePayload(payload);
       setJustRefreshed(true);
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
@@ -314,6 +324,15 @@ export default function InstructorDashboard() {
   const monthlyTrend = analytics?.monthlyTrend || [];
   const coursePerformance = analytics?.coursePerformance || [];
   const recentActivity = analytics?.recentActivity || [];
+
+  // Live Context Summary for Instructor AI Teaching Assistant
+  const instructorCourseSummary = courses
+    .slice(0, 12)
+    .map(
+      (c) =>
+        `- ${c.title} (${c.category_name}, ${c.difficulty}, ${c.status}): ${c.lesson_count || 0} lessons, ${c.exercise_count || 0} labs, ${c.quiz_count || 0} exams, ${c.student_count || 0} enrolled`
+    )
+    .join('\n');
 
   // Interactive Enrollment Trend SVG Geometry
   const rawMaxTrend = Math.max(4, ...monthlyTrend.map((m) => m.enrollments));
@@ -463,7 +482,8 @@ export default function InstructorDashboard() {
     },
     content: {
       title: 'Content Manager',
-      subtitle: 'Jump directly into any course curriculum to build modules, lessons, labs, and exams.',
+      subtitle:
+        'Jump directly into any course curriculum to build modules, lessons, labs, and exams.',
     },
     students: {
       title: 'Enrolled Students',
@@ -475,7 +495,8 @@ export default function InstructorDashboard() {
     },
     settings: {
       title: 'Account Settings',
-      subtitle: 'Manage your instructor profile, security password, notifications, and code sandbox.',
+      subtitle:
+        'Manage your instructor profile, security password, notifications, and code sandbox.',
     },
   };
 
@@ -488,7 +509,7 @@ export default function InstructorDashboard() {
           value={analyticsRange}
           onChange={(e) => handleRangeChange(e.target.value)}
           aria-label="Analytics date range"
-          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
         >
           <option value="all">All Time</option>
           <option value="90d">Last 90 Days</option>
@@ -497,7 +518,12 @@ export default function InstructorDashboard() {
       )}
       {lastSyncedAt && (
         <span className="hidden sm:inline text-[11px] font-medium text-slate-400 mr-1">
-          Synced {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          Synced{' '}
+          {lastSyncedAt.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })}
         </span>
       )}
       <RefreshButton
@@ -505,11 +531,19 @@ export default function InstructorDashboard() {
         loading={refreshing}
         justRefreshed={justRefreshed}
       />
+      <button
+        type="button"
+        onClick={() => setAiOpen(true)}
+        className="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200/90 dark:bg-yellow-400/15 dark:hover:bg-yellow-400/25 border border-amber-300/80 dark:border-yellow-500/35 text-amber-950 dark:text-yellow-300 font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+      >
+        <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-yellow-400" />
+        AI Assistant
+      </button>
       {(activeTab === 'overview' || activeTab === 'courses' || activeTab === 'content') && (
         <button
           type="button"
           onClick={handleOpenModal}
-          className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#1e40af] hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer"
         >
           <PlusCircle className="w-3.5 h-3.5 text-yellow-400" />
           Add Course
@@ -566,11 +600,11 @@ export default function InstructorDashboard() {
               ========================================== */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              {/* Clean Borderless White KPI Cards (Hover Blue Shadow & Outline) */}
+              {/* Clean Borderless White KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
                   {
-                    label: `Published / Total Courses`,
+                    label: 'Published / Total Courses',
                     value: `${summary.published_courses}/${summary.total_courses}`,
                     icon: BookOpen,
                     onClick: () => setActiveTab('courses'),
@@ -610,7 +644,7 @@ export default function InstructorDashboard() {
                           {card.value}
                         </p>
                       </div>
-                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-blue-600 dark:text-yellow-400 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[#1e40af] dark:text-yellow-400 flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                     </button>
@@ -618,7 +652,7 @@ export default function InstructorDashboard() {
                 })}
               </div>
 
-              {/* Row 2: Recent Learner Activity + Quick Actions */}
+              {/* Row 2: Recent Learner Activity + Quick Actions (with AI Co-Pilot) */}
               <div className="grid lg:grid-cols-12 gap-6">
                 {/* Recent Learner Activity */}
                 <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
@@ -629,7 +663,7 @@ export default function InstructorDashboard() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('students')}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline cursor-pointer"
                     >
                       View All Students
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -675,7 +709,7 @@ export default function InstructorDashboard() {
                                 className={`inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                                   isPositive
                                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                    : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                                    : 'bg-[#e0e9f8] dark:bg-blue-950/60 border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-blue-300'
                                 }`}
                               >
                                 {act.badge}
@@ -694,61 +728,87 @@ export default function InstructorDashboard() {
                   )}
                 </div>
 
-                {/* Quick Actions Grid */}
-                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                    Quick Actions
-                  </h2>
+                {/* Quick Actions Grid + Instructor AI Launcher */}
+                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 flex flex-col justify-between gap-4 dash-float-panel">
+                  <div className="space-y-4">
+                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                      Quick Actions
+                    </h2>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      {
-                        label: 'Manage Courses',
-                        icon: BookOpen,
-                        iconStyle: 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300',
-                        onClick: () => setActiveTab('courses'),
-                      },
-                      {
-                        label: 'View Analytics',
-                        icon: BarChart3,
-                        iconStyle:
-                          'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400',
-                        onClick: () => setActiveTab('analytics'),
-                      },
-                      {
-                        label: 'Content Manager',
-                        icon: Layers,
-                        iconStyle:
-                          'bg-yellow-50 dark:bg-yellow-400/15 text-yellow-600 dark:text-yellow-400',
-                        onClick: () => setActiveTab('content'),
-                      },
-                      {
-                        label: 'Add Course',
-                        icon: PlusCircle,
-                        iconStyle: 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-yellow-400',
-                        onClick: handleOpenModal,
-                      },
-                    ].map((action) => {
-                      const Icon = action.icon;
-                      return (
-                        <button
-                          key={action.label}
-                          type="button"
-                          onClick={action.onClick}
-                          className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-2.5 dash-float-card cursor-pointer"
-                        >
-                          <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center ${action.iconStyle}`}
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        {
+                          label: 'Manage Courses',
+                          icon: BookOpen,
+                          iconStyle:
+                            'bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300',
+                          onClick: () => setActiveTab('courses'),
+                        },
+                        {
+                          label: 'View Analytics',
+                          icon: BarChart3,
+                          iconStyle:
+                            'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400',
+                          onClick: () => setActiveTab('analytics'),
+                        },
+                        {
+                          label: 'Content Manager',
+                          icon: Layers,
+                          iconStyle:
+                            'bg-amber-50 dark:bg-yellow-400/15 text-amber-700 dark:text-yellow-400',
+                          onClick: () => setActiveTab('content'),
+                        },
+                        {
+                          label: 'Add Course',
+                          icon: PlusCircle,
+                          iconStyle:
+                            'bg-[#e0e9f8] dark:bg-blue-950 text-[#1e40af] dark:text-yellow-400',
+                          onClick: handleOpenModal,
+                        },
+                      ].map((action) => {
+                        const Icon = action.icon;
+                        return (
+                          <button
+                            key={action.label}
+                            type="button"
+                            onClick={action.onClick}
+                            className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-2.5 dash-float-card cursor-pointer"
                           >
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                            {action.label}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center ${action.iconStyle}`}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                              {action.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+
+                  {/* Compact Instructor AI Co-Pilot Card */}
+                  <button
+                    type="button"
+                    onClick={() => setAiOpen(true)}
+                    className="w-full p-3.5 rounded-2xl bg-[#e0e9f8]/70 hover:bg-[#e0e9f8] dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-[#c5d7f2] dark:border-slate-700 flex items-center justify-between gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-yellow-400/15 text-amber-800 dark:text-yellow-400 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-[#122652] dark:text-white truncate">
+                          AI Teaching Assistant
+                        </p>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                          Draft lessons, coding labs &amp; quiz ideas
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#1e40af] dark:text-yellow-400 shrink-0" />
+                  </button>
                 </div>
               </div>
 
@@ -767,7 +827,7 @@ export default function InstructorDashboard() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('courses')}
-                      className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline cursor-pointer"
                     >
                       See All →
                     </button>
@@ -790,7 +850,7 @@ export default function InstructorDashboard() {
                               className={`inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border mb-1 ${
                                 course.status === 'published'
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-900 dark:text-yellow-300'
+                                  : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 text-amber-950 dark:text-yellow-300'
                               }`}
                             >
                               {course.status}
@@ -806,7 +866,7 @@ export default function InstructorDashboard() {
 
                         <Link
                           to={`/instructor/courses/${course.id}/manage`}
-                          className="w-full inline-flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-600 hover:text-blue-600 dark:hover:text-yellow-400 text-slate-700 dark:text-slate-200 text-xs font-bold py-2 rounded-xl transition"
+                          className="w-full inline-flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-[#e0e9f8] dark:hover:bg-slate-800 hover:border-[#b8cdf0] text-slate-700 dark:text-slate-200 hover:text-[#122652] dark:hover:text-yellow-300 text-xs font-bold py-2 rounded-xl transition"
                         >
                           <Settings className="w-3.5 h-3.5" />
                           Manage Curriculum
@@ -820,7 +880,7 @@ export default function InstructorDashboard() {
           )}
 
           {/* ==========================================
-              TAB 2: MY COURSES (CLEAN CARDS + BOLD COURSE ICONS)
+              TAB 2: MY COURSES (SOFT MUTED BRAND BUTTONS)
               ========================================== */}
           {activeTab === 'courses' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -832,14 +892,14 @@ export default function InstructorDashboard() {
                     value={courseSearch}
                     onChange={(e) => setCourseSearch(e.target.value)}
                     placeholder="Search your courses..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div className="flex items-center gap-2.5">
                   <select
                     value={courseStatusFilter}
                     onChange={(e) => setCourseStatusFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All statuses ({courses.length})</option>
                     <option value="published">Published</option>
@@ -878,12 +938,12 @@ export default function InstructorDashboard() {
                               className={`text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                                 course.status === 'published'
                                   ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-900 dark:text-yellow-300'
+                                  : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 text-amber-950 dark:text-yellow-300'
                               }`}
                             >
                               {course.status}
                             </span>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
                               {course.category_name}
                             </span>
                             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -906,7 +966,7 @@ export default function InstructorDashboard() {
                             <span>•</span>
                             <span>{course.quiz_count || 0} Exams</span>
                             <span>•</span>
-                            <span className="text-blue-600 dark:text-yellow-400 font-bold">
+                            <span className="text-blue-700 dark:text-yellow-400 font-bold">
                               {course.student_count || 0} Students
                             </span>
                             {course.estimated_duration && (
@@ -922,7 +982,7 @@ export default function InstructorDashboard() {
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <Link
                           to={`/instructor/courses/${course.id}/manage`}
-                          className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition"
+                          className="inline-flex items-center gap-1.5 bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent text-xs font-bold px-4 py-2 rounded-xl transition"
                         >
                           <Settings className="w-3.5 h-3.5" />
                           Manage Curriculum
@@ -931,7 +991,7 @@ export default function InstructorDashboard() {
                         <Link
                           to={`/courses/${course.id}`}
                           title="Preview course page"
-                          className="inline-flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 text-slate-700 dark:text-slate-200 hover:text-blue-600 p-2.5 rounded-xl transition"
+                          className="inline-flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-200 hover:text-blue-700 p-2 rounded-xl transition"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </Link>
@@ -939,16 +999,16 @@ export default function InstructorDashboard() {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(course)}
-                          className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-700 text-blue-700 dark:text-yellow-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
                         >
                           {course.status === 'published' ? (
                             <>
-                              <FileEdit className="w-3.5 h-3.5 text-yellow-500" />
+                              <FileEdit className="w-3.5 h-3.5 text-amber-500" />
                               Set Draft
                             </>
                           ) : (
                             <>
-                              <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-yellow-400" />
+                              <Globe className="w-3.5 h-3.5 text-blue-700 dark:text-yellow-400" />
                               Publish
                             </>
                           )}
@@ -957,7 +1017,7 @@ export default function InstructorDashboard() {
                         <button
                           type="button"
                           onClick={() => handleDeleteCourse(course.id, course.title)}
-                          className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-yellow-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 border border-slate-200 dark:border-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-yellow-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Delete
@@ -1007,7 +1067,7 @@ export default function InstructorDashboard() {
                           className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border shrink-0 ${
                             course.status === 'published'
                               ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-900 dark:text-yellow-300'
+                              : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 text-amber-950 dark:text-yellow-300'
                           }`}
                         >
                           {course.status}
@@ -1016,21 +1076,21 @@ export default function InstructorDashboard() {
 
                       <div className="grid grid-cols-3 gap-2.5 text-center">
                         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                          <BookOpen className="w-4 h-4 text-blue-600 dark:text-yellow-400 mx-auto mb-1" />
+                          <BookOpen className="w-4 h-4 text-blue-700 dark:text-yellow-400 mx-auto mb-1" />
                           <p className="text-sm font-extrabold text-slate-900 dark:text-white">
                             {course.lesson_count}
                           </p>
                           <p className="text-[10px] font-semibold text-slate-500">Lessons</p>
                         </div>
                         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                          <Terminal className="w-4 h-4 text-blue-600 dark:text-yellow-400 mx-auto mb-1" />
+                          <Terminal className="w-4 h-4 text-blue-700 dark:text-yellow-400 mx-auto mb-1" />
                           <p className="text-sm font-extrabold text-slate-900 dark:text-white">
                             {course.exercise_count}
                           </p>
                           <p className="text-[10px] font-semibold text-slate-500">Coding Labs</p>
                         </div>
                         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                          <ClipboardList className="w-4 h-4 text-blue-600 dark:text-yellow-400 mx-auto mb-1" />
+                          <ClipboardList className="w-4 h-4 text-blue-700 dark:text-yellow-400 mx-auto mb-1" />
                           <p className="text-sm font-extrabold text-slate-900 dark:text-white">
                             {course.quiz_count}
                           </p>
@@ -1040,9 +1100,9 @@ export default function InstructorDashboard() {
 
                       <Link
                         to={`/instructor/courses/${course.id}/manage`}
-                        className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl transition"
+                        className="w-full inline-flex items-center justify-center gap-2 bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent text-xs font-bold py-2.5 rounded-xl transition"
                       >
-                        <Settings className="w-3.5 h-3.5 text-yellow-400" />
+                        <Settings className="w-3.5 h-3.5" />
                         Open Curriculum, Labs &amp; Exam Builder
                       </Link>
                     </div>
@@ -1053,7 +1113,7 @@ export default function InstructorDashboard() {
           )}
 
           {/* ==========================================
-              TAB 4: ENROLLED STUDENTS (WITH PROFILE PHOTOS & PROGRESS)
+              TAB 4: ENROLLED STUDENTS (SAFE AVATARS + PROGRESS)
               ========================================== */}
           {activeTab === 'students' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
@@ -1062,7 +1122,7 @@ export default function InstructorDashboard() {
                   <select
                     value={studentCourseFilter}
                     onChange={(e) => setStudentCourseFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 md:w-56"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 md:w-56"
                   >
                     <option value="all">All Courses ({courses.length})</option>
                     {courses.map((c) => (
@@ -1075,7 +1135,7 @@ export default function InstructorDashboard() {
                   <select
                     value={studentStatusFilter}
                     onChange={(e) => setStudentStatusFilter(e.target.value)}
-                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All Statuses</option>
                     <option value="completed">Completed</option>
@@ -1091,7 +1151,7 @@ export default function InstructorDashboard() {
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
                     placeholder="Search name, email, or course..."
-                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1127,7 +1187,7 @@ export default function InstructorDashboard() {
                         return (
                           <tr
                             key={st.id}
-                            className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors"
+                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                           >
                             <td className="px-5 py-3.5 text-xs font-mono text-slate-400">
                               {idx + 1}
@@ -1171,7 +1231,7 @@ export default function InstructorDashboard() {
                                 <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${
-                                      isCompleted ? 'bg-emerald-500' : 'bg-blue-600'
+                                      isCompleted ? 'bg-emerald-500' : 'bg-[#1e40af]'
                                     }`}
                                     style={{ width: `${st.progress_percent}%` }}
                                   />
@@ -1187,8 +1247,8 @@ export default function InstructorDashboard() {
                                   isCompleted
                                     ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
                                     : isInProgress
-                                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
-                                      : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-800 dark:text-yellow-300'
+                                      ? 'bg-[#e0e9f8] dark:bg-blue-950/60 border-[#c5d7f2] dark:border-blue-800 text-[#122652] dark:text-blue-300'
+                                      : 'bg-amber-50 dark:bg-yellow-400/20 border-amber-300 text-amber-950 dark:text-yellow-300'
                                 }`}
                               >
                                 {isCompleted
@@ -1207,7 +1267,7 @@ export default function InstructorDashboard() {
                             <td className="px-5 py-3.5 text-right whitespace-nowrap">
                               <Link
                                 to={`/courses/${st.course_id}`}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 px-3 py-1.5 rounded-lg transition"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-[#e0e9f8] dark:hover:bg-slate-700 hover:text-[#122652] px-3 py-1.5 rounded-lg transition"
                               >
                                 View Course
                               </Link>
@@ -1227,7 +1287,6 @@ export default function InstructorDashboard() {
               ========================================== */}
           {activeTab === 'analytics' && (
             <div className="space-y-6">
-              {/* 4 Clean Analytics KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
                   {
@@ -1265,7 +1324,7 @@ export default function InstructorDashboard() {
                           {kpi.value}
                         </p>
                       </div>
-                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-blue-600 dark:text-yellow-400 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[#1e40af] dark:text-yellow-400 flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                     </div>
@@ -1275,7 +1334,6 @@ export default function InstructorDashboard() {
 
               {/* Row 2: Interactive Enrollment Trend Chart + Interactive Completion Donut */}
               <div className="grid lg:grid-cols-12 gap-6">
-                {/* Interactive Enrollment Trend SVG Chart */}
                 <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-4 dash-float-panel">
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -1286,27 +1344,24 @@ export default function InstructorDashboard() {
                         Monthly student enrollments in your courses (hover points for exact counts)
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-blue-600 dark:text-yellow-400">
+                    <span className="text-xs font-bold text-blue-700 dark:text-yellow-400">
                       6-Month View
                     </span>
                   </div>
 
                   <div className="flex gap-3 pt-2">
-                    {/* Y-Axis Labels */}
                     <div className="flex flex-col justify-between text-[11px] font-mono text-slate-400 pb-6 pr-1 text-right min-w-6">
                       {trendYTicks.map((tick) => (
                         <span key={tick}>{tick}</span>
                       ))}
                     </div>
 
-                    {/* Interactive Chart Canvas */}
                     <div className="flex-1 relative">
                       <svg
                         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                         className="w-full h-52 overflow-visible"
                         aria-label="Monthly enrollment trend chart"
                       >
-                        {/* Horizontal Dashed Gridlines */}
                         {trendYTicks.map((tick, idx) => {
                           const y = padY + (idx / (trendYTicks.length - 1)) * plotH;
                           return (
@@ -1323,12 +1378,10 @@ export default function InstructorDashboard() {
                           );
                         })}
 
-                        {/* Soft Blue Area Under Line */}
                         {trendAreaPath && (
                           <path d={trendAreaPath} fill="#2563EB" fillOpacity="0.1" />
                         )}
 
-                        {/* Brand Blue Trend Line */}
                         {trendLinePath && (
                           <path
                             d={trendLinePath}
@@ -1340,7 +1393,6 @@ export default function InstructorDashboard() {
                           />
                         )}
 
-                        {/* Vertical Hover Guide + Interactive Data Points */}
                         {trendPoints.map((pt) => {
                           const isHovered = hoveredTrendIdx === pt.idx;
                           return (
@@ -1364,7 +1416,6 @@ export default function InstructorDashboard() {
                                 strokeWidth="2.5"
                                 className="transition-all duration-150"
                               />
-                              {/* Invisible larger hit column for smooth hover */}
                               <rect
                                 x={pt.x - 36}
                                 y={padY}
@@ -1380,7 +1431,6 @@ export default function InstructorDashboard() {
                         })}
                       </svg>
 
-                      {/* Floating Tooltip for Hovered Month */}
                       {hoveredTrendIdx !== null && trendPoints[hoveredTrendIdx] && (
                         <div
                           className="absolute top-2 z-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg px-3.5 py-2 pointer-events-none -translate-x-1/2"
@@ -1397,7 +1447,6 @@ export default function InstructorDashboard() {
                         </div>
                       )}
 
-                      {/* X-Axis Month Labels */}
                       <div className="flex items-center justify-between px-3 pt-1">
                         {trendPoints.map((pt) => (
                           <span
@@ -1428,7 +1477,6 @@ export default function InstructorDashboard() {
                   </div>
 
                   <div className="relative flex flex-col sm:flex-row items-center gap-5 py-2">
-                    {/* Floating Hover Tooltip */}
                     {activeHoveredCompletion && (
                       <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl px-3.5 py-2.5 min-w-44 pointer-events-none">
                         <div className="flex items-center gap-2 mb-1">
@@ -1509,8 +1557,8 @@ export default function InstructorDashboard() {
                             onClick={() => handleJumpToStudentsByStatus(seg.key)}
                             className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition cursor-pointer ${
                               isSegHovered
-                                ? 'bg-blue-50 dark:bg-slate-800 ring-1 ring-blue-500/40'
-                                : 'bg-slate-50/70 dark:bg-slate-800/40 hover:bg-blue-50/50 dark:hover:bg-slate-800'
+                                ? 'bg-[#e0e9f8] dark:bg-slate-800 ring-1 ring-blue-500/40'
+                                : 'bg-slate-50/70 dark:bg-slate-800/40 hover:bg-[#e0e9f8]/60 dark:hover:bg-slate-800'
                             }`}
                           >
                             <span className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
@@ -1528,7 +1576,7 @@ export default function InstructorDashboard() {
                 </div>
               </div>
 
-              {/* Row 3: Per-Course Performance Breakdown (Interactive Bars + Bold Icons) */}
+              {/* Row 3: Per-Course Performance Breakdown */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-5 dash-float-panel">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -1539,7 +1587,7 @@ export default function InstructorDashboard() {
                       Hover any course row to highlight enrollment share and average completion
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-blue-600 dark:text-yellow-400">
+                  <span className="text-xs font-bold text-blue-700 dark:text-yellow-400">
                     {coursePerformance.length} Courses
                   </span>
                 </div>
@@ -1563,7 +1611,7 @@ export default function InstructorDashboard() {
                           onMouseLeave={() => setHoveredCourseBarId(null)}
                           className={`p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center gap-4 ${
                             isHovered
-                              ? 'bg-blue-50/50 dark:bg-slate-800 border-blue-500 shadow-xs'
+                              ? 'bg-[#e0e9f8]/50 dark:bg-slate-800 border-blue-400 shadow-xs'
                               : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700'
                           }`}
                         >
@@ -1587,14 +1635,14 @@ export default function InstructorDashboard() {
                             <div className="space-y-1">
                               <div className="flex justify-between text-[11px] font-semibold">
                                 <span className="text-slate-500">Enrollment Volume</span>
-                                <span className="text-blue-600 dark:text-yellow-400 font-bold">
+                                <span className="text-blue-700 dark:text-yellow-400 font-bold">
                                   {cp.student_count} learners
                                 </span>
                               </div>
                               <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                 <div
                                   className={`h-full rounded-full transition-all duration-300 ${
-                                    isHovered ? 'bg-yellow-400' : 'bg-blue-600'
+                                    isHovered ? 'bg-yellow-400' : 'bg-[#1e40af]'
                                   }`}
                                   style={{ width: `${enrollBarPct}%` }}
                                 />
@@ -1690,7 +1738,7 @@ export default function InstructorDashboard() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. JavaScript Fundamentals & DOM"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -1703,7 +1751,7 @@ export default function InstructorDashboard() {
                     required
                     value={formData.category_id}
                     onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -1720,7 +1768,7 @@ export default function InstructorDashboard() {
                   <select
                     value={formData.difficulty}
                     onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -1740,7 +1788,7 @@ export default function InstructorDashboard() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Describe what students will learn in this course..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -1753,7 +1801,7 @@ export default function InstructorDashboard() {
                   value={formData.objectives}
                   onChange={(e) => setFormData({ ...formData, objectives: e.target.value })}
                   placeholder="e.g. Build interactive UI components, master ES6+ syntax..."
-                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -1769,7 +1817,7 @@ export default function InstructorDashboard() {
                       setFormData({ ...formData, estimated_duration: e.target.value })
                     }
                     placeholder="e.g. 8 hours"
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -1780,7 +1828,7 @@ export default function InstructorDashboard() {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="draft">Draft (Hidden)</option>
                     <option value="published">Published (Visible to Students)</option>
@@ -1798,7 +1846,7 @@ export default function InstructorDashboard() {
                     value={formData.thumbnail_url}
                     onChange={(e) => setFormData({ ...formData, thumbnail_url: e.target.value })}
                     placeholder="/courses/... or https://res.cloudinary.com/..."
-                    className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <FileUploadButton
                     endpoint="/upload/thumbnail"
@@ -1836,7 +1884,7 @@ export default function InstructorDashboard() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl transition cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-bold bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl transition cursor-pointer"
                 >
                   {submitting ? 'Creating...' : 'Create Course'}
                 </button>
@@ -1845,6 +1893,35 @@ export default function InstructorDashboard() {
           </div>
         </div>
       )}
+
+      {/* Instructor AI Teaching Assistant Drawer */}
+      <AiAssistantDrawer
+        isOpen={aiOpen}
+        onClose={() => setAiOpen(false)}
+        title="Instructor AI Assistant"
+        subtitle="Curriculum authoring & learner engagement co-pilot"
+        badgeText="Instructor AI"
+        endpoint="/ai/tutor"
+        contextPayload={{
+          mode: 'instructor',
+          courseTitle: `Instructor Studio (${courses.length} Courses)`,
+          lessonTitle: 'Instructor Teaching Overview',
+          lessonContent: [
+            `Instructor: ${user?.full_name || 'Instructor'}`,
+            `Teaching Metrics: ${summary.published_courses}/${summary.total_courses} published courses, ${summary.unique_learners} unique learners, ${summary.total_enrollments} enrollments, ${summary.avg_progress}% avg progress, ${summary.completion_rate}% completion rate.`,
+            instructorCourseSummary
+              ? `Instructor Courses:\n${instructorCourseSummary}`
+              : 'No courses created yet.',
+          ].join('\n\n'),
+        }}
+        quickPrompts={[
+          'Outline a new course module',
+          'Suggest hands-on coding lab ideas',
+          'How can I improve student completion?',
+          'Draft 5 exam questions for my course',
+        ]}
+        welcomeMessage={`Hello ${user?.full_name || 'Instructor'}! I can help you design course outlines, write engaging lessons, create HTML/CSS/JS coding lab challenges, or analyze how to boost learner completion across your ${courses.length} course(s).`}
+      />
     </DashboardLayout>
   );
 }

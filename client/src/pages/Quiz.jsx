@@ -11,6 +11,8 @@ import {
   AlertCircle,
   History,
   Send,
+  Sparkles,
+  Loader2,
 } from 'lucide-react';
 import api from '../api/axios';
 import RefreshButton from '../components/RefreshButton';
@@ -45,6 +47,11 @@ export default function Quiz() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
+  // Post-Submission AI Mistake Explainer State (Strictly after exam submission)
+  const [aiExplanations, setAiExplanations] = useState({});
+  const [aiLoadingId, setAiLoadingId] = useState(null);
+  const [aiErrors, setAiErrors] = useState({});
+
   const submitRef = useRef(null);
   const autoSubmittedRef = useRef(false);
   const refreshTimerRef = useRef(null);
@@ -66,6 +73,9 @@ export default function Quiz() {
         setAttempts(pastAttempts);
         setAnswers({});
         setResult(null);
+        setAiExplanations({});
+        setAiLoadingId(null);
+        setAiErrors({});
         setStartedAt(new Date().toISOString());
         autoSubmittedRef.current = false;
 
@@ -204,6 +214,9 @@ export default function Quiz() {
   const handleRetake = () => {
     setAnswers({});
     setResult(null);
+    setAiExplanations({});
+    setAiLoadingId(null);
+    setAiErrors({});
     setStartedAt(new Date().toISOString());
     autoSubmittedRef.current = false;
     if (quiz?.time_limit_minutes && questions.length > 0) {
@@ -212,6 +225,34 @@ export default function Quiz() {
       setSecondsLeft(null);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExplainQuestion = async (item) => {
+    if (!quiz || aiLoadingId === item.question_id) return;
+    setAiLoadingId(item.question_id);
+    setAiErrors((prev) => ({ ...prev, [item.question_id]: '' }));
+
+    try {
+      const res = await api.post('/ai/explain-quiz', {
+        quizTitle: quiz.title,
+        questionText: item.question_text,
+        studentAnswer: item.selected_answer || '',
+        correctAnswer: item.correct_answer,
+        isCorrect: Boolean(item.is_correct),
+      });
+      setAiExplanations((prev) => ({
+        ...prev,
+        [item.question_id]: res.data.explanation || 'No explanation generated.',
+      }));
+    } catch (err) {
+      setAiErrors((prev) => ({
+        ...prev,
+        [item.question_id]:
+          err.response?.data?.message || 'Unable to generate AI explanation right now.',
+      }));
+    } finally {
+      setAiLoadingId(null);
+    }
   };
 
   if (loading) {
@@ -351,7 +392,7 @@ export default function Quiz() {
             </div>
           ) : result ? (
             /* ==========================================
-               GRADED RESULTS & QUESTION REVIEW VIEW
+               GRADED RESULTS & QUESTION REVIEW VIEW (WITH POST-EXAM AI EXPLAINER)
                ========================================== */
             <div className="space-y-5">
               {/* Score Banner */}
@@ -429,68 +470,122 @@ export default function Quiz() {
                 </div>
               </div>
 
-              {/* Per-Question Detailed Review */}
+              {/* Per-Question Detailed Review + AI Mistake Explainer */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
-                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Answer Review
                   </h3>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-yellow-400">
+                    <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
+                    AI Review Unlocked
+                  </span>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {result.results.map((item, idx) => (
-                    <div key={item.question_id} className="p-5 space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-2.5">
-                          {item.is_correct ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                          ) : (
-                            <XCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
-                          )}
-                          <p className="text-sm font-bold text-slate-900 dark:text-white">
-                            {idx + 1}. {item.question_text}
-                          </p>
-                        </div>
-                        <span
-                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
-                            item.is_correct
-                              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
-                          }`}
-                        >
-                          {item.earned_points} / {item.points} pt
-                        </span>
-                      </div>
+                  {result.results.map((item, idx) => {
+                    const explanation = aiExplanations[item.question_id];
+                    const isExplaining = aiLoadingId === item.question_id;
+                    const explainError = aiErrors[item.question_id];
 
-                      <div className="pl-7 text-xs space-y-1">
-                        <p className="text-slate-600 dark:text-slate-300">
-                          Your answer:{' '}
-                          <strong
-                            className={
+                    return (
+                      <div key={item.question_id} className="p-5 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5">
+                            {item.is_correct ? (
+                              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                            ) : (
+                              <XCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+                            )}
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">
+                              {idx + 1}. {item.question_text}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                               item.is_correct
-                                ? 'text-emerald-700 dark:text-emerald-300'
-                                : 'text-yellow-700 dark:text-yellow-300'
-                            }
+                                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
+                            }`}
                           >
-                            {item.selected_answer || '(No answer provided)'}
-                          </strong>
-                        </p>
-                        {!item.is_correct && (
-                          <p className="text-slate-600 dark:text-slate-300">
-                            Correct answer:{' '}
-                            <strong className="text-emerald-700 dark:text-emerald-400">
-                              {item.correct_answer}
-                            </strong>
-                          </p>
+                            {item.earned_points} / {item.points} pt
+                          </span>
+                        </div>
+
+                        <div className="pl-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                          <div className="text-xs space-y-1">
+                            <p className="text-slate-600 dark:text-slate-300">
+                              Your answer:{' '}
+                              <strong
+                                className={
+                                  item.is_correct
+                                    ? 'text-emerald-700 dark:text-emerald-300'
+                                    : 'text-yellow-700 dark:text-yellow-300'
+                                }
+                              >
+                                {item.selected_answer || '(No answer provided)'}
+                              </strong>
+                            </p>
+                            {!item.is_correct && (
+                              <p className="text-slate-600 dark:text-slate-300">
+                                Correct answer:{' '}
+                                <strong className="text-emerald-700 dark:text-emerald-400">
+                                  {item.correct_answer}
+                                </strong>
+                              </p>
+                            )}
+                          </div>
+
+                          {!explanation && (
+                            <button
+                              type="button"
+                              disabled={isExplaining}
+                              onClick={() => handleExplainQuestion(item)}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-yellow-300 hover:bg-blue-100 dark:hover:bg-slate-800 disabled:opacity-60 transition cursor-pointer shrink-0 self-start sm:self-auto"
+                            >
+                              {isExplaining ? (
+                                <>
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Explaining...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
+                                  <span>
+                                    {item.is_correct ? 'Explain Why' : 'Explain My Mistake'}
+                                  </span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+
+                        {explainError && (
+                          <div className="ml-7 flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 text-slate-900 dark:text-yellow-200">
+                            <AlertCircle className="w-3.5 h-3.5 text-yellow-600 shrink-0" />
+                            <span>{explainError}</span>
+                          </div>
+                        )}
+
+                        {explanation && (
+                          <div className="ml-7 p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800 space-y-1.5">
+                            <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-yellow-400">
+                              <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
+                              <span>Gemini AI Explanation</span>
+                            </div>
+                            <p className="text-xs text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+                              {explanation}
+                            </p>
+                          </div>
                         )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
           ) : (
             /* ==========================================
-               ACTIVE QUIZ QUESTIONS FORM
+               ACTIVE QUIZ QUESTIONS FORM (AI STRICTLY DISABLED DURING EXAM)
                ========================================== */
             <div className="space-y-4">
               {questions.map((qs, idx) => {

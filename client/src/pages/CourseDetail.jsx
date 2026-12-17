@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,18 +16,49 @@ import {
   ExternalLink,
   Maximize2,
   X,
-  Sparkles,
-  GraduationCap,
   Settings,
   ShieldCheck,
+  Info,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import RefreshButton from '../components/RefreshButton';
+import CourseBrandIcon from '../components/CourseBrandIcon';
+
+function getFreshConfig() {
+  return { params: { _t: new Date().getTime() } };
+}
+
+async function fetchCourseDetailPayload(courseParam, user, forceFresh = false) {
+  const config = forceFresh ? getFreshConfig() : undefined;
+  const courseRes = await api.get(`/courses/${courseParam}`, config);
+  const c = courseRes.data.course;
+
+  const [exRes, quizRes, progRes, certRes] = await Promise.all([
+    api.get(`/exercises/course/${c.id}`, config).catch(() => ({ data: { exercises: [] } })),
+    api.get(`/quizzes/course/${c.id}`, config).catch(() => ({ data: { quizzes: [] } })),
+    user
+      ? api.get(`/progress/course/${c.id}`, config).catch(() => ({ data: null }))
+      : Promise.resolve({ data: null }),
+    user
+      ? api.get(`/certificates/course/${c.id}/status`, config).catch(() => ({ data: null }))
+      : Promise.resolve({ data: null }),
+  ]);
+
+  return {
+    course: c,
+    exercises: exRes.data.exercises || [],
+    quizzes: quizRes.data.quizzes || [],
+    progress: progRes.data,
+    certStatus: certRes.data,
+  };
+}
 
 export default function CourseDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const refreshTimerRef = useRef(null);
 
   const [course, setCourse] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -35,46 +66,30 @@ export default function CourseDetail() {
   const [progress, setProgress] = useState(null);
   const [certStatus, setCertStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [justRefreshed, setJustRefreshed] = useState(false);
+  const [activeTab, setActiveTab] = useState('curriculum');
   const [enrolling, setEnrolling] = useState(false);
   const [claimingCert, setClaimingCert] = useState(false);
   const [bannerPreviewOpen, setBannerPreviewOpen] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+
+  const applyPayload = (payload) => {
+    setCourse(payload.course);
+    setExercises(payload.exercises);
+    setQuizzes(payload.quizzes);
+    setProgress(payload.progress);
+    setCertStatus(payload.certStatus);
+  };
 
   useEffect(() => {
     let isMounted = true;
 
     const loadCourseAndProgress = async () => {
       try {
-        const courseRes = await api.get(`/courses/${id}`);
+        const payload = await fetchCourseDetailPayload(id, user, false);
         if (!isMounted) return;
-        const c = courseRes.data.course;
-        setCourse(c);
-
-        const exPromise = api
-          .get(`/exercises/course/${c.id}`)
-          .catch(() => ({ data: { exercises: [] } }));
-        const quizPromise = api
-          .get(`/quizzes/course/${c.id}`)
-          .catch(() => ({ data: { quizzes: [] } }));
-        const progPromise = user
-          ? api.get(`/progress/course/${c.id}`).catch(() => ({ data: null }))
-          : Promise.resolve({ data: null });
-        const certPromise = user
-          ? api.get(`/certificates/course/${c.id}/status`).catch(() => ({ data: null }))
-          : Promise.resolve({ data: null });
-
-        const [exRes, quizRes, progRes, certRes] = await Promise.all([
-          exPromise,
-          quizPromise,
-          progPromise,
-          certPromise,
-        ]);
-        if (!isMounted) return;
-
-        setExercises(exRes.data.exercises || []);
-        setQuizzes(quizRes.data.quizzes || []);
-        setProgress(progRes.data);
-        setCertStatus(certRes.data);
+        applyPayload(payload);
       } catch {
         if (isMounted) setCourse(null);
       } finally {
@@ -86,6 +101,9 @@ export default function CourseDetail() {
 
     return () => {
       isMounted = false;
+      if (refreshTimerRef.current) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
     };
   }, [id, user]);
 
@@ -98,11 +116,40 @@ export default function CourseDetail() {
     return () => document.removeEventListener('keydown', handleKey);
   }, [bannerPreviewOpen]);
 
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setJustRefreshed(false);
+
+    try {
+      const [payload] = await Promise.all([
+        fetchCourseDetailPayload(id, user, true),
+        new Promise((resolve) => window.setTimeout(resolve, 400)),
+      ]);
+      applyPayload(payload);
+      setJustRefreshed(true);
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => setJustRefreshed(false), 2000);
+    } catch {
+      setMessage({ type: 'error', text: 'Failed to refresh course details.' });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const isSwitchingCourse = Boolean(
+    course && String(course.id) !== String(id) && course.slug !== id
+  );
+
   const allLessons = course?.modules?.flatMap((m) => m.lessons || []) || [];
   const completedIds = progress?.completed_lesson_ids || [];
   const isOwnerOrAdmin =
     user && course && (user.id === course.instructor_id || user.role === 'admin');
   const canAccessLessons = Boolean(progress?.isEnrolled || isOwnerOrAdmin);
+
+  const hasCertificateTab = Boolean(progress?.isEnrolled && certStatus);
+  const currentTab =
+    activeTab === 'certificate' && !hasCertificateTab ? 'curriculum' : activeTab;
 
   const handleEnroll = async () => {
     if (!user) {
@@ -113,10 +160,13 @@ export default function CourseDetail() {
     setEnrolling(true);
     setMessage({ type: '', text: '' });
     try {
+      const freshConfig = getFreshConfig();
       const res = await api.post(`/progress/enroll/${course.id}`);
       const [progRes, certRes] = await Promise.all([
-        api.get(`/progress/course/${course.id}`),
-        api.get(`/certificates/course/${course.id}/status`).catch(() => ({ data: null })),
+        api.get(`/progress/course/${course.id}`, freshConfig),
+        api.get(`/certificates/course/${course.id}/status`, freshConfig).catch(() => ({
+          data: null,
+        })),
       ]);
       setProgress(progRes.data);
       setCertStatus(certRes.data);
@@ -163,12 +213,7 @@ export default function CourseDetail() {
     navigate(`/courses/${course.id}/lessons/${targetLesson.id}`);
   };
 
-  const scrollToSection = (sectionId) => {
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  if (loading) {
+  if (loading || isSwitchingCourse) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
         Loading course details...
@@ -190,13 +235,53 @@ export default function CourseDetail() {
     );
   }
 
+  const passedExercisesCount = exercises.filter((e) => e.is_passed).length;
+  const passedQuizzesCount = quizzes.filter((q) => q.has_passed).length;
+
+  const tabItems = [
+    {
+      id: 'curriculum',
+      label: 'Curriculum',
+      count: allLessons.length,
+      icon: BookOpen,
+    },
+    {
+      id: 'exercises',
+      label: 'Exercises',
+      count: exercises.length,
+      icon: Terminal,
+    },
+    {
+      id: 'quizzes',
+      label: 'Quizzes & Exams',
+      count: quizzes.length,
+      icon: ClipboardList,
+    },
+    {
+      id: 'overview',
+      label: 'About & Objectives',
+      icon: Info,
+    },
+    ...(hasCertificateTab
+      ? [
+          {
+            id: 'certificate',
+            label: 'Certificate',
+            icon: Award,
+            highlight: Boolean(certStatus?.certificate || certStatus?.eligible),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Compact Top Navigation & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <Link
             to="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-yellow-400 transition"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-yellow-400 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Courses
@@ -204,7 +289,7 @@ export default function CourseDetail() {
           {user?.role === 'admin' && (
             <Link
               to="/dashboard/admin"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-yellow-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-700 dark:text-yellow-400 hover:underline"
             >
               <ShieldCheck className="w-4 h-4" />
               Admin Control Center
@@ -212,30 +297,37 @@ export default function CourseDetail() {
           )}
         </div>
 
-        {isOwnerOrAdmin && (
-          <Link
-            to={`/instructor/courses/${course.id}/manage`}
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            Manage Course Content
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <RefreshButton
+            onClick={handleRefresh}
+            loading={refreshing}
+            justRefreshed={justRefreshed}
+          />
+          {isOwnerOrAdmin && (
+            <Link
+              to={`/instructor/courses/${course.id}/manage`}
+              className="inline-flex items-center gap-1.5 bg-[#1e40af] hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"
+            >
+              <Settings className="w-3.5 h-3.5 text-yellow-400" />
+              Manage Content
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Draft Preview Notice for Admin / Owner */}
       {course.status === 'draft' && isOwnerOrAdmin && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 text-slate-900 dark:text-yellow-200 px-5 py-3.5 rounded-2xl text-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-yellow-50 dark:bg-yellow-400/15 border border-yellow-400 text-slate-900 dark:text-yellow-200 px-4 py-3 rounded-2xl text-xs sm:text-sm">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-yellow-600 dark:text-yellow-400 shrink-0" />
             <span>
-              <strong>Draft Preview Mode:</strong> This course is currently unpublished. You have
-              full access to inspect its modules, lessons, exercises, and exams.
+              <strong>Draft Preview Mode:</strong> This course is unpublished. You have full access
+              to inspect its modules, lessons, exercises, and exams.
             </span>
           </div>
           <Link
             to={`/instructor/courses/${course.id}/manage`}
-            className="inline-flex items-center justify-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition"
+            className="inline-flex items-center justify-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-bold px-3.5 py-1.5 rounded-xl shrink-0 transition"
           >
             <Settings className="w-3.5 h-3.5" />
             Edit / Publish
@@ -244,165 +336,110 @@ export default function CourseDetail() {
       )}
 
       {/* ==========================================
-          HERO CARD: FULL UNCROPPED INTERACTIVE BANNER ABOVE DESCRIPTION
+          COMPACT ABOVE-THE-FOLD HERO CARD (NO DUPLICATE PILLS)
           ========================================== */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs overflow-hidden interactive-panel">
-        {/* Clean Uncropped 16:9 Interactive Banner (Deep Blue-Black Backdrop) */}
-        <div className="group relative w-full aspect-video max-h-115 overflow-hidden bg-slate-950 flex items-center justify-center">
-          {course.thumbnail_url ? (
-            <>
-              <img
-                src={course.thumbnail_url}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-30"
-              />
-              <img
-                src={course.thumbnail_url}
-                alt={course.title}
-                onClick={() => setBannerPreviewOpen(true)}
-                className="relative z-10 w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500 ease-out cursor-zoom-in"
-              />
-            </>
-          ) : (
-            <div className="w-full h-full bg-[#0d1633] flex items-center justify-center">
-              <GraduationCap className="w-24 h-24 text-yellow-400/40" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-5 sm:p-6 dash-float-panel">
+        <div className="grid lg:grid-cols-12 gap-5 items-center">
+          {/* Left: Compact Small Banner Thumbnail */}
+          <div className="lg:col-span-4">
+            <div className="group relative aspect-video w-full rounded-2xl overflow-hidden bg-[#0d1633] border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+              {course.thumbnail_url ? (
+                <>
+                  <img
+                    src={course.thumbnail_url}
+                    alt={course.title}
+                    onClick={() => setBannerPreviewOpen(true)}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out cursor-zoom-in"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setBannerPreviewOpen(true)}
+                    title="Preview full banner"
+                    className="absolute bottom-2 right-2 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-[#1e40af] text-white border border-white/20 transition cursor-pointer"
+                  >
+                    <Maximize2 className="w-3 h-3 text-yellow-400" />
+                    <span>Preview</span>
+                  </button>
+                </>
+              ) : (
+                <CourseBrandIcon
+                  categoryName={course.category_name}
+                  title={course.title}
+                  size="lg"
+                />
+              )}
             </div>
-          )}
+          </div>
 
-          {/* Compact Fullscreen Preview Button at Bottom-Right Only */}
-          {course.thumbnail_url && (
-            <button
-              type="button"
-              onClick={() => setBannerPreviewOpen(true)}
-              className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-950/85 hover:bg-blue-600 text-white border border-white/20 shadow-md transition cursor-pointer"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-yellow-400" />
-              <span>Preview Banner</span>
-            </button>
-          )}
-
-          {/* Flat Brand Blue Accent Strip */}
-          <div className="absolute bottom-0 inset-x-0 z-20 h-1 bg-blue-600" />
-        </div>
-
-        {/* Sleek Flat Blue-Black Course Title & Quick-Jump Bar */}
-        <div className="bg-[#0d1633] dark:bg-slate-950 px-6 sm:px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800">
-          <div className="space-y-2">
+          {/* Middle: Course Title, Instructor, Compact Description (Clean — No Redundant Pills) */}
+          <div className="lg:col-span-5 space-y-2.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600 text-white">
-                <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300 border border-[#c5d7f2] dark:border-blue-800">
                 {course.category_name}
               </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-yellow-400 text-slate-950">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-yellow-400/20 text-amber-950 dark:text-yellow-300 border border-amber-200/80 dark:border-yellow-500/30">
                 {course.difficulty}
               </span>
               {course.status === 'draft' && (
-                <span className="text-xs font-bold uppercase px-3 py-1 rounded-full bg-white text-slate-950">
+                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
                   Draft
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
               {course.title}
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 font-medium">
-              Instructor: <strong className="text-yellow-400">{course.instructor_name}</strong>
-              {course.estimated_duration && ` • ${course.estimated_duration}`}
+
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+              {course.description}
             </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollToSection('curriculum')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-blue-300" />
-              {allLessons.length} Lessons
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('exercises')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
-            >
-              <Terminal className="w-3.5 h-3.5 text-white" />
-              {exercises.length} Exercises
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('quizzes')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
-            >
-              <ClipboardList className="w-3.5 h-3.5 text-yellow-400" />
-              {quizzes.length} Exams
-            </button>
-          </div>
-        </div>
-
-        {/* Course Description & Enrollment Action Row */}
-        <div className="grid lg:grid-cols-12">
-          <div className="lg:col-span-8 p-6 sm:p-8 space-y-5">
-            <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-yellow-400">
-                About This Course
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 pt-1">
+              <span>
+                Instructor:{' '}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  {course.instructor_name}
+                </strong>
               </span>
-              <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
-                {course.description}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
-                {course.modules?.length || 0} Modules ({allLessons.length} Lessons)
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Terminal className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
-                {exercises.length} Practice Labs
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClipboardList className="w-4 h-4 text-blue-600 dark:text-yellow-400" />
-                {quizzes.length} Graded Exams
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-yellow-500" />
-                {course.student_count || 0} Enrolled
+              <span className="inline-flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-yellow-500" />
+                {course.student_count || 0} enrolled
               </span>
               {course.estimated_duration && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-slate-500" />
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
                   {course.estimated_duration}
                 </span>
               )}
             </div>
           </div>
 
-          {/* Right Enrollment / Progress Card */}
-          <div className="lg:col-span-4 bg-slate-50 dark:bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+          {/* Right: Progress & Direct Action Box */}
+          <div className="lg:col-span-3 lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800 pt-4 lg:pt-0 lg:pl-5 flex flex-col justify-center space-y-3">
             {progress?.isEnrolled && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-700">Your Progress</span>
+                  <span className="text-slate-600 dark:text-slate-300">Your Progress</span>
                   <span
                     className={`font-bold ${
                       progress.progress_percent === 100
                         ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-blue-600 dark:text-yellow-400'
+                        : 'text-blue-700 dark:text-yellow-400'
                     }`}
                   >
                     {progress.progress_percent}%
                   </span>
                 </div>
-                <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      progress.progress_percent === 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                      progress.progress_percent === 100 ? 'bg-emerald-500' : 'bg-[#1e40af]'
                     }`}
                     style={{ width: `${progress.progress_percent}%` }}
                   />
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-[11px] text-slate-500">
                   {progress.completed_lessons} of {progress.total_lessons} lessons completed
                 </p>
               </div>
@@ -413,332 +450,432 @@ export default function CourseDetail() {
                 type="button"
                 disabled={allLessons.length === 0}
                 onClick={handleStartOrContinue}
-                className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-bold py-2.5 px-4 rounded-xl transition cursor-pointer"
               >
-                <PlayCircle className="w-5 h-5" />
-                {allLessons.length === 0
-                  ? 'Lessons Coming Soon'
-                  : progress?.completed_lessons > 0
-                    ? 'Continue Learning'
-                    : isOwnerOrAdmin && !progress?.isEnrolled
-                      ? 'Preview Lessons'
-                      : 'Start Learning'}
+                <PlayCircle className="w-4 h-4 text-yellow-400" />
+                <span>
+                  {allLessons.length === 0
+                    ? 'Lessons Coming Soon'
+                    : progress?.completed_lessons > 0
+                      ? 'Continue Learning'
+                      : isOwnerOrAdmin && !progress?.isEnrolled
+                        ? 'Preview Lessons'
+                        : 'Start Learning'}
+                </span>
               </button>
             ) : (
               <button
                 type="button"
                 disabled={enrolling}
                 onClick={handleEnroll}
-                className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3 rounded-xl transition cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold py-2.5 px-4 rounded-xl transition cursor-pointer"
               >
-                {enrolling
-                  ? 'Enrolling...'
-                  : user
-                    ? 'Enroll for Free'
-                    : 'Sign In to Enroll'}
+                {enrolling ? 'Enrolling...' : user ? 'Enroll for Free' : 'Sign In to Enroll'}
               </button>
             )}
 
-            {isOwnerOrAdmin && (
-              <Link
-                to={`/instructor/courses/${course.id}/manage`}
-                className="w-full inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-yellow-300 font-bold text-sm py-2.5 rounded-xl transition"
+            {hasCertificateTab && (certStatus.certificate || certStatus.eligible) && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('certificate')}
+                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition cursor-pointer"
               >
-                <Settings className="w-4 h-4" />
-                Manage Modules, Lessons &amp; Exams
-              </Link>
-            )}
-
-            {message.text && (
-              <div
-                className={`flex items-center gap-2 text-xs px-3 py-2.5 rounded-xl border ${
-                  message.type === 'success'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
-                }`}
-              >
-                {message.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
-                )}
-                <span>{message.text}</span>
-              </div>
+                <Award className="w-3.5 h-3.5" />
+                <span>{certStatus.certificate ? 'View QR Certificate' : 'Claim Certificate'}</span>
+              </button>
             )}
           </div>
         </div>
-      </div>
 
-      {/* Learning Objectives */}
-      {course.objectives && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-6 sm:p-8 interactive-panel">
-          <div className="flex items-center gap-2 mb-3">
-            <Target className="w-5 h-5 text-blue-600 dark:text-yellow-400" />
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              What You&apos;ll Learn
-            </h2>
-          </div>
-          <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
-            {course.objectives}
-          </p>
-        </div>
-      )}
-
-      {/* Course Curriculum */}
-      <div
-        id="curriculum"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden scroll-mt-24 interactive-panel"
-      >
-        <div className="h-1 w-full bg-blue-600" />
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Course Curriculum</h2>
-          <span className="text-xs font-semibold text-slate-500">
-            {course.modules?.length || 0} Modules • {allLessons.length} Lessons
-          </span>
-        </div>
-
-        {course.modules?.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
-            No modules have been added to this course yet.
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-200">
-            {course.modules.map((mod, mIdx) => (
-              <div key={mod.id}>
-                <div className="px-6 py-3.5 bg-blue-50 dark:bg-slate-800 font-bold text-sm text-blue-950 dark:text-white flex items-center justify-between gap-2">
-                  <span>
-                    Module {mIdx + 1}: {mod.title}
-                  </span>
-                  <span className="text-xs font-semibold text-blue-700 dark:text-yellow-400 shrink-0">
-                    {mod.lessons?.length || 0} lessons
-                  </span>
-                </div>
-
-                <div className="divide-y divide-slate-100">
-                  {mod.lessons?.map((lesson, lIdx) => {
-                    const isDone = completedIds.includes(lesson.id);
-                    return (
-                      <div
-                        key={lesson.id}
-                        className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          {isDone ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          ) : canAccessLessons ? (
-                            <PlayCircle className="w-4 h-4 text-blue-600 dark:text-yellow-400 shrink-0" />
-                          ) : (
-                            <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                          )}
-                          <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-                            {mIdx + 1}.{lIdx + 1} {lesson.title}
-                          </span>
-                        </div>
-
-                        {canAccessLessons ? (
-                          <Link
-                            to={`/courses/${course.id}/lessons/${lesson.id}`}
-                            className="text-xs font-bold text-blue-600 dark:text-yellow-400 hover:underline shrink-0"
-                          >
-                            {isDone ? 'Review' : 'Open Lesson'}
-                          </Link>
-                        ) : (
-                          <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+        {/* Inline Feedback Notice */}
+        {message.text && (
+          <div
+            className={`mt-4 flex items-center justify-between gap-2 text-xs font-semibold px-3.5 py-2.5 rounded-xl border ${
+              message.type === 'success'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                : 'bg-yellow-50 dark:bg-yellow-400/15 border-yellow-400 text-slate-900 dark:text-yellow-200'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {message.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
+              )}
+              <span>{message.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMessage({ type: '', text: '' })}
+              className="opacity-70 hover:opacity-100 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
       </div>
 
-      {/* Practice Exercises Section */}
-      {exercises.length > 0 && (
-        <div
-          id="exercises"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden scroll-mt-24 interactive-panel"
-        >
-          <div className="h-1 w-full bg-yellow-400" />
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      {/* ==========================================
+          1-CLICK CONTENT TAB SWITCHER (SOFT MUTED BRAND SELECTED STYLE)
+          ========================================== */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-1.5 flex flex-wrap items-center gap-1.5">
+        {tabItems.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = currentTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                isActive
+                  ? 'bg-[#e0e9f8] dark:bg-slate-800 text-[#122652] dark:text-yellow-300 border-[#b8cdf0] dark:border-slate-700 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Icon
+                className={`w-4 h-4 ${
+                  isActive
+                    ? 'text-[#1e40af] dark:text-yellow-400'
+                    : tab.highlight
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                }`}
+              />
+              <span>{tab.label}</span>
+              {tab.count !== undefined && (
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    isActive
+                      ? 'bg-[#122652] dark:bg-yellow-400 text-white dark:text-slate-950'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ==========================================
+          TAB 1: CURRICULUM (MODULES & LESSONS)
+          ========================================== */}
+      {currentTab === 'curriculum' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              Course Curriculum
+            </h2>
+            <span className="text-xs font-semibold text-slate-500">
+              {course.modules?.length || 0} Modules • {allLessons.length} Lessons
+            </span>
+          </div>
+
+          {course.modules?.length === 0 ? (
+            <div className="p-8 text-center text-sm text-slate-500">
+              No modules have been added to this course yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+              {course.modules.map((mod, mIdx) => (
+                <div key={mod.id}>
+                  <div className="px-6 py-3 bg-slate-50 dark:bg-slate-800/80 font-bold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center justify-between gap-2">
+                    <span>
+                      Module {mIdx + 1}: {mod.title}
+                    </span>
+                    <span className="text-xs font-semibold text-blue-700 dark:text-yellow-400 shrink-0">
+                      {mod.lessons?.length || 0} lessons
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {mod.lessons?.map((lesson, lIdx) => {
+                      const isDone = completedIds.includes(lesson.id);
+                      return (
+                        <div
+                          key={lesson.id}
+                          className="px-6 py-3 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {isDone ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            ) : canAccessLessons ? (
+                              <PlayCircle className="w-4 h-4 text-blue-700 dark:text-yellow-400 shrink-0" />
+                            ) : (
+                              <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                            )}
+                            <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                              {mIdx + 1}.{lIdx + 1} {lesson.title}
+                            </span>
+                          </div>
+
+                          {canAccessLessons ? (
+                            <Link
+                              to={`/courses/${course.id}/lessons/${lesson.id}`}
+                              className="text-xs font-bold text-blue-700 dark:text-yellow-400 hover:underline shrink-0"
+                            >
+                              {isDone ? 'Review' : 'Open Lesson'}
+                            </Link>
+                          ) : (
+                            <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==========================================
+          TAB 2: CODING PRACTICE EXERCISES
+          ========================================== */}
+      {currentTab === 'exercises' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Terminal className="w-5 h-5 text-blue-600 dark:text-yellow-400" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <Terminal className="w-4 h-4 text-blue-700 dark:text-yellow-400" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Coding Practice Exercises
               </h2>
             </div>
             <span className="text-xs font-semibold text-slate-500">
-              {exercises.filter((e) => e.is_passed).length} / {exercises.length} Passed
+              {passedExercisesCount} / {exercises.length} Passed
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            {exercises.map((ex) => (
-              <div
-                key={ex.id}
-                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition"
-              >
-                <div className="flex items-start gap-3">
-                  {ex.is_passed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
-                  ) : canAccessLessons ? (
-                    <Terminal className="w-4 h-4 text-blue-600 dark:text-yellow-400 shrink-0 mt-1" />
-                  ) : (
-                    <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
-                  )}
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">
-                        {ex.title}
-                      </span>
-                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-                        {ex.exercise_type}
-                      </span>
-                      {ex.is_passed && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
-                          Passed
+          {exercises.length === 0 ? (
+            <div className="p-10 text-center space-y-2">
+              <Terminal className="w-9 h-9 text-slate-300 dark:text-slate-600 mx-auto" />
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                No practice exercises yet
+              </p>
+              <p className="text-xs text-slate-500">
+                Hands-on coding exercises for this course will appear here once added.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {exercises.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition"
+                >
+                  <div className="flex items-start gap-3">
+                    {ex.is_passed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
+                    ) : canAccessLessons ? (
+                      <Terminal className="w-4 h-4 text-blue-700 dark:text-yellow-400 shrink-0 mt-1" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
+                    )}
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                          {ex.title}
                         </span>
-                      )}
+                        <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
+                          {ex.exercise_type}
+                        </span>
+                        {ex.is_passed && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
+                            Passed
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
+                        {ex.instructions}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-600 mt-0.5 line-clamp-1">{ex.instructions}</p>
                   </div>
-                </div>
 
-                {canAccessLessons ? (
-                  <Link
-                    to={`/exercises/${ex.id}`}
-                    className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shrink-0"
-                  >
-                    {ex.is_passed ? 'Practice Again' : 'Solve Exercise'}
-                  </Link>
-                ) : (
-                  <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
-                )}
-              </div>
-            ))}
-          </div>
+                  {canAccessLessons ? (
+                    <Link
+                      to={`/exercises/${ex.id}`}
+                      className="inline-flex items-center justify-center bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0"
+                    >
+                      {ex.is_passed ? 'Practice Again' : 'Solve Exercise'}
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Quizzes & Assessments Section */}
-      {quizzes.length > 0 && (
-        <div
-          id="quizzes"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden scroll-mt-24 interactive-panel"
-        >
-          <div className="h-1 w-full bg-blue-600" />
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      {/* ==========================================
+          TAB 3: QUIZZES & EXAMS
+          ========================================== */}
+      {currentTab === 'quizzes' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden dash-float-panel">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-blue-600 dark:text-yellow-400" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <ClipboardList className="w-4 h-4 text-blue-700 dark:text-yellow-400" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Exams &amp; Quizzes
               </h2>
             </div>
             <span className="text-xs font-semibold text-slate-500">
-              {quizzes.filter((q) => q.has_passed).length} / {quizzes.length} Passed
+              {passedQuizzesCount} / {quizzes.length} Passed
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            {quizzes.map((q) => (
-              <div
-                key={q.id}
-                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition"
-              >
-                <div className="flex items-start gap-3">
-                  {q.has_passed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
-                  ) : canAccessLessons ? (
-                    <ClipboardList className="w-4 h-4 text-blue-600 dark:text-yellow-400 shrink-0 mt-1" />
-                  ) : (
-                    <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
-                  )}
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">
-                        {q.title}
-                      </span>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-                        {q.question_count} Questions
-                      </span>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        Pass: {q.passing_score}%
-                      </span>
-                      {q.time_limit_minutes && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-400/20 text-blue-900 dark:text-yellow-300">
-                          {q.time_limit_minutes} min
+          {quizzes.length === 0 ? (
+            <div className="p-10 text-center space-y-2">
+              <ClipboardList className="w-9 h-9 text-slate-300 dark:text-slate-600 mx-auto" />
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                No exams published yet
+              </p>
+              <p className="text-xs text-slate-500">
+                Graded quizzes and exams for this course will appear here once added.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {quizzes.map((q) => (
+                <div
+                  key={q.id}
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition"
+                >
+                  <div className="flex items-start gap-3">
+                    {q.has_passed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
+                    ) : canAccessLessons ? (
+                      <ClipboardList className="w-4 h-4 text-blue-700 dark:text-yellow-400 shrink-0 mt-1" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
+                    )}
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                          {q.title}
                         </span>
-                      )}
-                      {q.best_score !== null && (
-                        <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                            q.has_passed
-                              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-yellow-100 dark:bg-yellow-400/20 text-slate-900 dark:text-yellow-300'
-                          }`}
-                        >
-                          Best: {q.best_score}%
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e0e9f8] dark:bg-blue-950 text-[#122652] dark:text-blue-300">
+                          {q.question_count} Questions
                         </span>
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          Pass: {q.passing_score}%
+                        </span>
+                        {q.time_limit_minutes && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-yellow-400/20 text-amber-900 dark:text-yellow-300">
+                            {q.time_limit_minutes} min
+                          </span>
+                        )}
+                        {q.best_score !== null && (
+                          <span
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                              q.has_passed
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-yellow-50 dark:bg-yellow-400/20 border-yellow-300 text-slate-900 dark:text-yellow-300'
+                            }`}
+                          >
+                            Best: {q.best_score}%
+                          </span>
+                        )}
+                      </div>
+                      {q.description && (
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
+                          {q.description}
+                        </p>
                       )}
                     </div>
-                    {q.description && (
-                      <p className="text-xs text-slate-600 mt-0.5 line-clamp-1">{q.description}</p>
-                    )}
                   </div>
-                </div>
 
-                {canAccessLessons ? (
-                  <Link
-                    to={`/quizzes/${q.id}`}
-                    className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shrink-0"
-                  >
-                    {q.has_passed ? 'Retake Exam' : 'Take Exam'}
-                  </Link>
-                ) : (
-                  <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
-                )}
-              </div>
-            ))}
-          </div>
+                  {canAccessLessons ? (
+                    <Link
+                      to={`/quizzes/${q.id}`}
+                      className="inline-flex items-center justify-center bg-[#e0e9f8] hover:bg-[#1e40af] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#122652] dark:text-yellow-300 hover:text-white border border-[#c5d7f2] dark:border-slate-700 hover:border-transparent text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0"
+                    >
+                      {q.has_passed ? 'Retake Exam' : 'Take Exam'}
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-slate-400 shrink-0">Enroll to unlock</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Course Certificate Section */}
-      {progress?.isEnrolled && certStatus && (
-        <div
-          id="certificate"
-          className="bg-white dark:bg-slate-900 border-2 border-yellow-400 rounded-2xl shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 interactive-panel"
-        >
+      {/* ==========================================
+          TAB 4: ABOUT & LEARNING OBJECTIVES
+          ========================================== */}
+      {currentTab === 'overview' && (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-3 dash-float-panel">
+            <div className="flex items-center gap-3">
+              <CourseBrandIcon
+                categoryName={course.category_name}
+                title={course.title}
+                size="sm"
+              />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                About This Course
+              </h2>
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+              {course.description}
+            </p>
+          </div>
+
+          {course.objectives && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 space-y-3 dash-float-panel">
+              <div className="flex items-center gap-2">
+                <Target className="w-5 h-5 text-blue-700 dark:text-yellow-400" />
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  What You&apos;ll Learn
+                </h2>
+              </div>
+              <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+                {course.objectives}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==========================================
+          TAB 5: COURSE CERTIFICATE
+          ========================================== */}
+      {currentTab === 'certificate' && hasCertificateTab && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 dash-float-panel">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-yellow-400 text-slate-950 flex items-center justify-center shrink-0">
               <Award className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
                 QR-Verified Course Certificate
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 Complete all course lessons and pass all exams to unlock your official AB Education
                 certificate.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-bold">
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
                     certStatus.lessons_done
-                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Lessons: {certStatus.completed_lessons} / {certStatus.total_lessons}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
                     certStatus.quizzes_done
-                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -763,13 +900,13 @@ export default function CourseDetail() {
                 type="button"
                 disabled={claimingCert}
                 onClick={handleClaimCertificate}
-                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-3 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#1e40af] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm px-5 py-3 rounded-xl transition cursor-pointer"
               >
                 <Award className="w-4 h-4 text-yellow-400" />
                 {claimingCert ? 'Generating Certificate...' : 'Claim Your Certificate'}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-xl">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-xl">
                 <Lock className="w-3.5 h-3.5" />
                 Complete all requirements to unlock
               </span>

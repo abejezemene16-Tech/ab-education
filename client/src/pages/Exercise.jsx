@@ -12,10 +12,12 @@ import {
   Lightbulb,
   Eye,
   EyeOff,
+  Bot,
 } from 'lucide-react';
 import api from '../api/axios';
 import CodeEditor from '../components/CodeEditor';
 import RefreshButton from '../components/RefreshButton';
+import AiAssistantDrawer from '../components/AiAssistantDrawer';
 import { evaluateExerciseLocally } from '../utils/exerciseEvaluator';
 
 // ከ validation_rules ተነስቶ ለተማሪው ፍንጭ እና ምሳሌ መልስ (Example Solution) የሚያዘጋጅ ፋንክሽን
@@ -122,6 +124,7 @@ export default function Exercise() {
   const [refreshing, setRefreshing] = useState(false);
   const [justRefreshed, setJustRefreshed] = useState(false);
   const [error, setError] = useState('');
+  const [aiOpen, setAiOpen] = useState(false);
 
   // የተማሪው የአሁኑ ኮድ፣ የ Console ውጤት እና JS Errors
   const [code, setCode] = useState({ html: '', css: '', js: '' });
@@ -251,7 +254,7 @@ export default function Exercise() {
       message:
         evaluation.status === 'passed'
           ? 'Local check passed! Click "Submit & Grade" to record your solution.'
-          : 'Some checks are still failing. Review the checklist or click "Show Answer".',
+          : 'Some checks are still failing. Review the checklist or ask the AI Tutor for a hint.',
       isOfficial: false,
     });
   };
@@ -431,13 +434,22 @@ export default function Exercise() {
           </div>
         </div>
 
-        {/* Action Buttons + Working Refresh Button */}
+        {/* Action Buttons + AI Tutor + Working Refresh Button */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <RefreshButton
             onClick={handleRefresh}
             loading={refreshing}
             justRefreshed={justRefreshed}
           />
+
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+            className="inline-flex items-center gap-1.5 bg-[#122652] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer"
+          >
+            <Bot className="w-4 h-4 text-yellow-400" />
+            AI Hint
+          </button>
 
           <button
             type="button"
@@ -686,6 +698,32 @@ export default function Exercise() {
           </p>
         </div>
       </div>
+
+      {/* Hint-First AI Coding Tutor (Reads live code & console errors without spoiling the full solution) */}
+      <AiAssistantDrawer
+        key={`exercise-ai-${exercise.id}`}
+        isOpen={aiOpen}
+        onClose={() => setAiOpen(false)}
+        title="AI Coding Hint Tutor"
+        subtitle={exercise.title}
+        badgeText="Hint Mode"
+        endpoint="/ai/tutor"
+        contextPayload={{
+          mode: 'exercise',
+          courseTitle: exercise.course_title || '',
+          lessonTitle: exercise.lesson_title || '',
+          exerciseTitle: exercise.title || '',
+          exerciseInstructions: exercise.instructions || '',
+          code,
+          consoleErrors,
+        }}
+        quickPrompts={[
+          'Give me a hint to get started',
+          'Why is my current code failing?',
+          'Explain any errors in my code',
+        ]}
+        welcomeMessage={`I can see your current code and instructions for "${exercise.title}". Ask for a hint or help debugging — I'll guide you step by step without spoiling the full answer!`}
+      />
     </div>
   );
 }
